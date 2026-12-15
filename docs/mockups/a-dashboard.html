@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accountable · Dashboard (mockup A)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --page: #F0F4F5;
+    --panel: #FFFFFF;
+    --ink: #073B4C;
+    --ink-muted: rgba(7, 59, 76, .62);
+    --ink-faint: rgba(7, 59, 76, .42);
+    --sea-green: #06D6A0;
+    --sea-green-text: #037A5C;
+    --marigold: #FFC145;
+    --marigold-text: #8A6100;
+    --coral: #F78C6B;
+    --coral-text: #A8482A;
+    --cerulean: #118AB2;
+    --cerulean-text: #0B6F90;
+    --raspberry: #EF476F;
+    --raspberry-text: #C42B52;
+    --sea-mist: #CDD8DB;
+    --hair: #E6EDEF;
+    --shadow: 0 1px 2px rgba(7,59,76,.06), 0 4px 16px rgba(7,59,76,.04);
+    --mono: "JetBrains Mono", ui-monospace, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Instrument Sans", system-ui, sans-serif;
+    background: var(--page);
+    color: var(--ink);
+    font-size: 14px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+  .num { font-family: var(--mono); font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+  svg.i { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  svg.i.sm { width: 15px; height: 15px; }
+
+  /* Shell */
+  .app { display: grid; grid-template-columns: 240px 1fr; min-height: 100vh; }
+  .sidebar {
+    background: var(--panel);
+    padding: 24px 16px;
+    display: flex; flex-direction: column; gap: 28px;
+    position: sticky; top: 0; height: auto; min-height: 100vh;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; padding: 0 8px; }
+  .brand-mark {
+    width: 32px; height: 32px; border-radius: 9px; background: var(--sea-green);
+    display: grid; place-items: center; color: var(--ink);
+  }
+  .brand-mark svg { width: 18px; height: 18px; stroke-width: 2.4; }
+  .brand-name { font-weight: 700; font-size: 18px; letter-spacing: -.02em; }
+  .nav { display: flex; flex-direction: column; gap: 4px; }
+  .nav-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-faint); padding: 0 12px 8px; }
+  .nav a {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 12px; border-radius: 10px;
+    color: var(--ink-muted); text-decoration: none; font-weight: 500;
+  }
+  .nav a.active { background: rgba(6, 214, 160, .16); color: var(--ink); font-weight: 600; }
+  .nav a.active svg { color: var(--sea-green-text); }
+  .nav .count { margin-left: auto; font-family: var(--mono); font-size: 12px; color: var(--ink-faint); }
+  .sidebar-foot {
+    margin-top: auto; padding: 14px; border-radius: 12px; background: var(--page);
+    font-size: 12px; color: var(--ink-muted); display: flex; gap: 10px; align-items: center;
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+
+  main { padding: 28px 32px 32px; display: flex; flex-direction: column; gap: 24px; min-width: 0; }
+  .page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; }
+  h1 { font-size: 28px; font-weight: 600; letter-spacing: -.02em; line-height: 1.15; }
+  .tagline { font-family: "Instrument Serif", serif; font-style: italic; font-size: 19px; color: var(--ink-muted); margin-top: 2px; }
+  .head-actions { display: flex; gap: 12px; align-items: center; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 10px;
+    background: var(--panel); box-shadow: var(--shadow); font-weight: 500; color: var(--ink-muted);
+  }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 10px;
+    background: var(--sea-green); color: var(--ink); font-weight: 600; border: 0; font: inherit; font-weight: 600;
+    box-shadow: 0 1px 2px rgba(7,59,76,.08);
+  }
+
+  .panel { background: var(--panel); border-radius: 12px; box-shadow: var(--shadow); padding: 20px 22px; min-width: 0; }
+  .panel-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+  .panel-title { font-size: 16px; font-weight: 600; }
+  .panel-sub { font-size: 13px; color: var(--ink-muted); }
+  .link { color: var(--cerulean-text); font-weight: 500; text-decoration: none; font-size: 13px; }
+
+  /* KPIs */
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+  .kpi { display: flex; flex-direction: column; gap: 10px; padding: 18px 20px; }
+  .kpi-top { display: flex; align-items: center; gap: 10px; font-weight: 500; color: var(--ink-muted); }
+  .kpi-icon { width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; }
+  .kpi-value { font-family: var(--mono); font-size: 30px; font-weight: 600; letter-spacing: -.03em; line-height: 1.1; }
+  .kpi-foot { font-size: 13px; color: var(--ink-muted); display: flex; align-items: center; gap: 6px; }
+  .up { color: var(--sea-green-text); font-weight: 600; display: inline-flex; align-items: center; gap: 4px; }
+
+  .row { display: grid; gap: 24px; }
+  .row-2-1 { grid-template-columns: 2fr 1fr; }
+  .row-1-1 { grid-template-columns: 1fr 1fr; }
+
+  /* Charts */
+  .chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .axis { font-family: var(--mono); font-size: 10.5px; fill: var(--ink-faint); }
+  .legend-inline { display: flex; gap: 16px; font-size: 12.5px; color: var(--ink-muted); }
+  .legend-inline span { display: inline-flex; align-items: center; gap: 6px; }
+  .big-figure { font-family: var(--mono); font-size: 20px; font-weight: 600; letter-spacing: -.02em; }
+
+  /* Pipeline by stage */
+  .stack { display: flex; gap: 4px; height: 16px; margin: 6px 0 18px; }
+  .stack div { border-radius: 5px; }
+  .stage-table { width: 100%; border-collapse: collapse; }
+  .stage-table th { font-size: 11.5px; font-weight: 600; color: var(--ink-faint); text-transform: uppercase; letter-spacing: .06em; text-align: right; padding: 0 0 8px; }
+  .stage-table th:first-child { text-align: left; }
+  .stage-table td { padding: 8px 0; text-align: right; border-top: 1px solid var(--hair); }
+  .stage-table td:first-child { text-align: left; font-weight: 500; }
+  .stage-name { display: inline-flex; align-items: center; gap: 10px; }
+  .swatch { width: 10px; height: 10px; border-radius: 3px; }
+  .stage-table tfoot td { font-weight: 600; border-top: 1px solid var(--sea-mist); }
+
+  /* Funnel */
+  .funnel { display: flex; flex-direction: column; gap: 8px; }
+  .f-row { display: grid; grid-template-columns: 92px 1fr 46px; align-items: center; gap: 12px; }
+  .f-label { font-weight: 500; color: var(--ink-muted); font-size: 13px; }
+  .f-track { display: flex; justify-content: center; }
+  .f-bar {
+    height: 34px; border-radius: 8px; display: flex; align-items: center; justify-content: center;
+    font-family: var(--mono); font-size: 12.5px; font-weight: 600; color: var(--ink);
+  }
+  .f-pct { font-family: var(--mono); font-size: 12.5px; color: var(--ink-muted); text-align: right; }
+
+  /* Lists */
+  .group-label { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-faint); margin: 4px 0 6px; }
+  .badge { font-family: var(--mono); font-size: 11px; font-weight: 600; border-radius: 99px; padding: 1px 7px; letter-spacing: 0; }
+  .badge.alert { background: var(--raspberry); color: #fff; }
+  .badge.soft { background: var(--page); color: var(--ink-muted); }
+  .task { display: grid; grid-template-columns: 20px 30px 1fr auto; gap: 12px; align-items: center; padding: 9px 0; }
+  .task + .task { border-top: 1px solid var(--hair); }
+  .check { width: 18px; height: 18px; border-radius: 5px; background: var(--page); box-shadow: inset 0 0 0 1.5px var(--sea-mist); }
+  .type-icon { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; }
+  .type-call { background: rgba(6,214,160,.16); color: var(--sea-green-text); }
+  .type-email { background: rgba(17,138,178,.13); color: var(--cerulean-text); }
+  .type-note { background: rgba(255,193,69,.22); color: var(--marigold-text); }
+  .type-stage { background: var(--ink); color: #fff; }
+  .task-text { min-width: 0; }
+  .task-title { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .task-meta { font-size: 12.5px; color: var(--ink-muted); }
+  .task-meta a { color: var(--cerulean-text); text-decoration: none; font-weight: 500; }
+  .due { font-family: var(--mono); font-size: 12.5px; color: var(--ink-muted); text-align: right; }
+  .due.late { color: var(--raspberry-text); font-weight: 600; }
+  .feed-item { display: grid; grid-template-columns: 30px 1fr auto; gap: 12px; align-items: center; padding: 9px 0; }
+  .feed-item + .feed-item { border-top: 1px solid var(--hair); }
+  .when { font-size: 12.5px; color: var(--ink-faint); white-space: nowrap; }
+  .pill { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; border-radius: 99px; padding: 1px 8px; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="i-dash" viewBox="0 0 24 24"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></symbol>
+  <symbol id="i-kanban" viewBox="0 0 24 24"><path d="M6 5v11"/><path d="M12 5v6"/><path d="M18 5v14"/></symbol>
+  <symbol id="i-brief" viewBox="0 0 24 24"><path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/><rect width="20" height="14" x="2" y="6" rx="2"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+  <symbol id="i-building" viewBox="0 0 24 24"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/><path d="M10 6h4"/><path d="M10 10h4"/><path d="M10 14h4"/><path d="M10 18h4"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></symbol>
+  <symbol id="i-note" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M16 13H8"/><path d="M16 17H8"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+  <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></symbol>
+  <symbol id="i-pie" viewBox="0 0 24 24"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></symbol>
+  <symbol id="i-dollar" viewBox="0 0 24 24"><line x1="12" x2="12" y1="2" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></symbol>
+  <symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></symbol>
+</svg>
+
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark"><svg class="i"><use href="#i-check"/></svg></div>
+      <div class="brand-name">Accountable</div>
+    </div>
+    <nav class="nav">
+      <div class="nav-label">Sales</div>
+      <a class="active" href="#"><svg class="i"><use href="#i-dash"/></svg>Dashboard</a>
+      <a href="#"><svg class="i"><use href="#i-kanban"/></svg>Pipeline</a>
+      <a href="#"><svg class="i"><use href="#i-brief"/></svg>Deals<span class="count">53</span></a>
+      <a href="#"><svg class="i"><use href="#i-users"/></svg>Contacts<span class="count">40</span></a>
+      <a href="#"><svg class="i"><use href="#i-building"/></svg>Organizations<span class="count">12</span></a>
+    </nav>
+    <div class="sidebar-foot"><span class="dot" style="background:var(--sea-green)"></span>All changes saved on this computer</div>
+  </aside>
+
+  <main>
+    <div class="page-head">
+      <div>
+        <h1>Dashboard</h1>
+        <div class="tagline">Here's how sales are going.</div>
+      </div>
+      <div class="head-actions">
+        <span class="chip"><svg class="i sm"><use href="#i-cal"/></svg><span class="num">Tue 2026/12/15</span></span>
+        <button class="btn"><svg class="i sm"><use href="#i-plus"/></svg>New deal</button>
+      </div>
+    </div>
+
+    <!-- KPIs -->
+    <section class="kpis">
+      <div class="panel kpi">
+        <div class="kpi-top"><span class="kpi-icon" style="background:rgba(17,138,178,.12);color:var(--cerulean-text)"><svg class="i sm"><use href="#i-brief"/></svg></span>Open pipeline</div>
+        <div class="kpi-value">$412,300</div>
+        <div class="kpi-foot"><span class="num">18</span> open deals in 4 stages</div>
+      </div>
+      <div class="panel kpi">
+        <div class="kpi-top"><span class="kpi-icon" style="background:rgba(255,193,69,.22);color:var(--marigold-text)"><svg class="i sm"><use href="#i-target"/></svg></span>Expected revenue</div>
+        <div class="kpi-value">$135,405</div>
+        <div class="kpi-foot">Value × probability of close</div>
+      </div>
+      <div class="panel kpi">
+        <div class="kpi-top"><span class="kpi-icon" style="background:rgba(6,214,160,.16);color:var(--sea-green-text)"><svg class="i sm"><use href="#i-trophy"/></svg></span>Won this month</div>
+        <div class="kpi-value">$58,000</div>
+        <div class="kpi-foot"><span class="up"><svg class="i sm"><use href="#i-up"/></svg><span class="num">+$14,000</span></span> on November</div>
+      </div>
+      <div class="panel kpi">
+        <div class="kpi-top"><span class="kpi-icon" style="background:rgba(247,140,107,.18);color:var(--coral-text)"><svg class="i sm"><use href="#i-pie"/></svg></span>Win rate, 12 months</div>
+        <div class="kpi-value">74%</div>
+        <div class="kpi-foot"><span class="num">26</span> won, <span class="num">9</span> lost</div>
+      </div>
+    </section>
+
+    <!-- Trend -->
+    <section class="row row-2-1">
+      <div class="panel chart">
+        <div class="panel-head">
+          <div>
+            <div class="panel-title">Revenue won</div>
+            <div class="panel-sub">Last 12 months, by close date</div>
+          </div>
+          <div style="text-align:right">
+            <div class="big-figure">$425,000</div>
+            <div class="panel-sub">2026/01 to 2026/12</div>
+          </div>
+        </div>
+        <svg viewBox="0 0 720 222" role="img" aria-label="Revenue won per month">
+          <defs>
+            <linearGradient id="area" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#06D6A0" stop-opacity=".28"/>
+              <stop offset="1" stop-color="#06D6A0" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <!-- grid -->
+          <g stroke="#E6EDEF" stroke-width="1">
+            <line x1="48" x2="712" y1="16" y2="16"/>
+            <line x1="48" x2="712" y1="73.3" y2="73.3"/>
+            <line x1="48" x2="712" y1="130.7" y2="130.7"/>
+            <line x1="48" x2="712" y1="188" y2="188" stroke="#CDD8DB"/>
+          </g>
+          <g class="axis" text-anchor="end">
+            <text x="38" y="20">$60k</text>
+            <text x="38" y="77">$40k</text>
+            <text x="38" y="134">$20k</text>
+            <text x="38" y="192">$0</text>
+          </g>
+          <g class="axis" text-anchor="middle">
+            <text x="48" y="206">Jan</text><text x="108" y="206">Feb</text><text x="168" y="206">Mar</text>
+            <text x="228" y="206">Apr</text><text x="288" y="206">May</text><text x="348" y="206">Jun</text>
+            <text x="408" y="206">Jul</text><text x="468" y="206">Aug</text><text x="528" y="206">Sep</text>
+            <text x="588" y="206">Oct</text><text x="648" y="206">Nov</text><text x="708" y="206" style="fill:#073B4C;font-weight:600">Dec</text>
+            <text x="48" y="220" style="font-size:9.5px">2026</text>
+          </g>
+          <path d="M48,136.4 L108,119.2 L168,145 L228,96.3 L288,107.7 L348,70.5 L408,84.8 L468,102 L528,53.3 L588,38.9 L648,61.9 L708,21.7 L708,188 L48,188 Z" fill="url(#area)"/>
+          <path d="M48,136.4 L108,119.2 L168,145 L228,96.3 L288,107.7 L348,70.5 L408,84.8 L468,102 L528,53.3 L588,38.9 L648,61.9 L708,21.7" fill="none" stroke="#06D6A0" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+          <g fill="#fff" stroke="#06D6A0" stroke-width="2.2">
+            <circle cx="48" cy="136.4" r="3.5"/><circle cx="108" cy="119.2" r="3.5"/><circle cx="168" cy="145" r="3.5"/>
+            <circle cx="228" cy="96.3" r="3.5"/><circle cx="288" cy="107.7" r="3.5"/><circle cx="348" cy="70.5" r="3.5"/>
+            <circle cx="408" cy="84.8" r="3.5"/><circle cx="468" cy="102" r="3.5"/><circle cx="528" cy="53.3" r="3.5"/>
+            <circle cx="588" cy="38.9" r="3.5"/><circle cx="648" cy="61.9" r="3.5"/>
+          </g>
+          <!-- hover state on October -->
+          <line x1="588" x2="588" y1="38.9" y2="188" stroke="#073B4C" stroke-opacity=".25" stroke-dasharray="3 3"/>
+          <g transform="translate(470,48)">
+            <rect width="106" height="54" rx="8" fill="#073B4C"/>
+            <text x="12" y="19" fill="#CDD8DB" font-size="11" font-family="Instrument Sans">2026/10</text>
+            <text x="12" y="36" fill="#fff" font-size="14" font-weight="600" font-family="JetBrains Mono">$52,000</text>
+            <text x="12" y="48" fill="#CDD8DB" font-size="10.5" font-family="Instrument Sans">3 deals won</text>
+          </g>
+          <!-- current month -->
+          <circle cx="708" cy="21.7" r="9" fill="#06D6A0" fill-opacity=".2"/>
+          <circle cx="708" cy="21.7" r="5" fill="#06D6A0" stroke="#fff" stroke-width="2"/>
+        </svg>
+      </div>
+
+      <div class="panel chart">
+        <div class="panel-head">
+          <div>
+            <div class="panel-title">Deals won</div>
+            <div class="panel-sub">Number per month</div>
+          </div>
+          <div class="big-figure">26</div>
+        </div>
+        <svg viewBox="0 0 340 222" role="img" aria-label="Deals won per month">
+          <g stroke="#E6EDEF">
+            <line x1="26" x2="336" y1="16" y2="16"/><line x1="26" x2="336" y1="59" y2="59"/>
+            <line x1="26" x2="336" y1="102" y2="102"/><line x1="26" x2="336" y1="145" y2="145"/>
+            <line x1="26" x2="336" y1="188" y2="188" stroke="#CDD8DB"/>
+          </g>
+          <g class="axis" text-anchor="end">
+            <text x="18" y="20">4</text><text x="18" y="63">3</text><text x="18" y="106">2</text><text x="18" y="149">1</text><text x="18" y="192">0</text>
+          </g>
+          <g fill="#118AB2" fill-opacity=".45">
+            <rect x="33.7" y="145" width="15" height="43" rx="4"/>
+            <rect x="59" y="102" width="15" height="86" rx="4"/>
+            <rect x="84.3" y="145" width="15" height="43" rx="4"/>
+            <rect x="109.7" y="102" width="15" height="86" rx="4"/>
+            <rect x="135" y="102" width="15" height="86" rx="4"/>
+            <rect x="160.3" y="59" width="15" height="129" rx="4"/>
+            <rect x="185.7" y="102" width="15" height="86" rx="4"/>
+            <rect x="211" y="102" width="15" height="86" rx="4"/>
+            <rect x="236.3" y="59" width="15" height="129" rx="4"/>
+            <rect x="261.7" y="59" width="15" height="129" rx="4"/>
+            <rect x="287" y="102" width="15" height="86" rx="4"/>
+          </g>
+          <rect x="312.3" y="59" width="15" height="129" rx="4" fill="#118AB2"/>
+          <text x="319.8" y="51" text-anchor="middle" class="axis" style="fill:#0B6F90;font-weight:600">3</text>
+          <g class="axis" text-anchor="middle">
+            <text x="41.2" y="206">J</text><text x="66.5" y="206">F</text><text x="91.8" y="206">M</text>
+            <text x="117.2" y="206">A</text><text x="142.5" y="206">M</text><text x="167.8" y="206">J</text>
+            <text x="193.2" y="206">J</text><text x="218.5" y="206">A</text><text x="243.8" y="206">S</text>
+            <text x="269.2" y="206">O</text><text x="294.5" y="206">N</text><text x="319.8" y="206" style="fill:#073B4C;font-weight:600">D</text>
+            <text x="41.2" y="220" style="font-size:9.5px">2026</text>
+          </g>
+        </svg>
+      </div>
+    </section>
+
+    <!-- Pipeline -->
+    <section class="row row-1-1">
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <div class="panel-title">Pipeline by stage</div>
+            <div class="panel-sub">Open deals, by value</div>
+          </div>
+          <a class="link" href="#">Open the pipeline →</a>
+        </div>
+        <div class="stack">
+          <div style="flex:96.5;background:var(--sea-green)"></div>
+          <div style="flex:118.2;background:var(--marigold)"></div>
+          <div style="flex:104.6;background:var(--coral)"></div>
+          <div style="flex:93;background:var(--cerulean)"></div>
+        </div>
+        <table class="stage-table">
+          <thead><tr><th>Stage</th><th>Deals</th><th>Value</th><th>Expected</th></tr></thead>
+          <tbody>
+            <tr><td><span class="stage-name"><span class="swatch" style="background:var(--sea-green)"></span>New</span></td><td class="num">5</td><td class="num">$96,500</td><td class="num">$4,825</td></tr>
+            <tr><td><span class="stage-name"><span class="swatch" style="background:var(--marigold)"></span>Qualified</span></td><td class="num">5</td><td class="num">$118,200</td><td class="num">$23,640</td></tr>
+            <tr><td><span class="stage-name"><span class="swatch" style="background:var(--coral)"></span>Proposal</span></td><td class="num">4</td><td class="num">$104,600</td><td class="num">$41,840</td></tr>
+            <tr><td><span class="stage-name"><span class="swatch" style="background:var(--cerulean)"></span>Negotiation</span></td><td class="num">4</td><td class="num">$93,000</td><td class="num">$65,100</td></tr>
+          </tbody>
+          <tfoot><tr><td>Total</td><td class="num">18</td><td class="num">$412,300</td><td class="num">$135,405</td></tr></tfoot>
+        </table>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <div class="panel-title">Sales funnel</div>
+            <div class="panel-sub">Value that reached each stage, deals created in the last 12 months</div>
+          </div>
+        </div>
+        <div class="funnel">
+          <div class="f-row"><span class="f-label">New</span><div class="f-track"><div class="f-bar" style="width:100%;background:var(--sea-green)">$1,240,000</div></div><span class="f-pct">100%</span></div>
+          <div class="f-row"><span class="f-label">Qualified</span><div class="f-track"><div class="f-bar" style="width:73%;background:var(--marigold)">$905,000</div></div><span class="f-pct">73%</span></div>
+          <div class="f-row"><span class="f-label">Proposal</span><div class="f-track"><div class="f-bar" style="width:54%;background:var(--coral)">$668,000</div></div><span class="f-pct">54%</span></div>
+          <div class="f-row"><span class="f-label">Negotiation</span><div class="f-track"><div class="f-bar" style="width:41%;background:var(--cerulean);color:#fff">$512,000</div></div><span class="f-pct">41%</span></div>
+          <div class="f-row"><span class="f-label">Won</span><div class="f-track"><div class="f-bar" style="width:34%;background:var(--ink);color:#fff">$425,000</div></div><span class="f-pct">34%</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Activity -->
+    <section class="row row-1-1">
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-title">Follow-ups</div>
+          <span class="panel-sub"><span class="num">12</span> to do</span>
+        </div>
+        <div class="group-label">Overdue <span class="badge alert">4</span></div>
+        <div class="task">
+          <span class="check"></span>
+          <span class="type-icon type-email"><svg class="i sm"><use href="#i-mail"/></svg></span>
+          <div class="task-text"><div class="task-title">Send the revised quote with volume pricing</div><div class="task-meta">Deal · <a href="#">Northwind ERP rollout</a></div></div>
+          <span class="due late">2026/12/10</span>
+        </div>
+        <div class="task">
+          <span class="check"></span>
+          <span class="type-icon type-call"><svg class="i sm"><use href="#i-phone"/></svg></span>
+          <div class="task-text"><div class="task-title">Call back about onboarding dates</div><div class="task-meta">Contact · <a href="#">Priya Raman</a>, Atlas Health</div></div>
+          <span class="due late">2026/12/12</span>
+        </div>
+        <div class="group-label" style="margin-top:10px">Today <span class="badge soft">2</span></div>
+        <div class="task">
+          <span class="check"></span>
+          <span class="type-icon type-call"><svg class="i sm"><use href="#i-phone"/></svg></span>
+          <div class="task-text"><div class="task-title">Confirm the demo time with the IT team</div><div class="task-meta">Contact · <a href="#">Marcus Lee</a>, Kestrel Manufacturing</div></div>
+          <span class="due">2026/12/15</span>
+        </div>
+        <div class="group-label" style="margin-top:10px">Next 14 days <span class="badge soft">6</span></div>
+        <div class="task">
+          <span class="check"></span>
+          <span class="type-icon type-note"><svg class="i sm"><use href="#i-note"/></svg></span>
+          <div class="task-text"><div class="task-title">Check in after the two-week trial</div><div class="task-meta">Deal · <a href="#">Summit Bank onboarding</a></div></div>
+          <span class="due">2026/12/18</span>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-title">Recent activity</div>
+          <span class="panel-sub">Across all records</span>
+        </div>
+        <div class="feed-item">
+          <span class="type-icon type-stage"><svg class="i sm"><use href="#i-arrow"/></svg></span>
+          <div class="task-text"><div class="task-title">Moved from Negotiation to <span class="pill" style="background:var(--ink);color:#fff">Won</span></div><div class="task-meta"><a href="#">Harbor Logistics fleet tracking</a> · <span class="num">$24,000</span></div></div>
+          <span class="when">2 hours ago</span>
+        </div>
+        <div class="feed-item">
+          <span class="type-icon type-call"><svg class="i sm"><use href="#i-phone"/></svg></span>
+          <div class="task-text"><div class="task-title">Call with Elena Ruiz about the rollout plan</div><div class="task-meta"><a href="#">Greenfield Foods ERP</a></div></div>
+          <span class="when">4 hours ago</span>
+        </div>
+        <div class="feed-item">
+          <span class="type-icon type-stage"><svg class="i sm"><use href="#i-arrow"/></svg></span>
+          <div class="task-text"><div class="task-title">Moved from Proposal to Negotiation</div><div class="task-meta"><a href="#">Quantum Retail analytics</a> · <span class="num">$21,000</span></div></div>
+          <span class="when">Yesterday</span>
+        </div>
+        <div class="feed-item">
+          <span class="type-icon type-email"><svg class="i sm"><use href="#i-mail"/></svg></span>
+          <div class="task-text"><div class="task-title">Sent the security questionnaire answers</div><div class="task-meta"><a href="#">Daniel Okafor</a>, Meridian Insurance</div></div>
+          <span class="when">Yesterday</span>
+        </div>
+        <div class="feed-item">
+          <span class="type-icon type-note"><svg class="i sm"><use href="#i-note"/></svg></span>
+          <div class="task-text"><div class="task-title">Budget approved for Q1, waiting on legal</div><div class="task-meta"><a href="#">Kestrel Manufacturing MES</a></div></div>
+          <span class="when">3 days ago</span>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+</body>
+</html>

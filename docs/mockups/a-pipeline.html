@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accountable · Pipeline (mockup A)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --page: #F0F4F5;
+    --panel: #FFFFFF;
+    --ink: #073B4C;
+    --ink-muted: rgba(7, 59, 76, .62);
+    --ink-faint: rgba(7, 59, 76, .42);
+    --sea-green: #06D6A0;
+    --sea-green-text: #037A5C;
+    --marigold: #FFC145;
+    --marigold-text: #8A6100;
+    --coral: #F78C6B;
+    --coral-text: #A8482A;
+    --cerulean: #118AB2;
+    --cerulean-text: #0B6F90;
+    --raspberry: #EF476F;
+    --raspberry-text: #C42B52;
+    --sea-mist: #CDD8DB;
+    --hair: #E6EDEF;
+    --shadow: 0 1px 2px rgba(7,59,76,.06), 0 4px 16px rgba(7,59,76,.04);
+    --mono: "JetBrains Mono", ui-monospace, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Instrument Sans", system-ui, sans-serif;
+    background: var(--page);
+    color: var(--ink);
+    font-size: 14px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+  .num { font-family: var(--mono); font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+  svg.i { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  svg.i.sm { width: 15px; height: 15px; }
+
+  /* Shell */
+  .app { display: grid; grid-template-columns: 240px 1fr; min-height: 100vh; }
+  .sidebar {
+    background: var(--panel);
+    padding: 24px 16px;
+    display: flex; flex-direction: column; gap: 28px;
+    position: sticky; top: 0; height: auto; min-height: 100vh;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; padding: 0 8px; }
+  .brand-mark {
+    width: 32px; height: 32px; border-radius: 9px; background: var(--sea-green);
+    display: grid; place-items: center; color: var(--ink);
+  }
+  .brand-mark svg { width: 18px; height: 18px; stroke-width: 2.4; }
+  .brand-name { font-weight: 700; font-size: 18px; letter-spacing: -.02em; }
+  .nav { display: flex; flex-direction: column; gap: 4px; }
+  .nav-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-faint); padding: 0 12px 8px; }
+  .nav a {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 12px; border-radius: 10px;
+    color: var(--ink-muted); text-decoration: none; font-weight: 500;
+  }
+  .nav a.active { background: rgba(6, 214, 160, .16); color: var(--ink); font-weight: 600; }
+  .nav a.active svg { color: var(--sea-green-text); }
+  .nav .count { margin-left: auto; font-family: var(--mono); font-size: 12px; color: var(--ink-faint); }
+  .sidebar-foot {
+    margin-top: auto; padding: 14px; border-radius: 12px; background: var(--page);
+    font-size: 12px; color: var(--ink-muted); display: flex; gap: 10px; align-items: center;
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+
+  main { padding: 28px 32px 32px; display: flex; flex-direction: column; gap: 24px; min-width: 0; }
+  .page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; }
+  h1 { font-size: 28px; font-weight: 600; letter-spacing: -.02em; line-height: 1.15; }
+  .tagline { font-family: "Instrument Serif", serif; font-style: italic; font-size: 19px; color: var(--ink-muted); margin-top: 2px; }
+  .head-actions { display: flex; gap: 12px; align-items: center; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 10px;
+    background: var(--panel); box-shadow: var(--shadow); font-weight: 500; color: var(--ink-muted);
+  }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 10px;
+    background: var(--sea-green); color: var(--ink); font-weight: 600; border: 0; font: inherit; font-weight: 600;
+    box-shadow: 0 1px 2px rgba(7,59,76,.08);
+  }
+
+  .panel { background: var(--panel); border-radius: 12px; box-shadow: var(--shadow); padding: 20px 22px; min-width: 0; }
+  .panel-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+  .panel-title { font-size: 16px; font-weight: 600; }
+  .panel-sub { font-size: 13px; color: var(--ink-muted); }
+  .link { color: var(--cerulean-text); font-weight: 500; text-decoration: none; font-size: 13px; }
+
+
+  .figs { display: flex; gap: 12px; }
+  .fig { background: var(--panel); border-radius: 12px; box-shadow: var(--shadow); padding: 10px 16px; }
+  .fig-label { font-size: 12px; color: var(--ink-muted); font-weight: 500; }
+  .fig-value { font-family: var(--mono); font-size: 20px; font-weight: 600; letter-spacing: -.02em; }
+  .toolbar { display: flex; align-items: center; gap: 12px; }
+  .search { display: flex; align-items: center; gap: 8px; background: var(--panel); border-radius: 10px; box-shadow: var(--shadow); padding: 9px 14px; width: 280px; color: var(--ink-faint); }
+  .hint { font-size: 13px; color: var(--ink-muted); margin-left: auto; display: flex; align-items: center; gap: 6px; }
+  .board { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; align-items: start; }
+  .col { background: rgba(205, 216, 219, .38); border-radius: 14px; padding: 10px; display: flex; flex-direction: column; gap: 8px; min-height: 640px; }
+  .col.closed { background: rgba(205, 216, 219, .22); }
+  .col-head { padding: 6px 6px 8px; }
+  .col-title { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+  .marker { width: 14px; height: 6px; border-radius: 99px; }
+  .col-count { font-family: var(--mono); font-size: 11.5px; color: var(--ink-muted); background: var(--panel); border-radius: 99px; padding: 0 7px; }
+  .add { margin-left: auto; width: 24px; height: 24px; border-radius: 7px; display: grid; place-items: center; color: var(--ink-muted); background: var(--panel); }
+  .col-figs { display: flex; justify-content: space-between; margin-top: 8px; font-size: 11.5px; color: var(--ink-muted); }
+  .col-figs b { display: block; font-family: var(--mono); font-size: 13px; color: var(--ink); font-weight: 600; }
+  .card { background: var(--panel); border-radius: 10px; box-shadow: var(--shadow); padding: 11px 12px; display: flex; flex-direction: column; gap: 6px; }
+  .card-name { font-weight: 600; font-size: 13.5px; line-height: 1.3; }
+  .card-org { font-size: 12px; color: var(--ink-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .card-foot { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 6px; row-gap: 2px; }
+  .card-foot .avatar { grid-column: 2; grid-row: 1 / span 2; }
+  .card-foot .card-date { grid-column: 1; grid-row: 2; margin-left: 0; }
+  .card-value { font-family: var(--mono); font-weight: 600; font-size: 13px; }
+  .card-date { font-family: var(--mono); font-size: 11.5px; color: var(--ink-muted); margin-left: auto; }
+  .card-date.late { color: var(--raspberry-text); font-weight: 600; }
+  .avatar { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 10px; font-weight: 600; background: var(--page); color: var(--ink); }
+  .late-pill { align-self: flex-start; background: var(--raspberry); color: #fff; font-size: 11px; font-weight: 600; border-radius: 99px; padding: 1px 8px; display: inline-flex; gap: 4px; align-items: center; }
+  .card.ghost { opacity: .35; }
+  .card.dragging { position: absolute; width: 154px; transform: rotate(-3deg); box-shadow: 0 18px 40px rgba(7,59,76,.22), 0 4px 10px rgba(7,59,76,.12); z-index: 5; }
+  .drop { height: 166px; border-radius: 10px; background: rgba(17,138,178,.12); box-shadow: inset 0 0 0 2px rgba(17,138,178,.45); display: grid; place-items: end center; padding-bottom: 10px; color: var(--cerulean-text); font-size: 12px; font-weight: 600; }
+  .more { text-align: center; font-size: 12.5px; color: var(--cerulean-text); font-weight: 500; padding: 6px; }
+  .closed-tag { font-size: 11px; color: var(--ink-muted); }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="i-dash" viewBox="0 0 24 24"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></symbol>
+  <symbol id="i-kanban" viewBox="0 0 24 24"><path d="M6 5v11"/><path d="M12 5v6"/><path d="M18 5v14"/></symbol>
+  <symbol id="i-brief" viewBox="0 0 24 24"><path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/><rect width="20" height="14" x="2" y="6" rx="2"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+  <symbol id="i-building" viewBox="0 0 24 24"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/><path d="M10 6h4"/><path d="M10 10h4"/><path d="M10 14h4"/><path d="M10 18h4"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></symbol>
+  <symbol id="i-note" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M16 13H8"/><path d="M16 17H8"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+  <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></symbol>
+  <symbol id="i-pie" viewBox="0 0 24 24"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></symbol>
+  <symbol id="i-dollar" viewBox="0 0 24 24"><line x1="12" x2="12" y1="2" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></symbol>
+  <symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></symbol>
+</svg>
+
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark"><svg class="i"><use href="#i-check"/></svg></div>
+      <div class="brand-name">Accountable</div>
+    </div>
+    <nav class="nav">
+      <div class="nav-label">Sales</div>
+      <a href="#"><svg class="i"><use href="#i-dash"/></svg>Dashboard</a>
+      <a class="active" href="#"><svg class="i"><use href="#i-kanban"/></svg>Pipeline</a>
+      <a href="#"><svg class="i"><use href="#i-brief"/></svg>Deals<span class="count">53</span></a>
+      <a href="#"><svg class="i"><use href="#i-users"/></svg>Contacts<span class="count">40</span></a>
+      <a href="#"><svg class="i"><use href="#i-building"/></svg>Organizations<span class="count">12</span></a>
+    </nav>
+    <div class="sidebar-foot"><span class="dot" style="background:var(--sea-green)"></span>All changes saved on this computer</div>
+  </aside>
+
+  <main>
+    <div class="page-head">
+      <div>
+        <h1>Pipeline</h1>
+        <div class="panel-sub" style="font-size:14px;margin-top:4px">Drag a card to change its stage or its place in a column.</div>
+      </div>
+      <div class="head-actions">
+        <div class="figs">
+          <div class="fig"><div class="fig-label">Open pipeline</div><div class="fig-value">$412,300</div></div>
+          <div class="fig"><div class="fig-label">Expected revenue</div><div class="fig-value">$135,405</div></div>
+        </div>
+        <button class="btn"><svg class="i sm"><use href="#i-plus"/></svg>New deal</button>
+      </div>
+    </div>
+    <div class="board" style="position:relative">
+      <div class="col">
+        <div class="col-head">
+          <div class="col-title"><span class="marker" style="background:var(--sea-green)"></span>New<span class="col-count">5</span><span class="add"><svg class="i sm"><use href="#i-plus"/></svg></span></div>
+          <div class="col-figs"><span>Value<b>$96,500</b></span><span>Expected<b>$4,825</b></span></div>
+        </div>
+          <div class="card ">
+            <div class="card-name">Redwood Clinic scheduling</div>
+            <div class="card-org">Redwood Clinic</div>
+            <div class="card-foot"><span class="card-value">$35,000</span><span class="card-date">2027/03/20</span><span class="avatar">HP</span></div>
+          </div>
+          <div class="card ">
+            <div class="card-name">Lumen Schools LMS</div>
+            <div class="card-org">Lumen Schools</div>
+            <div class="card-foot"><span class="card-value">$22,000</span><span class="card-date">2027/03/05</span><span class="avatar">JW</span></div>
+          </div>
+          <div class="card ">
+            <div class="card-name">Cedar &amp; Pine POS upgrade</div>
+            <div class="card-org">Cedar &amp; Pine</div>
+            <div class="card-foot"><span class="card-value">$18,500</span><span class="card-date">2027/02/26</span><span class="avatar">SK</span></div>
+          </div>
+          <div class="card ">
+            <div class="card-name">Brightline Analytics pilot</div>
+            <div class="card-org">Brightline Analytics</div>
+            <div class="card-foot"><span class="card-value">$12,000</span><span class="card-date">2027/02/12</span><span class="avatar">TN</span></div>
+          </div>
+          <div class="card ">
+            <div class="card-name">Orbit Freight tracking</div>
+            <div class="card-org">Orbit Freight</div>
+            <div class="card-foot"><span class="card-value">$9,000</span><span class="card-date">2027/01/30</span><span class="avatar">LM</span></div>
+          </div>
+      </div>
+      <div class="col">
+        <div class="col-head">
+          <div class="col-title"><span class="marker" style="background:var(--marigold)"></span>Qualified<span class="col-count">5</span><span class="add"><svg class="i sm"><use href="#i-plus"/></svg></span></div>
+          <div class="col-figs"><span>Value<b>$118,200</b></span><span>Expected<b>$23,640</b></span></div>
+        </div>
+          <div class="card ">
+            <div class="card-name">Kestrel Manufacturing MES</div>
+            <div class="card-org">Kestrel Manufacturing</div>
+            <div class="card-foot"><span class="card-value">$42,000</span><span class="card-date">2027/02/27</span><span class="avatar">ML</span></div>
+          </div>
+          <div class="card ">
+            <div class="card-name">Summit Bank onboarding</div>
+            <div class="card-org">Summit Bank</div>
+            <div class="card-foot"><span class="card-value">$28,000</span><span class="card-date">2027/02/15</span><span class="avatar">AC</span></div>
+          </div>
+          <div class="card ">
+            <div class="card-name">Vela Logistics routing</div>
+            <div class="card-org">Vela Logistics</div>
+            <div class="card-foot"><span class="card-value">$19,500</span><span class="card-date">2027/02/06</span><span class="avatar">RB</span></div>
+          </div>
+          <div class="card ">
+            <div class="card-name">Harborview loyalty program</div>
+            <div class="card-org">Harborview Retail</div>
+            <div class="card-foot"><span class="card-value">$16,200</span><span class="card-date">2027/01/22</span><span class="avatar">EG</span></div>
+          </div>
+          <div class="card ">
+            <div class="card-name">Northstar Labs data hub</div>
+            <div class="card-org">Northstar Labs</div>
+            <div class="card-foot"><span class="card-value">$12,500</span><span class="card-date">2027/01/15</span><span class="avatar">DV</span></div>
+          </div>
+      </div>
+      <div class="col">
+        <div class="col-head">
+          <div class="col-title"><span class="marker" style="background:var(--coral)"></span>Proposal<span class="col-count">4</span><span class="add"><svg class="i sm"><use href="#i-plus"/></svg></span></div>
+          <div class="col-figs"><span>Value<b>$104,600</b></span><span>Expected<b>$41,840</b></span></div>
+        </div>
+          <div class="card ghost">
+            <div class="card-name">Atlas Health patient portal</div>
+            <div class="card-org">Atlas Health</div>
+            <div class="card-foot"><span class="card-value">$38,000</span><span class="card-date">2027/01/29</span><span class="avatar">PR</span></div>
+          </div>
+          <div class="card ">
+            <div class="card-name">Greenfield Foods ERP</div>
+            <div class="card-org">Greenfield Foods</div>
+            <div class="card-foot"><span class="card-value">$27,600</span><span class="card-date">2027/01/20</span><span class="avatar">ER</span></div>
+          </div>
+          <div class="card ">
+            <div class="card-name">Meridian Insurance CRM</div>
+            <div class="card-org">Meridian Insurance</div>
+            <div class="card-foot"><span class="card-value">$24,000</span><span class="card-date">2027/01/12</span><span class="avatar">DO</span></div>
+          </div>
+          <div class="card ">
+            <div class="card-name">Pioneer Academy licences</div>
+            <div class="card-org">Pioneer Academy</div>
+            <div class="card-foot"><span class="card-value">$15,000</span><span class="card-date">2027/01/08</span><span class="avatar">KF</span></div>
+          </div>
+      </div>
+      <div class="col">
+        <div class="col-head">
+          <div class="col-title"><span class="marker" style="background:var(--cerulean)"></span>Negotiation<span class="col-count">4</span><span class="add"><svg class="i sm"><use href="#i-plus"/></svg></span></div>
+          <div class="col-figs"><span>Value<b>$93,000</b></span><span>Expected<b>$65,100</b></span></div>
+        </div>
+          <div class="card ">
+            <span class="late-pill">Late</span><div class="card-name">Northwind ERP rollout</div>
+            <div class="card-org">Northwind Traders</div>
+            <div class="card-foot"><span class="card-value">$45,000</span><span class="card-date late">2026/12/10</span><span class="avatar">JB</span></div>
+          </div>
+          <div class="card ">
+            <div class="card-name">Quantum Retail analytics</div>
+            <div class="card-org">Quantum Retail</div>
+            <div class="card-foot"><span class="card-value">$21,000</span><span class="card-date">2026/12/31</span><span class="avatar">OS</span></div>
+          </div>
+          <div class="drop">Drop here</div>
+          <div class="card ">
+            <span class="late-pill">Late</span><div class="card-name">Blue Harbor support plan</div>
+            <div class="card-org">Blue Harbor Marine</div>
+            <div class="card-foot"><span class="card-value">$14,000</span><span class="card-date late">2026/12/05</span><span class="avatar">NC</span></div>
+          </div>
+          <div class="card ">
+            <div class="card-name">Ironclad fleet sensors</div>
+            <div class="card-org">Ironclad Logistics</div>
+            <div class="card-foot"><span class="card-value">$13,000</span><span class="card-date">2027/01/18</span><span class="avatar">WT</span></div>
+          </div>
+      </div>
+      <div class="col closed">
+        <div class="col-head">
+          <div class="col-title"><span class="marker" style="background:var(--ink)"></span>Won<span class="col-count">26</span><span class="add"><svg class="i sm"><use href="#i-plus"/></svg></span></div>
+          <div class="col-figs"><span>Value<b>$425,000</b></span><span class="closed-tag">Closed deals</span></div>
+        </div>
+          <div class="card ">
+            <div class="card-name">Harbor Logistics fleet tracking</div>
+            <div class="card-org">Harbor Logistics</div>
+            <div class="card-foot"><span class="card-value">$24,000</span><span class="card-date">2026/12/15</span><span class="avatar">GH</span></div>
+          </div>
+          <div class="card ">
+            <div class="card-name">Ridgeway Dental booking</div>
+            <div class="card-org">Ridgeway Dental</div>
+            <div class="card-foot"><span class="card-value">$18,000</span><span class="card-date">2026/12/09</span><span class="avatar">CM</span></div>
+          </div>
+          <div class="card ">
+            <div class="card-name">Copperleaf Retail e-shop</div>
+            <div class="card-org">Copperleaf Retail</div>
+            <div class="card-foot"><span class="card-value">$16,000</span><span class="card-date">2026/12/02</span><span class="avatar">YA</span></div>
+          </div>
+          <div class="more">23 more won deals</div>
+      </div>
+      <div class="col closed">
+        <div class="col-head">
+          <div class="col-title"><span class="marker" style="background:var(--sea-mist)"></span>Lost<span class="col-count">9</span><span class="add"><svg class="i sm"><use href="#i-plus"/></svg></span></div>
+          <div class="col-figs"><span>Value<b>$148,000</b></span><span class="closed-tag">Closed deals</span></div>
+        </div>
+          <div class="card ">
+            <div class="card-name">Falcon Air crew training</div>
+            <div class="card-org">Falcon Air</div>
+            <div class="card-foot"><span class="card-value">$32,000</span><span class="card-date">2026/11/28</span><span class="avatar">BP</span></div>
+          </div>
+          <div class="card ">
+            <div class="card-name">Stonebridge Legal intranet</div>
+            <div class="card-org">Stonebridge Legal</div>
+            <div class="card-foot"><span class="card-value">$11,500</span><span class="card-date">2026/10/14</span><span class="avatar">IL</span></div>
+          </div>
+          <div class="more">7 more lost deals</div>
+      </div>
+      <div class="card dragging" style="left:578px;top:391px">
+        <div class="card-name">Atlas Health patient portal</div>
+        <div class="card-org">Atlas Health</div>
+        <div class="card-foot"><span class="card-value">$38,000</span><span class="card-date">2027/01/29</span><span class="avatar">PR</span></div>
+      </div>
+    </div>
+  </main>
+</div>
+</body>
+</html>

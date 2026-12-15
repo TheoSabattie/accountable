@@ -203,7 +203,9 @@ After a delete from a detail page, the app returns to the section's table and sh
 
 ### 6.1 App shell
 
-- **Sidebar** (240 px, white panel on the `#F0F4F5` page): the Accountable wordmark in Instrument Sans semibold with a small Sea Green mark; navigation with an icon and label each: Dashboard, Pipeline, Deals, Contacts, Organizations. The current page has a Sea Green tint pill behind it, Midnight text. No borders.
+**Selected mockup: D** (`docs/mockups/d-dashboard.html` and `docs/mockups/d-pipeline.html`, with their screenshots), chosen by the owner on 2026/12/15. The build matches it; mockups A, B and C are kept for reference only. D combines the owner's choices: the pipeline page of mockup B, and a dashboard built from the hero layout of C, the combined chart, stage columns and follow-up list of B, and the funnel of C.
+
+- **Navigation rail** (72 px, Midnight `#073B4C`, full page height): the Accountable mark at the top in Sea Green; one item per section with an icon and a short label under it (Dashboard, Pipeline, Deals, Contacts, Orgs), in Sea Mist. The current page has a Sea Green tint behind it and Sea Green icon and label. No user avatar, since the MVP has no accounts. The narrow rail leaves the width to the content, which the pipeline needs.
 - **Page header:** page title (28 px, semibold, Midnight), a one-line subtitle in muted Midnight where useful, and the page's main action on the right (such as "New deal", primary Sea Green button with Midnight text).
 - **Content** sits on the page background, in white rounded panels (12 px radius, a very soft shadow, no outline).
 - Icons: `lucide-react`.
@@ -211,24 +213,22 @@ After a delete from a detail page, the app returns to the section's table and sh
 
 ### 6.2 Dashboard (landing page, `/`)
 
-The dashboard is the showcase. It reads top to bottom: headline figures, trend over the year, where the pipeline stands, what needs doing.
+The dashboard is the showcase. It reads top to bottom: where sales stand and how the year went, where the pipeline stands, what needs doing.
 
-**Row 1: four figure cards.** Each shows a label, the figure in JetBrains Mono at 32 px, and a small comparison line.
-- *Open pipeline:* total value of open deals; below, the number of open deals.
-- *Expected revenue:* sum of value × probability of open deals.
-- *Won this month:* value won in the current month; below, the change from last month ("+$12,500 on November").
-- *Win rate:* won ÷ (won + lost) over the last 12 months, as a percentage; below, "18 won, 7 lost".
+**Row 1: the hero** (one wide panel, two parts side by side).
+- *Left part (about 1/3), the description:* today's date (`Tuesday 2026/12/15`), the page title "Dashboard", the Instrument Serif italic line *"Here's how sales are going."*, then the headline figure **Expected revenue** (sum of value × probability of open deals) in JetBrains Mono at about 56 px, with "from $394,500 in 17 open deals" under it. Below it, a 2 × 2 grid of smaller figures:
+  - *Open pipeline:* total value of open deals, and the number of open deals.
+  - *Won this month:* value won in the current month, and the change from last month ("+$12,500 on November").
+  - *Won, last 12 months:* value and number of deals won.
+  - *Win rate:* won ÷ (won + lost) over the last 12 months, and "18 won, 7 lost".
+- *Right part (about 2/3), the chart "Revenue won":* a line chart of the revenue won each month over the last 12 months up to and including the current month (left axis, short amounts such as `$50k`), in Sea Green with a soft area fill under it (the one gradient on the page) and a dot on each month. The line is made of **straight segments** between the monthly points, never smoothed curves, and there are no bars behind it. The panel header shows the 12-month total and number of deals. The current month's point is highlighted, and its tooltip says "so far". Months are labelled `Jan`, `Feb`…, with the year under the first month and under January; the tooltip shows the month as `2026/12`, the revenue and the number of deals won that month. The dashboard's bar chart is the "Pipeline by stage" panel below.
 
-**Row 2: trend over 12 months** (two panels, 2/3 and 1/3 width).
-- *Revenue won*, line chart: one point per month for the last 12 months up to and including the current month, months labelled with short English names (`Jan`, `Feb`…), the year added under the first month and under January, and `2026/12` in tooltips. Sea Green line with a soft area fill (the one gradient on the page), dots on each month, a tooltip with the month, the revenue and the number of deals. Y axis in short amounts (`$50k`).
-- *Deals won*, bar chart: count of deals won per month, same 12 months, Cerulean bars, the current month in full color and earlier months a little lighter.
+**Row 2: the pipeline** (two panels, 1/2 each).
+- *Pipeline by stage:* one small vertical column per open stage (New, Qualified, Proposal, Negotiation), each as tall as the stage's total value in a light tint of the stage color, with its expected revenue as a solid part at the bottom in the full stage color. Each column shows its total value at the top, its expected revenue inside the solid part, and its stage name and deal count under it. A legend reads "Solid: expected revenue · Light: total value". An "Open board" link opens the Pipeline page.
+- *Sales funnel:* a centred funnel shape that narrows from New to Won, one band per stage in its stage color, each band as wide as the value that reached that stage (concern 15), labelled with the value inside and the share of New that reached it on the right.
 
-**Row 3: the pipeline** (two panels, 1/2 each).
-- *Pipeline by stage:* a horizontal stacked bar across the panel showing the open value in each open stage in its stage color, with a legend underneath listing each stage, its deal count, value and expected revenue. Clicking a stage opens the Pipeline page.
-- *Sales funnel:* one centred, tapering bar per stage from New to Won, each as wide as the value that reached it (concern 15), labelled with the value and the share of New that reached it. Uses the stage colors.
-
-**Row 4: activity** (two panels, 1/2 each).
-- *Follow-ups:* grouped Overdue (Raspberry count badge), Today, Next 14 days. Each row: a checkbox to mark it done, the activity type icon, the description (one line), the linked contact or deal as a link, and the due date, in Raspberry when overdue. Checking the box marks it done and removes it with a short fade.
+**Row 3: activity** (two panels, 1/2 each).
+- *Follow-ups:* a plain list grouped under small headings, Overdue (with a Raspberry count badge), Today and Next 14 days, each with its count, and a "Show later ones" link. Each row: a checkbox to mark it done, the activity type icon, the description (one line), the linked contact or deal as a link, and the due date, in Raspberry when overdue. No colored background behind the groups. Checking the box marks it done and removes it with a short fade.
 - *Recent activity:* the 10 latest activities and stage changes across the app, newest first, with type icon, short text, linked record and relative time ("2 hours ago", then the date after 7 days).
 
 Every figure comes from `GET /api/dashboard` and is recomputed on each visit, so a deal marked won or a new follow-up shows next time the dashboard is opened.
@@ -272,11 +272,16 @@ Two-column layout: a details panel on the left (1/3), linked records and timelin
 
 ### 6.6 Pipeline (`/pipeline`)
 
-- Header: the title and two figures for the whole board, **Open pipeline** and **Expected revenue**, over open deals; and a "New deal" button.
-- Six columns side by side, New to Lost, each at least 240 px; the board scrolls sideways inside its panel if the window is narrow (the page itself never does).
-- Column header: stage name, a 4 px stage-colored pill-shaped marker before the name (not a border), deal count, column total value and expected revenue. Won and Lost show their value only, since expected revenue for them is 100% and 0%.
+This page follows mockup B.
+
+- Header: the title, a search box that filters the cards on the board by deal, organization or contact name, and a "New deal" button.
+- **Summary panel** above the board, for the open deals: **Open pipeline**, **Expected revenue**, **Open deals** (count) and **Late** (count, in Raspberry when above zero), then a stacked bar of the open value by stage in the stage colors, with each stage's share under it and the overall expected share ("35% expected") on the right.
+- Six columns side by side, New to Lost, sharing the width equally so all six fit without scrolling from 1280 px wide (about 190 px each at that width). Below 180 px a column stops shrinking and the board scrolls sideways inside its panel; the page itself never does.
+- **Column header:** a dot in the stage color, the stage name, the deal count, a "+" button; under it the column's total value in JetBrains Mono and its expected revenue ("exp. $55,200"), then a thin progress bar in the stage color showing expected revenue as a share of the total value. Won and Lost show their total value for the last 12 months and the words "last 12 months" instead of the expected revenue.
+- Won and Lost show their 5 most recently closed deals, then a "Show 26 more · $440,100" link that expands the column.
 - A "+" button in each column header opens the deal form with that stage set; the new deal goes to the top of that column.
-- **Card:** deal name (semibold), organization, value in JetBrains Mono, close date, main contact's initials in a small avatar. A late card has a Raspberry "Late" pill and the close date in Raspberry. Clicking a card opens the deal.
+- **Card** (compact): a dot in the stage color and the deal name (semibold, cut with an ellipsis if too long), the organization, then on one line the value in JetBrains Mono, the close date ("No date" when empty) and the main contact's initials in a small avatar. A late card has a Raspberry "Late" pill and the close date in Raspberry. Clicking a card opens the deal.
+- **While dragging**, the card lifts with a slight tilt and a deeper shadow, the card's old place stays as a faded copy, and the place where it will land opens up as a tinted slot in the target column's color, reading "Drop here".
 - **Drag and drop** with `@dnd-kit` (sortable lists across containers): a card can be dropped at any place in any column, including higher or lower in its own column. The board updates at once (optimistic update), the totals recompute straight away from the local state, and the move is sent to `POST /api/deals/{id}/move`. If the request fails, the card returns to where it was and a toast says the move wasn't saved. Keyboard dragging (dnd-kit's keyboard sensor) works too.
 - Moving to Won or Lost shows a toast: "Website redesign moved to Won. Close date set to 2026/12/15." and, when relevant, "Jane Doe is now a customer."
 
