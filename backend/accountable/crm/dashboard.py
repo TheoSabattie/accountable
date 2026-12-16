@@ -4,7 +4,7 @@ Figures are computed here only, so the dashboard, the board and the tables
 always agree.
 """
 
-from datetime import date, timedelta
+from datetime import UTC, date, datetime, timedelta
 
 from fastapi import APIRouter
 from sqlalchemy import Connection, select
@@ -94,7 +94,8 @@ def _stage_columns(open_rows) -> list[dict]:
 def funnel(conn: Connection, since: date) -> list[dict]:
     """Concern 15: a deal reaches every stage up to the furthest one in its
     stage history. Lost is not a step. Covers deals created since `since`."""
-    since_stamp = f"{since.isoformat()}T00:00:00Z"
+    # `since` is a local date; created_at is stored in UTC.
+    since_stamp = clock.stamp(datetime(since.year, since.month, since.day).astimezone(UTC))
     deal_rows = conn.execute(
         select(deals.c.id, deals.c.value_cents).where(deals.c.created_at >= since_stamp)
     ).all()
@@ -163,7 +164,9 @@ def recent(conn: Connection, limit: int = 10) -> list[dict]:
     entries = [{"kind": "activity", "at": r.occurred_at, **activity_out(r)} for r in activity_rows] + [
         {"kind": "stage_change", "at": r.changed_at, **stage_change_out(r)} for r in stage_rows
     ]
-    entries.sort(key=lambda e: (e["at"], e["kind"] == "activity", e["id"]), reverse=True)
+    # Newest first. An activity's time is to the minute, so on the same second
+    # the stage change, timed to the second, is the later one.
+    entries.sort(key=lambda e: (e["at"], e["kind"] == "stage_change", e["id"]), reverse=True)
     return entries[:limit]
 
 

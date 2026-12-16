@@ -2,10 +2,10 @@ import { useMemo } from 'react';
 import { Drawer } from '../components/Drawer';
 import { TextField } from '../components/fields/TextField';
 import { TextArea } from '../components/fields/TextArea';
-import { ApiError, useOrganizations, useSaveOrganization } from '../lib/api';
+import { useOrganizations, useSaveOrganization } from '../lib/api';
 import type { Organization } from '../lib/types';
 import { t } from '../i18n';
-import { orNull, useFormState } from './useFormState';
+import { orNull, useFormState, useSaveFailed } from './useFormState';
 
 type Props = {
   record?: Organization;
@@ -21,6 +21,7 @@ export function OrganizationForm({ record, onClose, onSaved }: Props) {
     notes: record?.notes ?? '',
   });
   const save = useSaveOrganization();
+  const saveFailed = useSaveFailed(setErrors, ['name']);
   const organizations = useOrganizations();
   const industries = useMemo(
     () => [...new Set((organizations.data ?? []).map((o) => o.industry).filter(Boolean) as string[])].sort(),
@@ -41,7 +42,7 @@ export function OrganizationForm({ record, onClose, onSaved }: Props) {
       },
       {
         onSuccess: onSaved,
-        onError: (error) => setErrors(error instanceof ApiError ? error.errors : { name: 'invalid' }),
+        onError: saveFailed,
       },
     );
   };
@@ -57,7 +58,7 @@ export function OrganizationForm({ record, onClose, onSaved }: Props) {
       onClose={onClose}
     >
       <TextField label={t('field.name')} value={values.name} onChange={(v) => set('name', v)} required error={errors.name} autoFocus />
-      <TextField label={t('field.website')} value={values.website} onChange={(v) => set('website', v)} placeholder="example.com" />
+      <TextField label={t('field.website')} value={values.website} onChange={(v) => set('website', v)} placeholder={t('website.placeholder')} />
       <TextField
         label={t('field.industry')}
         value={values.industry}

@@ -8,7 +8,7 @@ from sqlalchemy import Connection, and_, delete, insert, or_, select, update
 
 from accountable import clock
 from accountable.db import Conn
-from accountable.errors import Checker, clean
+from accountable.errors import Checker, RecordId, clean
 from accountable.crm.stages import ACTIVITY_TYPES
 from accountable.crm.tables import activities, contacts, deals
 
@@ -21,8 +21,8 @@ class ActivityIn(BaseModel):
     occurred_at: datetime | None = None
     follow_up_date: date | None = None
     follow_up_done: bool | None = None
-    contact_id: int | None = None
-    deal_id: int | None = None
+    contact_id: RecordId | None = None
+    deal_id: RecordId | None = None
 
 
 def activity_select():
@@ -103,6 +103,9 @@ def create_activity(body: ActivityIn, conn: Conn):
     if deal_id is not None and contact_id is None:
         contact_id = conn.execute(select(deals.c.contact_id).where(deals.c.id == deal_id)).scalar()
 
+    if values["follow_up_date"] is None:
+        values["follow_up_done"] = False
+
     stamp = clock.stamp()
     new_id = conn.execute(
         insert(activities).values(
@@ -113,7 +116,7 @@ def create_activity(body: ActivityIn, conn: Conn):
 
 
 @router.put("/activities/{activity_id}")
-def update_activity(activity_id: int, body: ActivityIn, conn: Conn):
+def update_activity(activity_id: RecordId, body: ActivityIn, conn: Conn):
     """Updates the fields that were sent; the links stay as they are."""
     current = get_activity(conn, activity_id)
     sent = body.model_fields_set
@@ -138,7 +141,7 @@ def update_activity(activity_id: int, body: ActivityIn, conn: Conn):
 
 
 @router.delete("/activities/{activity_id}", status_code=204)
-def delete_activity(activity_id: int, conn: Conn):
+def delete_activity(activity_id: RecordId, conn: Conn):
     get_activity(conn, activity_id)
     conn.execute(delete(activities).where(activities.c.id == activity_id))
 
@@ -148,33 +151,38 @@ def delete_activity(activity_id: int, conn: Conn):
 
 
 def activities_removed_with(
-    conn: Connection, contact_ids: list[int], deal_ids: list[int]
+    conn: Connection, contact_ids: list[int], deal_ids: list[int], keep_on_contacts: bool = False
 ) -> list[int]:
     """Ids of the activities deleted when these contacts and deals are deleted.
 
-    An activity logged on a deleted deal goes with it. An activity linked to a
-    deleted contact goes too, unless it is also linked to a deal that is kept:
-    then it stays on that deal (concerns 9 and 10). That way no activity is
-    ever left with no link.
+    An activity linked to a deleted contact goes, unless it is also linked to a
+    deal that is kept: then it stays on that deal (concern 10).
+
+    An activity logged on a deleted deal goes with it (spec §5), except with
+    `keep_on_contacts`, used when an organization is deleted with everything
+    linked to it: then an activity also linked to a contact who is kept stays
+    on that contact (concern 9). Either way no activity is left with no link.
     """
     if not contact_ids and not deal_ids:
         return []
+    contact_gone = or_(activities.c.contact_id.is_(None), activities.c.contact_id.in_(contact_ids))
+    deal_gone = or_(activities.c.deal_id.is_(None), activities.c.deal_id.in_(deal_ids))
+    on_deleted_deal = activities.c.deal_id.in_(deal_ids)
     condition = or_(
-        activities.c.deal_id.in_(deal_ids),
-        and_(
-            activities.c.contact_id.in_(contact_ids),
-            or_(activities.c.deal_id.is_(None), activities.c.deal_id.in_(deal_ids)),
-        ),
+        and_(on_deleted_deal, contact_gone) if keep_on_contacts else on_deleted_deal,
+        and_(activities.c.contact_id.in_(contact_ids), deal_gone),
     )
     return list(conn.execute(select(activities.c.id).where(condition)).scalars())
 
 
-def remove_activity_links(conn: Connection, contact_ids: list[int], deal_ids: list[int]) -> int:
+def remove_activity_links(
+    conn: Connection, contact_ids: list[int], deal_ids: list[int], keep_on_contacts: bool = False
+) -> int:
     """Deletes the activities left with no link, and unlinks the rest.
 
     Returns the number of activities deleted.
     """
-    removed = activities_removed_with(conn, contact_ids, deal_ids)
+    removed = activities_removed_with(conn, contact_ids, deal_ids, keep_on_contacts)
     if removed:
         conn.execute(delete(activities).where(activities.c.id.in_(removed)))
     if contact_ids:
@@ -182,5 +190,9 @@ def remove_activity_links(conn: Connection, contact_ids: list[int], deal_ids: li
             update(activities)
             .where(activities.c.contact_id.in_(contact_ids))
             .values(contact_id=None)
+        )
+    if deal_ids:
+        conn.execute(
+            update(activities).where(activities.c.deal_id.in_(deal_ids)).values(deal_id=None)
         )
     return len(removed)

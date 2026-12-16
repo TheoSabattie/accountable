@@ -34,8 +34,9 @@ def _merge(activity_rows, stage_rows) -> list[dict]:
     entries = [
         {"kind": "activity", "at": row.occurred_at, **activity_out(row)} for row in activity_rows
     ] + [{"kind": "stage_change", "at": row.changed_at, **stage_change_out(row)} for row in stage_rows]
-    # Newest first; on the same second, stage changes after activities, then by id.
-    entries.sort(key=lambda e: (e["at"], e["kind"] == "activity", e["id"]), reverse=True)
+    # Newest first. An activity's time is to the minute, so on the same second
+    # the stage change, timed to the second, is the later one.
+    entries.sort(key=lambda e: (e["at"], e["kind"] == "stage_change", e["id"]), reverse=True)
     return entries
 
 

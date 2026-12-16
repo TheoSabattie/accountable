@@ -7,6 +7,9 @@ const BACKEND_PORT = 8100;
 const FRONTEND_PORT = 5273;
 
 process.env.ACCOUNTABLE_DB_PATH = E2E_DB_PATH;
+// A database URL would win over the path above: drop it for every command the
+// tests start, so they never reach the user's database.
+delete process.env.ACCOUNTABLE_DATABASE_URL;
 
 export default defineConfig({
   testDir: './e2e',
@@ -27,7 +30,7 @@ export default defineConfig({
     {
       command: `uv run uvicorn accountable.main:app --host 127.0.0.1 --port ${BACKEND_PORT}`,
       url: `http://127.0.0.1:${BACKEND_PORT}/api/meta`,
-      env: { ACCOUNTABLE_DB_PATH: E2E_DB_PATH },
+      env: { ACCOUNTABLE_DB_PATH: E2E_DB_PATH, ACCOUNTABLE_DATABASE_URL: '' },
       reuseExistingServer: false,
       timeout: 60_000,
     },

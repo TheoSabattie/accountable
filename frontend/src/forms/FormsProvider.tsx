@@ -13,7 +13,7 @@ import { DeleteOrganization } from './DeleteOrganization';
 import { DeleteContact } from './DeleteContact';
 import { DeleteDeal } from './DeleteDeal';
 import { DeleteActivity } from './DeleteActivity';
-import type { ContactInput, DealInput } from '../lib/api';
+import { ApiError, type ContactInput, type DealInput } from '../lib/api';
 import type { Activity, Contact, Deal, Organization, SavedDeal } from '../lib/types';
 import { isClosed } from '../lib/deals';
 import { formatDate } from '../lib/format';
@@ -80,8 +80,15 @@ export function FormsProvider({ children }: { children: ReactNode }) {
     setRemoval(null);
     if (goTo) navigate(goTo);
   };
-  const deleteFailed = () => {
-    toast(t('common.saveFailed'), 'error');
+  const deleteFailed = (error: unknown) => {
+    const status = error instanceof ApiError ? error.status : 0;
+    if (status === 422) {
+      // The linked records changed since the dialog opened: it stays open
+      // and shows them again (every query refreshes after a write).
+      toast(t('delete.changed'), 'error');
+      return;
+    }
+    toast(status === 404 ? t('common.notFound') : t('delete.failed'), 'error');
     setRemoval(null);
   };
 

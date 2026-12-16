@@ -30,6 +30,18 @@ test('every stage, status and activity type has a label', () => {
   for (const code of ACTIVITY_TYPES) expect(activityTypeLabel(code)).not.toBe(`activityType.${code}`);
 });
 
+test('every key built at run time exists in en.ts', () => {
+  // Keys put together from a code or a number, which the test above can't read.
+  const built = [
+    ...ACTIVITY_TYPES.map((code) => `activityTypeInText.${code}`),
+    ...Array.from({ length: 12 }, (_, i) => `month.${i + 1}`),
+    ...Array.from({ length: 12 }, (_, i) => `monthLong.${i + 1}`),
+    ...Array.from({ length: 7 }, (_, i) => `weekday.${i}`),
+    ...['all', ...STATUSES].map((value) => `contacts.filter.${value}`),
+  ];
+  expect(built.filter((key) => !keys.has(key))).toEqual([]);
+});
+
 test('parameters and plurals', () => {
   expect(t('common.deleted', { name: 'Acme Corp' })).toBe('Acme Corp deleted');
   expect(tn('n.deals', 1)).toBe('1 deal');

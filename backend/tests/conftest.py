@@ -1,5 +1,6 @@
 """A temporary database per test, a TestClient, a fixed clock and small factories."""
 
+import os
 from datetime import UTC, date, datetime, timedelta
 from itertools import count
 
@@ -7,6 +8,10 @@ import pytest
 from fastapi.testclient import TestClient
 
 from accountable import clock, db
+
+# A database URL would win over the test file's path: drop it, so the tests
+# never reach the user's database.
+os.environ.pop("ACCOUNTABLE_DATABASE_URL", None)
 
 TODAY = date(2026, 12, 15)
 
@@ -50,7 +55,7 @@ def db_path(tmp_path, monkeypatch):
 def client(db_path, fake_clock):
     from accountable.main import app
 
-    with TestClient(app) as test_client:
+    with TestClient(app, base_url="http://127.0.0.1") as test_client:
         yield test_client
 
 

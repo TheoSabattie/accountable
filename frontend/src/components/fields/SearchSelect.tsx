@@ -23,6 +23,9 @@ export function SearchSelect({ label, value, options, onChange, noneLabel, error
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [active, setActive] = useState(0);
+  // Enter picks a row only once the user has typed or moved with the arrows;
+  // before that it leaves the value as it is and submits the form.
+  const [browsing, setBrowsing] = useState(false);
   const listRef = useRef<HTMLUListElement>(null);
 
   const choices = useMemo(() => {
@@ -37,6 +40,7 @@ export function SearchSelect({ label, value, options, onChange, noneLabel, error
     onChange(choice.id);
     setOpen(false);
     setQuery('');
+    setBrowsing(false);
   };
 
   const show = (index: number) => {
@@ -47,14 +51,20 @@ export function SearchSelect({ label, value, options, onChange, noneLabel, error
   const onKeyDown = (event: React.KeyboardEvent) => {
     if (event.key === 'ArrowDown') {
       event.preventDefault();
+      setBrowsing(true);
       if (!open) setOpen(true);
       show(Math.min(active + 1, choices.length - 1));
     } else if (event.key === 'ArrowUp') {
       event.preventDefault();
+      setBrowsing(true);
       show(Math.max(active - 1, 0));
+    } else if (event.key === 'Enter' && open && !browsing) {
+      setOpen(false);
+      setQuery('');
     } else if (event.key === 'Enter' && open) {
       event.preventDefault();
-      pick(choices[active]);
+      // Typed text that matches nothing leaves no choice to pick.
+      if (choices[active]) pick(choices[active]);
     } else if (event.key === 'Escape' && open) {
       event.preventDefault();
       event.stopPropagation();
@@ -74,7 +84,7 @@ export function SearchSelect({ label, value, options, onChange, noneLabel, error
           aria-expanded={open}
           aria-controls={listId}
           aria-autocomplete="list"
-          aria-activedescendant={open ? `${id}-opt-${active}` : undefined}
+          aria-activedescendant={open && choices[active] ? `${id}-opt-${active}` : undefined}
           aria-invalid={!!error}
           aria-describedby={describedBy(id, error)}
           autoComplete="off"
@@ -83,6 +93,7 @@ export function SearchSelect({ label, value, options, onChange, noneLabel, error
           onFocus={() => {
             setOpen(true);
             setActive(0);
+            setBrowsing(false);
           }}
           onClick={() => setOpen(true)}
           onBlur={() => {
@@ -92,6 +103,7 @@ export function SearchSelect({ label, value, options, onChange, noneLabel, error
           onChange={(e) => {
             setQuery(e.target.value);
             setOpen(true);
+            setBrowsing(true);
             setActive(e.target.value ? 1 : 0);
           }}
           onKeyDown={onKeyDown}

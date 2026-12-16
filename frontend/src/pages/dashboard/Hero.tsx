@@ -30,7 +30,9 @@ export function Hero({ data }: { data: Dashboard }) {
         <p className="bigfig mono" data-testid="hero-expected">
           {formatMoney(h.expected_revenue_cents)}
         </p>
-        <p className="bigsub">{t('dashboard.expectedRevenueSub')}</p>
+        <p className="bigsub" data-testid="hero-expected-sub">
+          {tn('dashboard.expectedRevenueSub', h.open_deals, { value: formatMoney(h.open_pipeline_cents) })}
+        </p>
         <div className="hero-figures">
           <div className="hero-figure">
             <p className="eyebrow">{t('dashboard.openPipeline')}</p>

@@ -34,6 +34,8 @@ describe('dates', () => {
   test('relative times', () => {
     const now = new Date('2026-12-15T12:00:00Z');
     expect(formatRelative('2026-12-15T11:59:40Z', now)).toBe('just now');
+    expect(formatRelative('2026-12-15T12:00:20Z', now)).toBe('just now');
+    expect(formatRelative('2026-12-16T12:00:00Z', now)).toBe('2026/12/16');
     expect(formatRelative('2026-12-15T11:59:00Z', now)).toBe('1 minute ago');
     expect(formatRelative('2026-12-15T10:00:00Z', now)).toBe('2 hours ago');
     expect(formatRelative('2026-12-14T11:00:00Z', now)).toBe('1 day ago');

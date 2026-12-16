@@ -2,10 +2,10 @@ import { Drawer } from '../components/Drawer';
 import { TextField } from '../components/fields/TextField';
 import { SearchSelect } from '../components/fields/SearchSelect';
 import { Segmented } from '../components/fields/Segmented';
-import { ApiError, useOrganizations, useSaveContact, type ContactInput } from '../lib/api';
+import { useOrganizations, useSaveContact, type ContactInput } from '../lib/api';
 import { STATUSES, type Contact, type Status } from '../lib/types';
 import { statusLabel, t } from '../i18n';
-import { orNull, useFormState } from './useFormState';
+import { orNull, useFormState, useSaveFailed } from './useFormState';
 
 type Props = {
   record?: Contact;
@@ -26,6 +26,7 @@ export function ContactForm({ record, defaults, onClose, onSaved }: Props) {
     status: (record?.status ?? defaults?.status ?? 'lead') as Status,
   });
   const save = useSaveContact();
+  const saveFailed = useSaveFailed(setErrors, ['name', 'email', 'organization_id']);
   const organizations = useOrganizations();
 
   const submit = () => {
@@ -47,7 +48,7 @@ export function ContactForm({ record, defaults, onClose, onSaved }: Props) {
       },
       {
         onSuccess: onSaved,
-        onError: (error) => setErrors(error instanceof ApiError ? error.errors : { name: 'invalid' }),
+        onError: saveFailed,
       },
     );
   };

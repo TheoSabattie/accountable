@@ -14,7 +14,9 @@ export default defineConfig({
     port: frontendPort,
     strictPort: true,
     proxy: {
-      '/api': `http://127.0.0.1:${backendPort}`,
+      // Keep the browser's Host header: the backend refuses a write whose
+      // Origin isn't the page's own (backend/accountable/guard.py).
+      '/api': { target: `http://127.0.0.1:${backendPort}`, changeOrigin: false },
     },
   },
   test: {

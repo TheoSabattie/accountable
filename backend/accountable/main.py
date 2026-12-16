@@ -6,6 +6,7 @@ from fastapi import FastAPI
 
 from accountable import db, errors
 from accountable.crm import router as crm_router
+from accountable.guard import LocalOnly
 
 
 @asynccontextmanager
@@ -20,5 +21,6 @@ async def lifespan(_app: FastAPI):
 
 
 app = FastAPI(title="Accountable", lifespan=lifespan)
+app.add_middleware(LocalOnly)
 errors.install(app)
 app.include_router(crm_router, prefix="/api")

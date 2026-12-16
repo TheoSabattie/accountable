@@ -58,7 +58,7 @@ export function DealCard({ deal, column }: { deal: Deal; column: Stage }) {
       data-deal-id={deal.id}
       {...attributes}
       {...listeners}
-      aria-label={`${deal.name}, ${formatMoney(deal.value_cents)}`}
+      aria-label={t('pipeline.cardLabel', { name: deal.name, value: formatMoney(deal.value_cents) })}
       onClick={() => navigate(`/deals/${deal.id}`)}
       onKeyDown={(event) => {
         listeners?.onKeyDown?.(event);

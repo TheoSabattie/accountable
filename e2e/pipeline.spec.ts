@@ -94,6 +94,26 @@ test('drag within a column, lower then higher: the card stays where it was dropp
   await expect.poll(() => cardNames(page, 'new')).toEqual(order);
 });
 
+test('Won keeps a card where it was dropped: into it, and within it, after a reload too', async ({ page }) => {
+  await page.goto('/pipeline');
+  const start = await cardNames(page, 'won');
+  // Into Won, above its third card.
+  const into = await drag(page, card(page, 'Ardent Media renewal'), card(page, start[2]), 'above');
+  expect(into).toEqual({ stage: 'won', index: 2 });
+  await expect.poll(async () => (await cardNames(page, 'won')).indexOf('Ardent Media renewal')).toBe(2);
+
+  // Within Won: its first card, dropped below the fourth.
+  const before = await cardNames(page, 'won');
+  const down = await drag(page, card(page, before[0]), card(page, before[3]), 'below');
+  expect(down.stage).toBe('won');
+  expect(down.index).toBeGreaterThan(0);
+  await expect.poll(async () => (await cardNames(page, 'won')).indexOf(before[0])).toBe(down.index);
+  const order = await cardNames(page, 'won');
+
+  await page.reload();
+  await expect.poll(() => cardNames(page, 'won')).toEqual(order);
+});
+
 test('drag to Won: close date today, contact becomes a customer, toast and timeline entry', async ({ page }) => {
   await page.goto('/pipeline');
   // Ardent Media renewal: Qualified, main contact Felix Wong (a lead).

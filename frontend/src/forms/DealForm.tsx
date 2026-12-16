@@ -6,13 +6,14 @@ import { MoneyField } from '../components/fields/MoneyField';
 import { PercentField } from '../components/fields/PercentField';
 import { DateField } from '../components/fields/DateField';
 import { Field } from '../components/fields/Field';
-import { ApiError, useContacts, useOrganizations, useSaveDeal, type DealInput } from '../lib/api';
-import { USUAL_PROBABILITY } from '../lib/deals';
+import { useContacts, useMeta, useOrganizations, useSaveDeal, type DealInput } from '../lib/api';
+import { usualProbabilities, type Probabilities } from '../lib/deals';
 import { formatAmountInput, formatDate } from '../lib/format';
 import { parseAmount, parseDate } from '../lib/parse';
 import { STAGES, type Deal, type SavedDeal, type Stage } from '../lib/types';
 import { stageLabel, t } from '../i18n';
-import { useFormState } from './useFormState';
+import { useFormState, useSaveFailed } from './useFormState';
+import { PageState } from '../pages/PageState';
 
 type Props = {
   record?: Deal;
@@ -24,7 +25,26 @@ type Props = {
 /** Backend field names to form field names. */
 const FIELD = { value_cents: 'value', close_date: 'close_date' } as Record<string, string>;
 
-export function DealForm({ record, defaults, onClose, onSaved }: Props) {
+/** The form needs each stage's usual probability, from `GET /api/meta`, first. */
+export function DealForm(props: Props) {
+  const meta = useMeta();
+  if (meta.data) return <DealFormFields {...props} probabilities={usualProbabilities(meta.data)} />;
+  return (
+    <Drawer
+      open
+      title={props.record ? t('deals.editTitle') : t('deals.new')}
+      dirty={false}
+      saveLabel={t('deals.save')}
+      saving
+      onSubmit={() => {}}
+      onClose={props.onClose}
+    >
+      <PageState error={meta.error} />
+    </Drawer>
+  );
+}
+
+function DealFormFields({ record, defaults, onClose, onSaved, probabilities }: Props & { probabilities: Probabilities }) {
   const stageId = useId();
   const initialStage: Stage = record?.stage ?? defaults?.stage ?? 'new';
   const { values, set, setValues, dirty, errors, setErrors } = useFormState({
@@ -33,10 +53,15 @@ export function DealForm({ record, defaults, onClose, onSaved }: Props) {
     contact_id: record ? record.contact_id : (defaults?.contact_id ?? null),
     stage: initialStage,
     value: record ? formatAmountInput(record.value_cents) : '',
-    probability: String(record?.probability ?? USUAL_PROBABILITY[initialStage]),
+    probability: String(record?.probability ?? probabilities[initialStage]),
     close_date: formatDate(record?.close_date ?? defaults?.close_date ?? null),
   });
   const save = useSaveDeal();
+  const saveFailed = useSaveFailed(
+    setErrors,
+    ['name', 'organization_id', 'contact_id', 'value', 'probability', 'close_date'],
+    FIELD,
+  );
   const organizations = useOrganizations();
   const contacts = useContacts();
 
@@ -61,8 +86,10 @@ export function DealForm({ record, defaults, onClose, onSaved }: Props) {
   }, [contacts.data, organizations.data, values.organization_id]);
 
   const pickStage = (stage: Stage) => {
-    // Concern 12: picking a stage fills in its usual probability.
-    setValues((v) => ({ ...v, stage, probability: String(USUAL_PROBABILITY[stage]) }));
+    // Concern 12: picking a stage fills in its usual probability. Going back to
+    // the deal's own stage is no stage change, so its probability comes back (R3).
+    const probability = record && stage === record.stage ? record.probability : probabilities[stage];
+    setValues((v) => ({ ...v, stage, probability: String(probability) }));
   };
 
   const pickContact = (contactId: number | null) => {
@@ -102,10 +129,7 @@ export function DealForm({ record, defaults, onClose, onSaved }: Props) {
       },
       {
         onSuccess: (saved) => onSaved(saved, record),
-        onError: (error) => {
-          const codes = error instanceof ApiError ? error.errors : { name: 'invalid' };
-          setErrors(Object.fromEntries(Object.entries(codes).map(([k, v]) => [FIELD[k] ?? k, v])));
-        },
+        onError: saveFailed,
       },
     );
   };

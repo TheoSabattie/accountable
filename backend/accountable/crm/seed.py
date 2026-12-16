@@ -15,20 +15,21 @@ from accountable import clock
 from accountable.crm.stages import STAGES, USUAL_PROBABILITY
 from accountable.crm.tables import activities, contacts, deals, organizations, stage_changes
 
-# (name, website, industry, notes)
+# (name, website, industry, notes). Websites and email domains use the
+# reserved .example name, so no sample link reaches a real company.
 ORGANIZATIONS = [
-    ("Fieldstone Group", "fieldstonegroup.com", "Manufacturing", "Three plants in the Midwest. Buys through a yearly budget cycle that closes in March."),
-    ("Helios Health", "helioshealth.org", "Healthcare", None),
-    ("Kestrel Bank", "kestrelbank.com", "Finance", "Every supplier goes through a security review first. Allow six weeks."),
-    ("Bluepeak Retail", "bluepeakretail.com", "Retail", None),
-    ("Northgate Logistics", "northgatelogistics.com", "Logistics", None),
-    ("Orbit Analytics", "orbitanalytics.io", "Software", None),
-    ("Summit Foods", "summitfoods.com", "Food and beverage", "Family-owned. Gareth signs anything above $20,000."),
-    ("Pinecrest Schools", "pinecrestschools.org", "Education", None),
-    ("Tidewater Hotels", "tidewaterhotels.com", "Hospitality", None),
-    ("Ardent Media", "ardentmedia.co", "Media", None),
+    ("Fieldstone Group", "fieldstonegroup.example", "Manufacturing", "Three plants in the Midwest. Buys through a yearly budget cycle that closes in March."),
+    ("Helios Health", "helioshealth.example", "Healthcare", None),
+    ("Kestrel Bank", "kestrelbank.example", "Finance", "Every supplier goes through a security review first. Allow six weeks."),
+    ("Bluepeak Retail", "bluepeakretail.example", "Retail", None),
+    ("Northgate Logistics", "northgatelogistics.example", "Logistics", None),
+    ("Orbit Analytics", "orbitanalytics.example", "Software", None),
+    ("Summit Foods", "summitfoods.example", "Food and beverage", "Family-owned. Gareth signs anything above $20,000."),
+    ("Pinecrest Schools", "pinecrestschools.example", "Education", None),
+    ("Tidewater Hotels", "tidewaterhotels.example", "Hospitality", None),
+    ("Ardent Media", "ardentmedia.example", "Media", None),
     ("Quarry Labs", None, "Software", None),
-    ("Copperline Tools", "copperlinetools.com", "Manufacturing", "Met at the regional trade fair. No project yet."),
+    ("Copperline Tools", "copperlinetools.example", "Manufacturing", "Met at the regional trade fair. No project yet."),
 ]
 
 # (key, name, organization index or None, job title, status)
@@ -252,7 +253,7 @@ def seed(conn: Connection) -> None:
     for key, name, org, title, status in CONTACTS:
         first, last = name.lower().split(" ", 1)
         domain = ORGANIZATIONS[org][1] if org is not None else None
-        email = f"{first}.{last.replace(' ', '')}@{domain}" if domain else f"{first}{last[0]}@mail.com"
+        email = f"{first}.{last.replace(' ', '')}@{domain}" if domain else f"{first}{last[0]}@mail.example"
         phone = f"+1 555 {rng.randint(100, 999)} {rng.randint(1000, 9999)}"
         contact_ids[key] = conn.execute(
             insert(contacts).values(

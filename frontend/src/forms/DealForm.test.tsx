@@ -3,19 +3,32 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { DealForm } from './DealForm';
 import { keys } from '../lib/api';
-import type { Contact, Organization } from '../lib/types';
+import type { Contact, Deal, Organization } from '../lib/types';
 
 const organization = (id: number, name: string) => ({ id, name, industry: 'Software' }) as Organization;
 const contact = (id: number, name: string, organization_id: number | null, organization_name: string | null) =>
   ({ id, name, organization_id, organization_name, job_title: 'Buyer', status: 'lead' }) as Contact;
 
-function setup() {
+function setup(record?: Deal) {
   const client = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity, retry: false } } });
   client.setQueryData(keys.organizations, [organization(1, 'Acme Corp'), organization(2, 'Beta Ltd')]);
+  client.setQueryData(keys.meta, {
+    stages: [
+      { code: 'new', probability: 5, open: true },
+      { code: 'qualified', probability: 20, open: true },
+      { code: 'proposal', probability: 40, open: true },
+      { code: 'negotiation', probability: 70, open: true },
+      { code: 'won', probability: 100, open: false },
+      { code: 'lost', probability: 0, open: false },
+    ],
+    statuses: ['lead', 'qualified', 'customer'],
+    activity_types: ['note', 'call', 'email'],
+    today: '2026-12-15',
+  });
   client.setQueryData(keys.contacts, [contact(10, 'Jane Doe', 2, 'Beta Ltd'), contact(11, 'Solo Sam', null, null)]);
   render(
     <QueryClientProvider client={client}>
-      <DealForm onClose={() => {}} onSaved={() => {}} />
+      <DealForm record={record} onClose={() => {}} onSaved={() => {}} />
     </QueryClientProvider>,
   );
 }
@@ -65,4 +78,17 @@ test('required fields and a bad amount show errors under the fields', async () =
   await userEvent.type(screen.getByLabelText('Value'), '12.345');
   await userEvent.click(screen.getByRole('button', { name: 'Save deal' }));
   expect(screen.getByText('Enter an amount like 12,500 or 12,500.50.')).toBeInTheDocument();
+});
+
+test("going back to the deal's own stage brings back its hand-set probability (R3)", async () => {
+  setup({
+    id: 5, name: 'Deal', stage: 'proposal', probability: 55, value_cents: 100000, close_date: null,
+    organization_id: null, organization_name: null, contact_id: null, contact_name: null,
+  } as Deal);
+  const probability = screen.getByLabelText('Probability');
+  expect(probability).toHaveValue('55');
+  await userEvent.selectOptions(screen.getByLabelText('Stage'), 'negotiation');
+  expect(probability).toHaveValue('70');
+  await userEvent.selectOptions(screen.getByLabelText('Stage'), 'proposal');
+  expect(probability).toHaveValue('55');
 });

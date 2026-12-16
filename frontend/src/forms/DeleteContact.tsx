@@ -3,8 +3,9 @@ import { ConfirmDialog } from '../components/ConfirmDialog';
 import { ChoiceCards } from '../components/ChoiceCards';
 import { useContactImpact, useDeleteContact } from '../lib/api';
 import { t, tn } from '../i18n';
+import { ImpactState } from './ImpactState';
 
-type Props = { id: number; name: string; onClose: () => void; onDeleted: () => void; onError: () => void };
+type Props = { id: number; name: string; onClose: () => void; onDeleted: () => void; onError: (error: unknown) => void };
 
 export function DeleteContact({ id, name, onClose, onDeleted, onError }: Props) {
   const impact = useContactImpact(id);
@@ -18,13 +19,13 @@ export function DeleteContact({ id, name, onClose, onDeleted, onError }: Props) 
       open
       title={t('delete.contact.title', { name })}
       confirmLabel={t('contacts.delete')}
-      disabled={!data || (hasDeals && choice === null)}
+      disabled={!data || impact.isFetching || (hasDeals && choice === null)}
       busy={remove.isPending}
       onConfirm={() => remove.mutate({ id, deals: hasDeals ? choice! : undefined }, { onSuccess: onDeleted, onError })}
       onCancel={onClose}
     >
       {!data ? (
-        <p>{t('delete.loading')}</p>
+        <ImpactState error={impact.error} />
       ) : (
         <>
           <p>

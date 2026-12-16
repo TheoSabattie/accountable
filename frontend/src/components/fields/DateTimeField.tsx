@@ -23,7 +23,7 @@ export function DateTimeField({ label, date, time, onDateChange, onTimeChange, r
         <input
           className="input mono time-input"
           aria-label={t('field.time')}
-          placeholder="HH:MM"
+          placeholder={t('time.placeholder')}
           inputMode="numeric"
           autoComplete="off"
           value={time}

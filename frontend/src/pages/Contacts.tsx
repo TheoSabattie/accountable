@@ -102,8 +102,16 @@ export function Contacts() {
           onOpen={(c) => navigate(`/contacts/${c.id}`)}
           onEdit={(c) => openForm({ kind: 'contact', record: c })}
           onDelete={(c) => confirmDelete({ kind: 'contact', id: c.id, name: c.name })}
-          emptyMessage={t('contacts.empty')}
-          emptyAction={filter === 'all' ? newButton : undefined}
+          emptyMessage={filter === 'all' || all.length === 0 ? t('contacts.empty') : t('contacts.emptyFilter')}
+          emptyAction={
+            filter === 'all' || all.length === 0 ? (
+              newButton
+            ) : (
+              <button type="button" className="btn btn-secondary" onClick={() => changeFilter('all')}>
+                {t('contacts.showAll')}
+              </button>
+            )
+          }
           toolbar={
             <Segmented<Filter>
               bare

@@ -4,12 +4,12 @@ import { TextArea } from '../components/fields/TextArea';
 import { Segmented } from '../components/fields/Segmented';
 import { DateField } from '../components/fields/DateField';
 import { DateTimeField, parseTime } from '../components/fields/DateTimeField';
-import { ApiError, useSaveActivity } from '../lib/api';
+import { useSaveActivity } from '../lib/api';
 import { formatDate, isoDate } from '../lib/format';
 import { parseDate } from '../lib/parse';
 import { ACTIVITY_TYPES, type Activity, type ActivityType } from '../lib/types';
 import { activityTypeLabel, t } from '../i18n';
-import { useFormState } from './useFormState';
+import { useFormState, useSaveFailed } from './useFormState';
 
 export type ActivityLink = {
   contact?: { id: number; name: string } | null;
@@ -35,7 +35,14 @@ export function ActivityForm({ record, link, onClose, onSaved }: Props) {
     follow_up_date: formatDate(record?.follow_up_date ?? null),
     follow_up_done: record?.follow_up_done ?? false,
   });
+  // The date and the time share one error, sent back as `occurred_at`:
+  // changing either clears it, like any other field.
+  const setWhen = (field: 'date' | 'time', value: string) => {
+    set(field, value);
+    setErrors((e) => ({ ...e, occurred_at: undefined }));
+  };
   const save = useSaveActivity();
+  const saveFailed = useSaveFailed(setErrors, ['description', 'occurred_at', 'follow_up_date']);
 
   const submit = () => {
     const found: Record<string, string> = {};
@@ -43,7 +50,8 @@ export function ActivityForm({ record, link, onClose, onSaved }: Props) {
     const day = parseDate(values.date);
     const time = parseTime(values.time);
     if (!values.date.trim()) found.occurred_at = 'required';
-    else if (!day || !time) found.occurred_at = 'invalid_date';
+    else if (!day) found.occurred_at = 'invalid_date';
+    else if (!time) found.occurred_at = 'invalid_time';
     const followUp = values.follow_up_date.trim() ? parseDate(values.follow_up_date) : null;
     if (followUp === undefined) found.follow_up_date = 'invalid_date';
     if (Object.keys(found).length) return setErrors(found);
@@ -64,7 +72,7 @@ export function ActivityForm({ record, link, onClose, onSaved }: Props) {
       },
       {
         onSuccess: onSaved,
-        onError: (error) => setErrors(error instanceof ApiError ? error.errors : { description: 'invalid' }),
+        onError: saveFailed,
       },
     );
   };
@@ -125,8 +133,8 @@ export function ActivityForm({ record, link, onClose, onSaved }: Props) {
         required
         date={values.date}
         time={values.time}
-        onDateChange={(v) => set('date', v)}
-        onTimeChange={(v) => set('time', v)}
+        onDateChange={(v) => setWhen('date', v)}
+        onTimeChange={(v) => setWhen('time', v)}
         error={errors.occurred_at}
       />
       <DateField

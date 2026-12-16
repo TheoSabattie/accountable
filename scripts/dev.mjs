@@ -33,9 +33,19 @@ waitOn({ resources: [BACKEND, FRONTEND_READY], timeout: 120_000 })
     console.log(`\nAccountable is running at ${FRONTEND}. Press Ctrl+C to stop it.\n`);
     if (!process.env.ACCOUNTABLE_NO_OPEN) return open(FRONTEND);
   })
-  .catch((error) => console.error('The app did not start in time:', error.message));
+  // Still running, but not answering: say so clearly rather than open a broken page.
+  .catch((error) => console.error('\nAccountable did not start in time:', error.message, '\nPress Ctrl+C and see the messages above.'));
 
+// Ctrl+C stops both with a clean exit; a crash of either one is a failure.
+let stopping = false;
+process.on('SIGINT', () => {
+  stopping = true;
+});
 result.then(
   () => process.exit(0),
-  () => process.exit(0),
+  () => {
+    if (stopping) process.exit(0);
+    console.error('\nAccountable stopped because the backend or the frontend failed. See the messages above.');
+    process.exit(1);
+  },
 );

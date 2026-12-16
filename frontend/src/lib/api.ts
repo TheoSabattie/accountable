@@ -74,7 +74,8 @@ export const keys = {
 
 // Reading
 
-export const useMeta = () => useQuery({ queryKey: keys.meta, queryFn: () => api.get<Meta>('/meta') });
+export const useMeta = () =>
+  useQuery({ queryKey: keys.meta, queryFn: () => api.get<Meta>('/meta'), staleTime: Infinity });
 export const useDashboard = () =>
   useQuery({ queryKey: keys.dashboard, queryFn: () => api.get<Dashboard>('/dashboard'), staleTime: 0 });
 export const useOrganizations = () =>
@@ -93,19 +94,25 @@ export const useOrganizationImpact = (id: number) =>
   useQuery({
     queryKey: keys.impact('organization', id),
     queryFn: () => api.get<OrganizationImpact>(`/organizations/${id}/delete-impact`),
+    // Fetched afresh at each opening: old counts never show, even for a moment.
     staleTime: 0,
+    gcTime: 0,
   });
 export const useContactImpact = (id: number) =>
   useQuery({
     queryKey: keys.impact('contact', id),
     queryFn: () => api.get<ContactImpact>(`/contacts/${id}/delete-impact`),
+    // Fetched afresh at each opening: old counts never show, even for a moment.
     staleTime: 0,
+    gcTime: 0,
   });
 export const useDealImpact = (id: number) =>
   useQuery({
     queryKey: keys.impact('deal', id),
     queryFn: () => api.get<DealImpact>(`/deals/${id}/delete-impact`),
+    // Fetched afresh at each opening: old counts never show, even for a moment.
     staleTime: 0,
+    gcTime: 0,
   });
 
 // Writing. Every write refreshes every list, page and figure, since a change

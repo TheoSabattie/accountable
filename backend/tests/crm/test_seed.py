@@ -139,12 +139,12 @@ def test_app_seeds_a_new_database(tmp_path, monkeypatch):
     monkeypatch.setenv("ACCOUNTABLE_DB_PATH", str(tmp_path / "fresh.db"))
     db.reset_engine()
     try:
-        with TestClient(app) as client:
+        with TestClient(app, base_url="http://127.0.0.1") as client:
             assert len(client.get("/api/deals").json()) == 45
             client.delete(f"/api/organizations/{client.get('/api/organizations').json()[0]['id']}?mode=all")
         # A restart keeps the data as it is: it only seeds a new database.
         db.reset_engine()
-        with TestClient(app) as client:
+        with TestClient(app, base_url="http://127.0.0.1") as client:
             assert len(client.get("/api/organizations").json()) == 11
     finally:
         db.reset_engine()

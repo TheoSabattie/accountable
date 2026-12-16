@@ -55,19 +55,21 @@ function FollowUpRow({ activity, overdue }: { activity: Activity; overdue: boole
   );
 }
 
+/** Overdue, Today and Next 14 days always show, with their count, even at 0 (spec §6.2). */
 function Group({ title, items, overdue }: { title: string; items: Activity[]; overdue?: boolean }) {
   const id = useId();
-  if (items.length === 0) return null;
   return (
     <div role="group" aria-labelledby={id} className="follow-up-group">
       <h3 id={id} className="group-title">
-        {title} <span className={`badge mono${overdue ? ' red' : ''}`}>{items.length}</span>
+        {title} <span className={`badge mono${overdue && items.length > 0 ? ' red' : ''}`}>{items.length}</span>
       </h3>
-      <ul>
-        {items.map((a) => (
-          <FollowUpRow key={a.id} activity={a} overdue={!!overdue} />
-        ))}
-      </ul>
+      {items.length > 0 && (
+        <ul>
+          {items.map((a) => (
+            <FollowUpRow key={a.id} activity={a} overdue={!!overdue} />
+          ))}
+        </ul>
+      )}
     </div>
   );
 }
@@ -88,18 +90,13 @@ export function FollowUps({ data }: { data: Dashboard['follow_ups'] }) {
         )
       }
     >
-      {toDo === 0 ? (
-        <div className="empty">
-          <p>{t('dashboard.noFollowUps')}</p>
-        </div>
-      ) : (
-        <div className="follow-ups">
-          <Group title={t('dashboard.overdue')} items={data.overdue} overdue />
-          <Group title={t('dashboard.today')} items={data.today} />
-          <Group title={t('dashboard.next14')} items={data.next_14_days} />
-          {showLater && <Group title={t('dashboard.later')} items={data.later} />}
-        </div>
-      )}
+      <div className="follow-ups">
+        <Group title={t('dashboard.overdue')} items={data.overdue} overdue />
+        <Group title={t('dashboard.today')} items={data.today} />
+        <Group title={t('dashboard.next14')} items={data.next_14_days} />
+        {showLater && data.later.length > 0 && <Group title={t('dashboard.later')} items={data.later} />}
+      </div>
+      {toDo === 0 && <p className="muted">{t('dashboard.noFollowUps')}</p>}
     </Panel>
   );
 }

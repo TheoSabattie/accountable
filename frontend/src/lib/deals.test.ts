@@ -6,12 +6,32 @@ import {
   expectedRevenue,
   isLate,
   totals,
+  usualProbabilities,
   visibleToRealIndex,
   windowStart,
 } from './deals';
-import type { Deal, Stage } from './types';
+import type { Deal, Meta, Stage } from './types';
 
 const TODAY = '2026-12-15';
+// What GET /api/meta serves.
+const META = {
+  stages: [
+    { code: 'new', probability: 5, open: true },
+    { code: 'qualified', probability: 20, open: true },
+    { code: 'proposal', probability: 40, open: true },
+    { code: 'negotiation', probability: 70, open: true },
+    { code: 'won', probability: 100, open: false },
+    { code: 'lost', probability: 0, open: false },
+  ],
+  statuses: ['lead', 'qualified', 'customer'],
+  activity_types: ['note', 'call', 'email'],
+  today: TODAY,
+} as Meta;
+const PROBABILITIES = usualProbabilities(META);
+
+test('usual probabilities come from the backend meta', () => {
+  expect(PROBABILITIES).toEqual({ new: 5, qualified: 20, proposal: 40, negotiation: 70, won: 100, lost: 0 });
+});
 let nextId = 1;
 
 function deal(stage: Stage, position: number, extra: Partial<Deal> = {}): Deal {
@@ -105,9 +125,9 @@ describe('optimistic move', () => {
   test('within a column, down then up', () => {
     const list = board();
     const [a, b, c] = columns(list).new;
-    const down = applyMove(list, a.id, 'new', 2, TODAY);
+    const down = applyMove(list, a.id, 'new', 2, TODAY, PROBABILITIES);
     expect(ids(columns(down).new)).toEqual([b.id, c.id, a.id]);
-    const up = applyMove(down, a.id, 'new', 0, TODAY);
+    const up = applyMove(down, a.id, 'new', 0, TODAY, PROBABILITIES);
     expect(ids(columns(up).new)).toEqual([a.id, b.id, c.id]);
     expect(columns(up).new.map((d) => d.position)).toEqual([0, 1, 2]);
   });
@@ -116,7 +136,7 @@ describe('optimistic move', () => {
     const list = board();
     const [a, b, c] = columns(list).new;
     const [p, q] = columns(list).proposal;
-    const after = applyMove(list, b.id, 'proposal', 1, TODAY);
+    const after = applyMove(list, b.id, 'proposal', 1, TODAY, PROBABILITIES);
     expect(ids(columns(after).new)).toEqual([a.id, c.id]);
     expect(ids(columns(after).proposal)).toEqual([p.id, b.id, q.id]);
     const moved = after.find((d) => d.id === b.id)!;
@@ -132,7 +152,7 @@ describe('optimistic move', () => {
     const list = board();
     const late = columns(list).proposal[0];
     expect(boardSummary(list, TODAY).late).toBe(1);
-    const after = applyMove(list, late.id, 'won', 0, TODAY);
+    const after = applyMove(list, late.id, 'won', 0, TODAY, PROBABILITIES);
     const moved = after.find((d) => d.id === late.id)!;
     expect(moved).toMatchObject({ stage: 'won', probability: 100, close_date: TODAY, is_late: false });
     expect(boardSummary(after, TODAY).late).toBe(0);
@@ -142,7 +162,7 @@ describe('optimistic move', () => {
   test('is pure, so the previous board is the rollback', () => {
     const list = board();
     const copy = structuredClone(list);
-    applyMove(list, list[0].id, 'lost', 0, TODAY);
+    applyMove(list, list[0].id, 'lost', 0, TODAY, PROBABILITIES);
     expect(list).toEqual(copy);
   });
 
@@ -156,7 +176,7 @@ describe('optimistic move', () => {
     expect(visibleToRealIndex(won, shown, 5)).toBe(5);
     const target = visibleToRealIndex(won, shown, 5);
     const dealId = columns(list).new[0].id;
-    const after = applyMove(list, dealId, 'won', target, TODAY);
+    const after = applyMove(list, dealId, 'won', target, TODAY, PROBABILITIES);
     expect(ids(columns(after).won).indexOf(dealId)).toBe(5);
   });
 
@@ -167,5 +187,11 @@ describe('optimistic move', () => {
     expect(visibleToRealIndex(column, visible, 1)).toBe(4);
     expect(visibleToRealIndex(column, visible, 2)).toBe(5);
     expect(visibleToRealIndex(column, [], 0)).toBe(0);
+  });
+
+  test('Won and Lost keep the board order, like the open columns', () => {
+    const dates = ['2026-01-10', '2026-12-14', '2026-06-01'];
+    const list = dates.map((close_date, p) => deal('won', p, { close_date }));
+    expect(columns(list).won.map((d) => d.close_date)).toEqual(dates);
   });
 });

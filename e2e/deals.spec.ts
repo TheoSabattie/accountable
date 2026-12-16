@@ -78,3 +78,25 @@ test('add, find, sort, edit and delete a deal; changes survive a reload', async 
   await page.reload();
   await expect(page.getByText('46 deals')).toBeVisible();
 });
+
+test('a save that fails for a reason other than a field says so', async ({ page, problems }) => {
+  await page.goto('/deals');
+  await page.getByRole('button', { name: 'Edit Sourcing tool' }).click();
+  const drawer = page.getByRole('dialog');
+  await expect(drawer.getByLabel('Name')).toHaveValue('Sourcing tool');
+
+  // The deal is deleted elsewhere while its form is open.
+  const deals = await (await page.request.get('/api/deals')).json();
+  const id = deals.find((d: { name: string }) => d.name === 'Sourcing tool').id;
+  expect((await page.request.delete(`/api/deals/${id}`)).status()).toBe(204);
+
+  await drawer.getByLabel('Name').fill('Sourcing tool v2');
+  await drawer.getByRole('button', { name: 'Save deal' }).click();
+  await expect(page.getByRole('status').getByText('This record no longer exists.')).toBeVisible();
+  await expect(drawer).toBeVisible();
+
+  // The browser logs the 404 it got; that one is expected.
+  const expected = problems.filter((p) => p.includes('404'));
+  expect(expected.length).toBeGreaterThan(0);
+  problems.splice(0, problems.length, ...problems.filter((p) => !p.includes('404')));
+});

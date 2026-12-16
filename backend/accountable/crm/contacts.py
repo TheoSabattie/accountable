@@ -9,7 +9,7 @@ from sqlalchemy import Connection, delete, insert, select, update
 
 from accountable import clock
 from accountable.db import Conn
-from accountable.errors import Checker, clean, plausible_email
+from accountable.errors import Checker, RecordId, clean, plausible_email
 from accountable.crm.activities import activities_removed_with, remove_activity_links
 from accountable.crm.deals import delete_deals, list_deals
 from accountable.crm.stages import STATUSES
@@ -24,7 +24,7 @@ class ContactIn(BaseModel):
     email: str | None = None
     phone: str | None = None
     job_title: str | None = None
-    organization_id: int | None = None
+    organization_id: RecordId | None = None
     status: str | None = None
 
 
@@ -103,7 +103,7 @@ def create_contact(body: ContactIn, conn: Conn):
 
 
 @router.get("/contacts/{contact_id}")
-def contact_detail(contact_id: int, conn: Conn):
+def contact_detail(contact_id: RecordId, conn: Conn):
     contact = get_contact(conn, contact_id)
     return {
         **contact,
@@ -113,7 +113,7 @@ def contact_detail(contact_id: int, conn: Conn):
 
 
 @router.put("/contacts/{contact_id}")
-def update_contact(contact_id: int, body: ContactIn, conn: Conn):
+def update_contact(contact_id: RecordId, body: ContactIn, conn: Conn):
     get_contact(conn, contact_id)
     values = _check(conn, body)
     conn.execute(
@@ -130,7 +130,7 @@ def _main_deal_ids(conn: Connection, contact_ids: list[int]) -> list[int]:
 
 
 @router.get("/contacts/{contact_id}/delete-impact")
-def contact_delete_impact(contact_id: int, conn: Conn):
+def contact_delete_impact(contact_id: RecordId, conn: Conn):
     contact = get_contact(conn, contact_id)
     deal_ids = _main_deal_ids(conn, [contact_id])
     return {
@@ -145,7 +145,7 @@ def contact_delete_impact(contact_id: int, conn: Conn):
 
 @router.delete("/contacts/{contact_id}", status_code=204)
 def delete_contact(
-    contact_id: int,
+    contact_id: RecordId,
     conn: Conn,
     deals_mode: Annotated[Literal["delete", "keep"] | None, Query(alias="deals")] = None,
 ):

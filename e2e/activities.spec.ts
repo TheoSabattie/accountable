@@ -18,13 +18,19 @@ test('log a note, call and email on a contact and a deal, newest first, shared w
   await page.getByRole('link', { name: 'Hugo Silva' }).click();
   await logActivity(page, 'Note', 'Prefers email over calls');
   await logActivity(page, 'Call', 'Asked about volume pricing');
-  await expect(entries(page).first()).toContainText('Asked about volume pricing');
-  await expect(entries(page).nth(1)).toContainText('Prefers email over calls');
+  await logActivity(page, 'Email', 'Sent the price list');
+  await expect(entries(page).first()).toContainText('Sent the price list');
+  await expect(entries(page).nth(1)).toContainText('Asked about volume pricing');
+  await expect(entries(page).nth(2)).toContainText('Prefers email over calls');
 
   // On his deal: the activity also shows on his timeline.
   await page.getByRole('region', { name: 'Deals as main contact' }).getByRole('link', { name: /Sourcing tool/ }).click();
+  await logActivity(page, 'Note', 'Needs sign-off from finance');
+  await logActivity(page, 'Call', 'Walked through the tool');
   await logActivity(page, 'Email', 'Sent the sourcing tool brochure');
   await expect(entries(page).first()).toContainText('Sent the sourcing tool brochure');
+  await expect(entries(page).nth(1)).toContainText('Walked through the tool');
+  await expect(entries(page).nth(2)).toContainText('Needs sign-off from finance');
 
   // A stage change shows in both timelines.
   await page.getByRole('button', { name: 'Move to Qualified' }).click();

@@ -37,7 +37,10 @@ export function Column({ stage, all, shown, hidden, expanded, onToggle, onAdd, g
         <div className="column-title">
           <span className={`column-dot bg-${stage}`} aria-hidden="true" />
           <h2>{stageLabel(stage)}</h2>
-          <span className="column-count mono">{all.length}</span>
+          {/* Won and Lost: the count of the same last 12 months as their total. */}
+          <span className="column-count mono" data-testid={`count-${stage}`}>
+            {figures.count}
+          </span>
           <button type="button" className="column-add" aria-label={t('pipeline.addTo', { stage: stageLabel(stage) })} onClick={onAdd}>
             <Plus aria-hidden="true" />
           </button>

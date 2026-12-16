@@ -145,3 +145,29 @@ def test_empty_dashboard(client):
     assert data["hero"]["win_rate"] is None
     assert all(f["share"] is None for f in data["funnel"])
     assert data["recent"] == []
+
+
+def test_funnel_window_starts_at_local_midnight(client, monkeypatch):
+    """The window starts at local midnight on the 1st, not midnight UTC."""
+    import time
+
+    from accountable.crm.dashboard import funnel
+
+    monkeypatch.setenv("TZ", "America/New_York")
+    time.tzset()
+    try:
+        with db.get_engine().begin() as conn:
+            for name, created in (
+                ("Before", "2026-01-01T03:00:00Z"),  # 2025/12/31 22:00 in New York
+                ("After", "2026-01-01T06:00:00Z"),  # 2026/01/01 01:00 in New York
+            ):
+                conn.execute(
+                    insert(deals).values(
+                        name=name, stage="new", value_cents=100, probability=5, position=0,
+                        created_at=created, updated_at=created,
+                    )
+                )
+            assert funnel(conn, date(2026, 1, 1))[0]["count"] == 1
+    finally:
+        monkeypatch.undo()
+        time.tzset()

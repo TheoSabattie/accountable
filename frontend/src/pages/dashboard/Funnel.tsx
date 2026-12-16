@@ -1,31 +1,59 @@
+import { Cell, Funnel as FunnelShape, FunnelChart, LabelList, ResponsiveContainer } from 'recharts';
 import { Panel } from '../../components/Panel';
 import { formatMoney, formatPercent } from '../../lib/format';
-import type { Dashboard } from '../../lib/types';
+import type { Dashboard, Stage } from '../../lib/types';
 import { stageLabel, t } from '../../i18n';
 
-const FILL: Record<string, string> = {
-  new: '#06D6A0',
-  qualified: '#FFC145',
-  proposal: '#F78C6B',
-  negotiation: '#118AB2',
-  won: '#073B4C',
-};
-const LIGHT_TEXT = new Set(['negotiation', 'won']);
+/** Stages whose band is dark enough for light text. */
+const LIGHT_TEXT = new Set<Stage>(['negotiation', 'won']);
+/** A band narrower than this shows its value in ink, as it may spill out. */
+const NARROW = 70;
+const BAND = 40;
+// Wide side margins keep the bands about half the panel wide, as in mockup D.
+const MARGIN = { top: 2, right: 140, bottom: 2, left: 140 };
 
-const WIDTH = 612;
-const BAND = 36;
-const GAP = 4;
-const MAX_BAND = 330;
-const CENTRE = 330;
+type Step = Dashboard['funnel'][number];
+
+type LabelProps = {
+  x?: number | string;
+  y?: number | string;
+  width?: number | string;
+  height?: number | string;
+  index?: number;
+};
+
+/**
+ * The stage name at the left edge, the value in the band, the share at the
+ * right edge. The band is centred, so its centre gives the chart's width.
+ */
+function StepLabel({ x = 0, y = 0, width = 0, height = 0, index = 0, data }: LabelProps & { data: Step[] }) {
+  const step = data[index];
+  if (!step) return null;
+  const [left, top, w, h] = [Number(x), Number(y), Number(width), Number(height)];
+  const centre = left + w / 2;
+  const right = 2 * centre - MARGIN.left + MARGIN.right;
+  const middle = top + h / 2 + 4;
+  const last = index === data.length - 1;
+  const light = LIGHT_TEXT.has(step.stage) && w >= NARROW;
+  return (
+    <g>
+      <text x={0} y={middle} className="funnel-stage">
+        {stageLabel(step.stage)}
+      </text>
+      <text x={centre} y={middle} textAnchor="middle" className="funnel-value" fill={light ? 'var(--panel)' : 'var(--ink)'}>
+        {formatMoney(step.value_cents)}
+      </text>
+      <text x={right} y={middle} textAnchor="end" className={`funnel-share${last ? ' won' : ''}`}>
+        {step.share === null ? '' : formatPercent(step.share)}
+      </text>
+    </g>
+  );
+}
 
 /** A centred funnel: each band as wide as the value that reached the stage (concern 15). */
 export function Funnel({ data }: { data: Dashboard['funnel'] }) {
   const top = data[0]?.value_cents ?? 0;
   const won = data[data.length - 1];
-  const space = MAX_BAND;
-  const centre = CENTRE;
-  const widthOf = (value: number) => Math.max((space * value) / (top || 1), 70);
-  const height = data.length * (BAND + GAP);
 
   return (
     <Panel title={t('dashboard.funnel')} sub={t('dashboard.funnelSub')}>
@@ -35,36 +63,18 @@ export function Funnel({ data }: { data: Dashboard['funnel'] }) {
         </div>
       ) : (
         <>
-          <svg viewBox={`0 0 ${WIDTH} ${height}`} width="100%" role="img" aria-label={t('dashboard.funnelLabel')} className="funnel">
-            {data.map((step, i) => {
-              const y = i * (BAND + GAP) + 2;
-              const w1 = widthOf(step.value_cents);
-              const w2 = i + 1 < data.length ? widthOf(data[i + 1].value_cents) : w1 * 0.88;
-              const points = [
-                [centre - w1 / 2, y],
-                [centre + w1 / 2, y],
-                [centre + w2 / 2, y + BAND],
-                [centre - w2 / 2, y + BAND],
-              ]
-                .map((p) => p.join(','))
-                .join(' ');
-              const last = i === data.length - 1;
-              return (
-                <g key={step.stage}>
-                  <polygon points={points} fill={FILL[step.stage]} stroke={FILL[step.stage]} strokeWidth={4} strokeLinejoin="round" />
-                  <text x={0} y={y + BAND / 2 + 5} className="funnel-stage">
-                    {stageLabel(step.stage)}
-                  </text>
-                  <text x={centre} y={y + BAND / 2 + 4} textAnchor="middle" className="funnel-value" fill={LIGHT_TEXT.has(step.stage) ? '#fff' : '#073B4C'}>
-                    {formatMoney(step.value_cents)}
-                  </text>
-                  <text x={WIDTH} y={y + BAND / 2 + 4} textAnchor="end" className={`funnel-share${last ? ' won' : ''}`}>
-                    {step.share === null ? '' : formatPercent(step.share)}
-                  </text>
-                </g>
-              );
-            })}
-          </svg>
+          <div className="funnel" role="img" aria-label={t('dashboard.funnelLabel')}>
+            <ResponsiveContainer width="100%" height={data.length * BAND + MARGIN.top + MARGIN.bottom}>
+              <FunnelChart margin={MARGIN}>
+                <FunnelShape data={data} dataKey="value_cents" nameKey="stage" lastShapeType="rectangle" isAnimationActive={false}>
+                  {data.map((step) => (
+                    <Cell key={step.stage} fill={`var(--stage-${step.stage})`} stroke="var(--panel)" strokeWidth={2} />
+                  ))}
+                  <LabelList dataKey="value_cents" content={(props) => <StepLabel {...(props as LabelProps)} data={data} />} />
+                </FunnelShape>
+              </FunnelChart>
+            </ResponsiveContainer>
+          </div>
           <p className="legend-row funnel-note">
             <span>
               <b className="mono">{formatPercent(won.share ?? 0)}</b> {t('dashboard.funnelWon')}

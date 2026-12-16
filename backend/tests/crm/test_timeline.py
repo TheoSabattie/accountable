@@ -1,5 +1,9 @@
 """R9 and concern 8."""
 
+from datetime import UTC, datetime
+
+from accountable import clock
+
 
 def kinds(timeline):
     return [(e["kind"], e.get("description") or f"{e['from_stage']}->{e['to_stage']}") for e in timeline]
@@ -58,3 +62,17 @@ def test_contact_timeline_follows_the_current_main_contact(client, make):
     assert jane_timeline == [("activity", "on deal, logged with Jane")]
     # Bob is now the main contact: he sees the deal's activity and stage changes.
     assert bob_timeline == [("stage_change", "new->qualified"), ("activity", "on deal, logged with Jane")]
+
+
+def test_a_stage_change_in_the_same_second_as_an_activity_comes_first(client, make, monkeypatch):
+    """An activity's time is to the minute: logged "now", it is no later than a
+    stage change made in the same second, so the stage change shows first."""
+    deal = make.deal(stage="new")
+    monkeypatch.setattr(clock, "now", lambda: datetime(2026, 12, 15, 9, 30, tzinfo=UTC))
+    make.activity("logged now", deal_id=deal["id"], occurred_at="2026-12-15T09:30:00Z")
+    move(client, deal, "qualified")
+
+    timeline = client.get(f"/api/deals/{deal['id']}").json()["timeline"]
+    assert kinds(timeline)[:2] == [("stage_change", "new->qualified"), ("activity", "logged now")]
+    recent = client.get("/api/dashboard").json()["recent"]
+    assert recent[0]["kind"] == "stage_change"

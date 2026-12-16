@@ -2,9 +2,9 @@ import { ConfirmDialog } from '../components/ConfirmDialog';
 import { useDeleteActivity } from '../lib/api';
 import { formatDate, isoDate } from '../lib/format';
 import type { Activity } from '../lib/types';
-import { activityTypeLabel, t } from '../i18n';
+import { t, type MessageKey } from '../i18n';
 
-type Props = { record: Activity; onClose: () => void; onDeleted: () => void; onError: () => void };
+type Props = { record: Activity; onClose: () => void; onDeleted: () => void; onError: (error: unknown) => void };
 
 export function DeleteActivity({ record, onClose, onDeleted, onError }: Props) {
   const remove = useDeleteActivity();
@@ -12,7 +12,7 @@ export function DeleteActivity({ record, onClose, onDeleted, onError }: Props) {
   return (
     <ConfirmDialog
       open
-      title={t('delete.activity.title', { type: activityTypeLabel(record.type).toLowerCase(), date })}
+      title={t('delete.activity.title', { type: t(`activityTypeInText.${record.type}` as MessageKey), date })}
       confirmLabel={t('activities.delete')}
       busy={remove.isPending}
       onConfirm={() => remove.mutate({ id: record.id }, { onSuccess: onDeleted, onError })}

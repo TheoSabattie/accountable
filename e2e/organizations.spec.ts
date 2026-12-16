@@ -39,7 +39,9 @@ test('add, find, sort, edit and delete an organization; changes survive a reload
   await page.getByRole('button', { name: 'Name' }).click();
   await expect(firstName()).toHaveText('Zenith Robotics');
   await page.getByRole('button', { name: 'Open pipeline value' }).click();
-  await expect(row(page, 'Copperline Tools').or(row(page, 'Zenith Robotics')).first()).toBeVisible();
+  // Ascending: an organization with no open deals comes first.
+  const firstValue = () => page.getByRole('row').nth(1).getByRole('cell').nth(5);
+  await expect(firstValue()).toHaveText('$0');
   await page.getByRole('button', { name: 'Open pipeline value' }).click();
   await expect(firstName()).toHaveText('Summit Foods');
 

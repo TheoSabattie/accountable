@@ -1,6 +1,6 @@
 # Plan: building the Accountable MVP
 
-This plan turns `docs/spec.md` (which follows `docs/intent.md`) into a build order. The repo holds no application code yet, so every file below is new unless marked otherwise. Section numbers (§), rules (R1–R9) and concerns (1–18) refer to `docs/spec.md`. Where this plan and the spec disagree, the spec wins and this plan gets fixed.
+This plan turns `docs/spec.md` (which follows `docs/intent.md`) into a build order. When this plan was written the repo held no application code, so every file below was new unless marked otherwise. `backend/accountable/guard.py` (the API guard, spec §4) was added after the build, from a review. Section numbers (§), rules (R1–R9) and concerns (1–18) refer to `docs/spec.md`. Where this plan and the spec disagree, the spec wins and this plan gets fixed.
 
 Each phase ends with a **checkpoint**: what must work, and which tests must pass, before the next phase starts. Each checkpoint is a commit point.
 
@@ -33,6 +33,7 @@ The backend is grouped **by business area, not by technical layer**. Today there
 |---|---|
 | `accountable/__init__.py` | package |
 | `accountable/main.py` | creates the FastAPI app, includes each area's router under `/api`, creates and seeds the database on start, 422 error shape with field codes |
+| `accountable/guard.py` | the API only answers Accountable's own pages: local `Host`, same `Origin` for writes, JSON bodies only (spec §4) |
 | `accountable/config.py` | settings read from the environment: `ACCOUNTABLE_DB_PATH` (default `data/accountable.db`), turned into a SQLAlchemy URL so a Postgres URL (Supabase) can replace it later |
 | `accountable/db.py` | engine, the shared `MetaData`, `PRAGMA foreign_keys=ON` for SQLite only, a FastAPI dependency that gives each request one connection in one transaction, `create_all` |
 | `accountable/clock.py` | `today()` and `now()` (UTC), the only place the backend reads the clock, so tests can fix it |
@@ -42,7 +43,7 @@ The backend is grouped **by business area, not by technical layer**. Today there
 | `accountable/crm/stages.py` | stage codes, usual probabilities, open/closed stages, expected revenue (R4), `is_late` (R5); `GET /api/meta` |
 | `accountable/crm/organizations.py` | models, list with counts and open pipeline value, create, detail, update, delete-impact, delete modes `all` and `keep` |
 | `accountable/crm/contacts.py` | models, list (`?status=`), create, detail with timeline, update, delete-impact, delete modes `delete` and `keep` (concerns 9 and 10) |
-| `accountable/crm/deals.py` | models, list with names, expected revenue and late flag, create, detail with timeline, update, delete, `apply_stage_change` (R2, R3) used by both update and move, pipeline reorder and `POST /move` (R8) |
+| `accountable/crm/deals.py` | models, list with names, expected revenue and late flag, create, detail with timeline, update, delete-impact, delete, `apply_stage_change` (R2, R3) used by both update and move, the close date of closed deals (R2b), pipeline reorder and `POST /move` (R8) |
 | `accountable/crm/activities.py` | models, create (R6), update, delete; the "delete activities left with no link" query that the three delete paths share |
 | `accountable/crm/timeline.py` | deal and contact timelines (R9, concern 8); a module of its own because it reads activities, stage changes and deals together |
 | `accountable/crm/dashboard.py` | `GET /api/dashboard`: hero figures, monthly won series, stage columns, funnel (concern 15), follow-up groups, recent activity |
@@ -210,19 +211,22 @@ Backend first, so the frontend is built against a tested API; then the frontend 
 
 `npm test` runs all three suites below and fails if any test fails. Every suite uses its own temporary database.
 
-### Backend unit tests (pytest, `backend/tests/crm/`)
+### Backend unit tests (pytest, `backend/tests/crm/` and `backend/tests/`)
 
 - `test_meta.py`: stages, usual probabilities, statuses, activity types, today's date.
-- `test_validation.py`: each record saves with only its required fields; missing name, stage or value returns 422 with `required`; bad email returns `invalid_email`; negative value and probability out of 0–100 rejected; activity with neither contact nor deal rejected (R1).
+- `test_validation.py`: each record saves with only its required fields; missing name, stage or value returns 422 with `required`; bad email returns `invalid_email`; negative or huge value and probability out of 0–100 rejected; an id beyond SQLite's integers gets a 422, not a crash; activity with neither contact nor deal rejected (R1).
 - `test_crud.py`: create, read, update and list each record; list fields (contact and deal counts, open pipeline value, organization and contact names, expected revenue, late flag); `?status=` filter; 404 on unknown ids; changes persist across a new engine on the same file.
 - `test_stage_change.py`: R2 for both the form and `/move`: stage-change row written; probability reset to the usual one; manual probability in the same form save kept; close date set to the given today on Won and Lost; main contact becomes customer on Won; nothing happens to the contact on Lost or with no main contact; moving out of Won/Lost keeps the close date and the contact status (concern 11); deal creation writes a `from_stage = null` row.
 - `test_manual_probability.py`: a hand-set probability survives saves that don't change the stage (R3).
+- `test_closed_dates.py`: a Won or Lost deal can't lose its close date or get one after today, and keeps counting in the dashboard (R2b); a today sent by the frontend is never later than the backend's.
 - `test_ordering.py`: move within a column up and down, across columns, to the top, to the end; positions stay 0..n-1 in both columns; new deal and form stage change go to the top; `/move` returns every changed deal (R8).
 - `test_rules.py`: expected revenue (R4); late only when open with a past close date, never without a date, never on Won/Lost (R5).
 - `test_activities.py`: activity on a deal takes the deal's main contact (R6), keeps it when the main contact later changes (concern 8); mark done; edit; delete.
 - `test_timeline.py`: deal timeline has its activities and stage changes, newest first; contact timeline adds the activities and stage changes of deals they are currently main contact for, with no duplicates; creation rows not shown (R9).
 - `test_deletion.py`: organization with nothing linked; `mode=all` deletes its contacts, deals and their activities and keeps another organization's deal whose main contact was deleted (concern 9); `mode=keep` unlinks contacts and deals; contact always deletes its own-only activities; `deals=delete` and `deals=keep`; activity linked to the contact and a kept deal stays on the deal (concern 10); deal delete removes its activities and stage changes; `delete-impact` counts equal what each delete removes.
 - `test_dashboard.py`: on a fixed data set and fixed today: monthly won values and counts for exactly 12 months ending with the current month; won this month and change from last month; won in 12 months; win rate; open pipeline and expected revenue; stage columns; funnel reach per stage, including lost deals and deals created at a later stage; follow-up groups; 10 latest entries in order; a deal moved to Won and a new follow-up show on the next call.
+- `test_guard.py`: another `Host` gets 400, a write from another `Origin` 403, a body not sent as JSON 415 (spec §4).
+- `test_db.py`: every request is one transaction from its first read, a write holds the write lock, the tests never see a database URL, and a SQLite file in a new folder gets that folder.
 - `test_seed.py`: for several fixed run dates (a mid-month day, the 1st of a month, January 1st): counts per §9; every stage, status and activity type present; at least one win in each of the 12 months; 3–4 late deals; 4 overdue, 2 today, 6 in 14 days, 3 done follow-ups; Won main contacts are customers; stage histories consistent; positions 0..n-1; reseeding twice gives a clean data set.
 
 ### Frontend unit tests (Vitest, next to the files they test)
@@ -234,16 +238,19 @@ Backend first, so the frontend is built against a tested API; then the frontend 
 - `DataTable.test.tsx`: search across the listed columns, case-insensitive; 3-state sort with numbers and dates sorted as such; "3 of 24" count.
 - `MoneyField.test.tsx`, `DateField.test.tsx`: reformat on blur; picker and typing agree.
 - `DealForm.test.tsx`: picking a stage fills the probability; a typed probability is kept; picking a contact fills an empty organization.
+- `ActivityForm.test.tsx`: a bad time says so, and correcting it clears the error.
+- `SearchSelect.test.tsx`: Enter picks the first match of typed text; Enter without typing keeps the value and submits the form; the arrows can still pick "No organization".
+- `DeleteDeal.test.tsx`: the dialog says when the linked records can’t be checked or the deal no longer exists, and Delete stays off.
 
 ### End-to-end tests (Playwright, installed Chrome, `e2e/`)
 
 Each test starts from freshly seeded data and fails on any console error.
 
 - `launch.spec.ts`: the app opens on the dashboard with sample data; every section in the rail opens and shows data; no request leaves `localhost` (criteria 1, 10).
-- `organizations.spec.ts`, `contacts.spec.ts`, `deals.spec.ts`: add a record with only required fields and with every field; find it by search; sort by each column type; edit it; delete it after the dialog; each change survives a reload (criterion 2). Contacts: the status filter and its counts (criterion 4).
-- `delete-choices.spec.ts`: organization "delete everything" and "delete only", contact "delete deals" and "keep deals", with linked records checked afterwards in their tables and pages; confirm disabled until a choice is made (criterion 3).
+- `organizations.spec.ts`, `contacts.spec.ts`, `deals.spec.ts`: add a record with only required fields and with every field; find it by search; sort by each column type; edit it; delete it after the dialog; each change survives a reload (criterion 2). Contacts: the status filter and its counts, and a filter with no match (criterion 4).
+- `delete-choices.spec.ts`: organization "delete everything" and "delete only", contact "delete deals" and "keep deals", with linked records checked afterwards in their tables and pages; confirm disabled until a choice is made; a delete refused because the linked records changed keeps the dialog open with the new counts; a record already deleted says so (criterion 3).
 - `record-pages.spec.ts`: each record page shows its linked records; "Add" from an organization prefills the form (criterion 4).
-- `pipeline.spec.ts`: drag a card to another column, check stage and probability on the card and in the Deals table; drag within a column, higher and lower; board and column totals change at once; reload and the card is where it was dropped; drag to Won: close date is today, the contact is a customer, the toast and the timeline entry appear; drag to Lost; keyboard drag; add a deal from a column and see it at the top at that stage; late cards show the Late pill (criterion 5).
+- `pipeline.spec.ts`: drag a card to another column, check stage and probability on the card and in the Deals table; drag within a column, higher and lower; drop into Won at a chosen place and reorder inside it, and both stay after a reload; board and column totals change at once; reload and the card is where it was dropped; drag to Won: close date is today, the contact is a customer, the toast and the timeline entry appear; drag to Lost; keyboard drag; add a deal from a column and see it at the top at that stage; late cards show the Late pill (criterion 5).
 - `activities.spec.ts`: log a note, call and email on a contact and a deal; newest first; a deal activity shows on its main contact's timeline; stage changes appear in both timelines; a follow-up shows on the dashboard in the right group and leaves when marked done; edit and delete an activity (criterion 6).
 - `dashboard.spec.ts`: the line chart, bar chart and funnel render; hero figures match what the API returns; mark a deal Won and see the figures change; 12 month labels ending with the current month (criterion 7).
 - `formats.spec.ts`: dates read `YYYY/MM/DD` and amounts `$12,500` in tables, cards, pages, forms, chart tooltips; typing `12 500,50` in the value field saves `$12,500.50` (criterion 8).

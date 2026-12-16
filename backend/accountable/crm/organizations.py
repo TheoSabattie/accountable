@@ -9,7 +9,7 @@ from sqlalchemy import Connection, case, delete, func, insert, select, update
 
 from accountable import clock
 from accountable.db import Conn
-from accountable.errors import Checker, clean
+from accountable.errors import Checker, RecordId, clean
 from accountable.crm.activities import activities_removed_with, remove_activity_links
 from accountable.crm.contacts import list_contacts
 from accountable.crm.deals import close_column_gaps, delete_deals, list_deals
@@ -114,7 +114,7 @@ def create_organization(body: OrganizationIn, conn: Conn):
 
 
 @router.get("/organizations/{organization_id}")
-def organization_detail(organization_id: int, conn: Conn):
+def organization_detail(organization_id: RecordId, conn: Conn):
     return {
         **get_organization(conn, organization_id),
         "contacts": list_contacts(conn, contacts.c.organization_id == organization_id),
@@ -123,7 +123,7 @@ def organization_detail(organization_id: int, conn: Conn):
 
 
 @router.put("/organizations/{organization_id}")
-def update_organization(organization_id: int, body: OrganizationIn, conn: Conn):
+def update_organization(organization_id: RecordId, body: OrganizationIn, conn: Conn):
     get_organization(conn, organization_id)
     values = _check(body)
     conn.execute(
@@ -161,14 +161,14 @@ def _deals_elsewhere_losing_contact(
 
 
 @router.get("/organizations/{organization_id}/delete-impact")
-def organization_delete_impact(organization_id: int, conn: Conn):
+def organization_delete_impact(organization_id: RecordId, conn: Conn):
     organization = get_organization(conn, organization_id)
     contact_ids, deal_ids = _linked(conn, organization_id)
     return {
         "name": organization["name"],
         "contacts": len(contact_ids),
         "deals": len(deal_ids),
-        "activities": len(activities_removed_with(conn, contact_ids, deal_ids)),
+        "activities": len(activities_removed_with(conn, contact_ids, deal_ids, keep_on_contacts=True)),
         "deals_kept_without_contact": [
             {"id": d["id"], "name": d["name"]}
             for d in _deals_elsewhere_losing_contact(conn, organization_id, contact_ids)
@@ -178,7 +178,7 @@ def organization_delete_impact(organization_id: int, conn: Conn):
 
 @router.delete("/organizations/{organization_id}", status_code=204)
 def delete_organization(
-    organization_id: int, conn: Conn, mode: Literal["all", "keep"] | None = None
+    organization_id: RecordId, conn: Conn, mode: Literal["all", "keep"] | None = None
 ):
     get_organization(conn, organization_id)
     contact_ids, deal_ids = _linked(conn, organization_id)
@@ -195,7 +195,7 @@ def delete_organization(
             .where(deals.c.contact_id.in_(contact_ids), deals.c.id.not_in(deal_ids))
             .values(contact_id=None)
         )
-        remove_activity_links(conn, contact_ids, deal_ids)
+        remove_activity_links(conn, contact_ids, deal_ids, keep_on_contacts=True)
         delete_deals(conn, deal_ids)
         conn.execute(delete(contacts).where(contacts.c.id.in_(contact_ids)))
     else:

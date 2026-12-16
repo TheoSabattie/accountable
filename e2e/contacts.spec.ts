@@ -22,7 +22,7 @@ test('add, find, sort, edit and delete a contact; changes survive a reload', asy
   await drawer.getByText('Qualified', { exact: true }).click();
   await drawer.getByRole('button', { name: 'Save contact' }).click();
   await expect(drawer.getByText('Enter an email address like jane@example.com.')).toBeVisible();
-  await drawer.getByLabel('Email').fill('aaron@kestrelbank.com');
+  await drawer.getByLabel('Email').fill('aaron@kestrelbank.example');
   await drawer.getByRole('button', { name: 'Save contact' }).click();
   await expect(drawer).toBeHidden();
   await expect(row(page, 'Aaron Blake')).toContainText('Kestrel Bank');
@@ -52,7 +52,7 @@ test('add, find, sort, edit and delete a contact; changes survive a reload', asy
   await expect(row(page, 'Yara Quinn')).toContainText('Customer');
   await page.reload();
   await expect(row(page, 'Yara Quinn')).toContainText('Customer');
-  await expect(row(page, 'Aaron Blake')).toContainText('aaron@kestrelbank.com');
+  await expect(row(page, 'Aaron Blake')).toContainText('aaron@kestrelbank.example');
 
   // Delete.
   await page.getByRole('button', { name: 'Delete Yara Quinn' }).click();
@@ -87,4 +87,17 @@ test('the status filter and its counts', async ({ page }) => {
 
   await page.reload();
   await expect(option('Customers').locator('input')).toBeChecked();
+});
+
+test('a status with no contacts says so, not "no contacts yet"', async ({ page }) => {
+  // Only leads: the Customers filter matches nothing.
+  await page.route('**/api/contacts', async (route) => {
+    const contacts = (await (await route.fetch()).json()) as { status: string }[];
+    await route.fulfill({ json: contacts.filter((c) => c.status === 'lead') });
+  });
+  await page.goto('/contacts?status=customer');
+  await expect(page.getByText('No contacts with this status.')).toBeVisible();
+  await expect(page.getByText('No contacts yet.')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Show all contacts' }).click();
+  await expect(page.getByText('15 contacts')).toBeVisible();
 });

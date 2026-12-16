@@ -114,6 +114,7 @@ export function Board({ deals, search, today, onMove, onAdd }: Props) {
     setDrag(null);
     if (!current || !over) return;
     const stage = containerOf(active.id, current.items)!;
+    const deal = byId.get(active.id as number)!;
     let list = current.items[stage];
     if (typeof over.id === 'number' && over.id !== active.id && list.includes(over.id)) {
       list = arrayMove(list, list.indexOf(active.id as number), list.indexOf(over.id));
@@ -121,9 +122,14 @@ export function Board({ deals, search, today, onMove, onAdd }: Props) {
     const shownWithout = list.filter((id) => id !== active.id);
     const columnWithout = byStage[stage].map((d) => d.id).filter((id) => id !== active.id);
     const index = visibleToRealIndex(columnWithout, shownWithout, list.indexOf(active.id as number));
-    const deal = byId.get(active.id as number)!;
     const unchanged = stage === deal.stage && index === byStage[stage].findIndex((d) => d.id === deal.id);
-    if (!unchanged) onMove(deal, stage, index);
+    if (unchanged) return;
+    // A card dropped below the cards a collapsed Won or Lost shows would be
+    // hidden: open the column so it stays in sight.
+    if (isClosed(stage) && !expanded[stage] && list.indexOf(active.id as number) >= COLLAPSED) {
+      setExpanded((e) => ({ ...e, [stage]: true }));
+    }
+    onMove(deal, stage, index);
   };
 
   const position = (id: UniqueIdentifier) => {

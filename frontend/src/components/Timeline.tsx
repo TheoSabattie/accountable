@@ -155,7 +155,10 @@ export function Timeline({ entries, showDeals }: Props) {
                     onClick={() =>
                       save.mutate(
                         { id: entry.id, input: { follow_up_done: true } },
-                        { onSuccess: () => toast(t('activities.doneToast')) },
+                        {
+                          onSuccess: () => toast(t('activities.doneToast')),
+                          onError: () => toast(t('common.saveFailed'), 'error'),
+                        },
                       )
                     }
                   >

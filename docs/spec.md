@@ -78,7 +78,7 @@ SQLite, through SQLAlchemy Core. Ids are integers. Timestamps are UTC ISO 8601 s
 | stage | enum | required: `new`, `qualified`, `proposal`, `negotiation`, `won`, `lost` |
 | value_cents | int | required, ≥ 0, US dollars |
 | probability | int | 0–100; defaults to the stage's usual probability |
-| close_date | date | optional; expected close date, or actual close date once Won or Lost |
+| close_date | date | optional while open (expected close date); required once Won or Lost (actual close date), and never after today (R2b) |
 | position | int | order within its stage column on the pipeline (0 = top) |
 | created_at, updated_at | timestamp | |
 
@@ -133,6 +133,10 @@ All rules run in the backend, inside one transaction per request, so the board, 
 4. if the new stage is Won and the deal has a main contact, that contact's status becomes `customer`;
 5. the deal goes to the top of its new column on a form change, or where it was dropped on a drag.
 
+A deal created straight in Won or Lost (with the "+" of those columns) follows steps 3 and 4: it closes today unless a close date is given, and a deal created in Won makes its main contact a customer.
+
+**R2b Close date of a closed deal.** A Won or Lost deal always has a close date, and it is never after today (the computer's local date, concern 5), so it always counts in the dashboard and the Won/Lost columns. Saving one with no close date returns `required`; with a later date, `future_close_date`. An earlier date can be set by hand.
+
 **R3 Manual probability.** A probability set by hand is kept on every save that doesn't change the stage.
 
 **R4 Expected revenue** of a deal = value × probability / 100. Totals sum it over open deals.
@@ -143,7 +147,7 @@ All rules run in the backend, inside one transaction per request, so the board, 
 
 **R7 Follow-up.** An activity with a follow-up date and `follow_up_done = false` is a task. It is overdue when the date is before today. Marking it done removes it from the dashboard; it stays in the timeline, shown as done.
 
-**R8 Pipeline order.** Each stage column has its own `position` sequence. A move sends the target stage and the index where the card was dropped; the backend reorders both columns (old and new) in the same transaction, so positions stay 0..n-1 with no gaps. A new deal added in a column goes to the top of it.
+**R8 Pipeline order.** Each stage column has its own `position` sequence. A move sends the target stage and the index where the card was dropped; the backend reorders both columns (old and new) in the same transaction, so positions stay 0..n-1 with no gaps. A new deal added in a column goes to the top of it. Won and Lost follow the same rule (intent, success criterion 5): a card dropped in them stays where it was dropped, including after a reorder inside them. The sample data puts their latest closes first.
 
 **R9 Timelines.** Newest first, by `occurred_at` for activities and `changed_at` for stage changes.
 - Deal timeline: its activities and its stage changes.
@@ -166,10 +170,13 @@ JSON over HTTP under `/api`. Validation errors return 422 with a field-level err
 | GET | `/api/contacts/{id}/delete-impact` | counts of activities and deals that would be affected |
 | GET, POST | `/api/deals` | list (with organization and contact names, expected revenue, late flag), create |
 | GET, PUT, DELETE | `/api/deals/{id}` | detail with timeline; update; delete |
+| GET | `/api/deals/{id}/delete-impact` | the deal's name and the count of activities deleted with it |
 | POST | `/api/deals/{id}/move` | `{ stage, index }`: stage change (R2) and reorder (R8); returns every deal whose stage or position changed |
 | POST | `/api/activities` | create |
 | PUT, DELETE | `/api/activities/{id}` | update (including marking a follow-up done), delete |
 | GET | `/api/dashboard` | every figure the dashboard needs, computed in one call |
+
+The API only answers Accountable's own pages on this computer: a `Host` other than `localhost`, `127.0.0.1` or `::1` gets 400 (DNS rebinding); a write whose `Origin` isn't the page's own gets 403; a request body not sent as `application/json` gets 415 (another website can't send one without asking first, and nothing answers yes).
 
 Lists return every record; at MVP size (hundreds of rows) search and sort run in the browser, so they feel instant.
 
@@ -277,12 +284,12 @@ This page follows mockup B.
 - Header: the title, a search box that filters the cards on the board by deal, organization or contact name, and a "New deal" button.
 - **Summary panel** above the board, for the open deals: **Open pipeline**, **Expected revenue**, **Open deals** (count) and **Late** (count, in Raspberry when above zero), then a stacked bar of the open value by stage in the stage colors, with each stage's share under it and the overall expected share ("35% expected") on the right.
 - Six columns side by side, New to Lost, sharing the width equally so all six fit without scrolling from 1280 px wide (about 190 px each at that width). Below 180 px a column stops shrinking and the board scrolls sideways inside its panel; the page itself never does.
-- **Column header:** a dot in the stage color, the stage name, the deal count, a "+" button; under it the column's total value in JetBrains Mono and its expected revenue ("exp. $55,200"), then a thin progress bar in the stage color showing expected revenue as a share of the total value. Won and Lost show their total value for the last 12 months and the words "last 12 months" instead of the expected revenue.
-- Won and Lost show their 5 most recently closed deals, then a "Show 26 more · $440,100" link that expands the column.
+- **Column header:** a dot in the stage color, the stage name, the deal count, a "+" button; under it the column's total value in JetBrains Mono and its expected revenue ("exp. $55,200"), then a thin progress bar in the stage color showing expected revenue as a share of the total value. Won and Lost show their deal count and total value for the last 12 months and the words "last 12 months" instead of the expected revenue.
+- Won and Lost list their deals in board order, like the other columns (the sample data starts them most recently closed first), and show the first 5, then a "Show 26 more · $440,100" link (the hidden cards and their value) that expands the column. A card dropped below the 5 shown opens the column, so it stays in sight.
 - A "+" button in each column header opens the deal form with that stage set; the new deal goes to the top of that column.
 - **Card** (compact): a dot in the stage color and the deal name (semibold, cut with an ellipsis if too long), the organization, then on one line the value in JetBrains Mono, the close date ("No date" when empty) and the main contact's initials in a small avatar. A late card has a Raspberry "Late" pill and the close date in Raspberry. Clicking a card opens the deal.
-- **While dragging**, the card lifts with a slight tilt and a deeper shadow, the card's old place stays as a faded copy, and the place where it will land opens up as a tinted slot in the target column's color, reading "Drop here".
-- **Drag and drop** with `@dnd-kit` (sortable lists across containers): a card can be dropped at any place in any column, including higher or lower in its own column. The board updates at once (optimistic update), the totals recompute straight away from the local state, and the move is sent to `POST /api/deals/{id}/move`. If the request fails, the card returns to where it was and a toast says the move wasn't saved. Keyboard dragging (dnd-kit's keyboard sensor) works too.
+- **While dragging**, the card lifts with a slight tilt and a deeper shadow, the card's old place stays as a faded copy when it leaves its column (within its own column, the old place becomes the slot, since the cards move up to fill it), and the place where it will land opens up as a tinted slot in the target column's color, reading "Drop here".
+- **Drag and drop** with `@dnd-kit` (sortable lists across containers): a card can be dropped at any place in any column, including higher or lower in its own column (R8). The board updates at once (optimistic update), the totals recompute straight away from the local state, and the move is sent to `POST /api/deals/{id}/move`. If the request fails, the card returns to where it was and a toast says the move wasn't saved. Keyboard dragging (dnd-kit's keyboard sensor) works too.
 - Moving to Won or Lost shows a toast: "Website redesign moved to Won. Close date set to 2026/12/15." and, when relevant, "Jane Doe is now a customer."
 
 ---
@@ -340,7 +347,7 @@ Stage colors: New Sea Green, Qualified Marigold, Proposal Coral, Negotiation Cer
 - Panels and cards: white, 12 px radius (cards 10 px), no outline, a very soft shadow (`0 1px 2px rgba(7,59,76,.06), 0 4px 16px rgba(7,59,76,.04)`).
 - No border on one edge of a panel, no single line across the top of the page.
 - Gradients: only the soft area under the dashboard's revenue line.
-- Spacing on an 8 px grid; 24 px between panels; 32 px page padding.
+- Spacing as in mockup D: 16 px between panels; page padding 20 px at the top and 28 px on the sides and bottom.
 - Focus rings: 2 px Cerulean outline with offset, on every interactive element.
 
 ### Tone

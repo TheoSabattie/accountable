@@ -84,6 +84,24 @@ def test_organization_mode_all(client, make):
     assert {r[0] for r in rows(stage_changes, "deal_id")} == {w["beta_deal"]["id"]}
 
 
+def test_organization_mode_all_keeps_activities_on_kept_contacts(client, make):
+    """Concern 9: an activity on one of the organization's deals that is also
+    linked to a contact elsewhere stays on that contact."""
+    acme = make.organization("Acme")
+    beta = make.organization("Beta")
+    bea = make.contact("Bea", organization_id=beta["id"])
+    acme_deal = make.deal("Acme deal", organization_id=acme["id"], contact_id=bea["id"])
+    make.activity("on acme deal", deal_id=acme_deal["id"])  # also linked to Bea (R6)
+    make.activity("acme deal only", deal_id=make.deal("Acme bare", organization_id=acme["id"])["id"])
+
+    impact = client.get(f"/api/organizations/{acme['id']}/delete-impact").json()
+    assert impact["activities"] == 1
+    assert client.delete(f"/api/organizations/{acme['id']}?mode=all").status_code == 204
+
+    assert names(deals) == []
+    assert activity_links() == {"on acme deal": (bea["id"], None)}
+
+
 def test_organization_mode_keep(client, make):
     w = world(make)
     before = activity_links()

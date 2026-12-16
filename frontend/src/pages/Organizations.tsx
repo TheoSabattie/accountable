@@ -10,7 +10,7 @@ import type { Organization } from '../lib/types';
 import { t, tn } from '../i18n';
 import { PageState } from './PageState';
 
-export const websiteUrl = (website: string) => (/^https?:\/\//.test(website) ? website : `https://${website}`);
+export const websiteUrl = (website: string) => (/^https?:\/\//i.test(website) ? website : `https://${website}`);
 
 export function Organizations() {
   const organizations = useOrganizations();

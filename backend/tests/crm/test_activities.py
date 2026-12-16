@@ -53,3 +53,9 @@ def test_removing_the_follow_up_date_clears_done(client, make):
     activity = make.activity(contact_id=jane["id"], follow_up_date="2026-12-20", follow_up_done=True)
     cleared = client.put(f"/api/activities/{activity['id']}", json={"follow_up_date": None}).json()
     assert cleared["follow_up_date"] is None and cleared["follow_up_done"] is False
+
+
+def test_done_without_a_follow_up_date_is_not_kept(make):
+    contact = make.contact()
+    activity = make.activity(contact_id=contact["id"], follow_up_done=True)
+    assert activity["follow_up_done"] is False

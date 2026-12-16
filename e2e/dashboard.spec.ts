@@ -25,7 +25,7 @@ test('the charts render and the figures match the API', async ({ page }) => {
 
   await expect(page.getByRole('img', { name: /Line chart of the revenue won/ }).locator('.recharts-area-curve')).toBeVisible();
   await expect(page.getByRole('img', { name: /Bar chart of the total value/ }).locator('.recharts-bar-rectangle')).toHaveCount(4);
-  await expect(page.getByRole('img', { name: /Funnel of the value/ }).locator('polygon')).toHaveCount(5);
+  await expect(page.getByRole('img', { name: /Funnel of the value/ }).locator('.recharts-funnel-trapezoid')).toHaveCount(5);
 
   expect(await heroFigures(page)).toEqual({
     expected: money(data.hero.expected_revenue_cents),
@@ -34,6 +34,9 @@ test('the charts render and the figures match the API', async ({ page }) => {
     won12: money(data.hero.won_12m_cents),
     winRate: `${data.hero.win_rate}%`,
   });
+  await expect(page.getByTestId('hero-expected-sub')).toHaveText(
+    `from ${money(data.hero.open_pipeline_cents)} in ${data.hero.open_deals} open deals`,
+  );
 
   // 12 month labels, ending with the current month.
   const labels = await page.locator('.revenue-chart .tick-month').allTextContents();

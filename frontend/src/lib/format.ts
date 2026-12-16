@@ -103,10 +103,12 @@ export function formatAmountInput(cents: number): string {
   return rest ? `${dollars}${f.decimal}${pad(rest)}` : dollars;
 }
 
-/** "2 hours ago", then the date after 7 days. */
+/** "2 hours ago", then the date after 7 days; a moment still to come shows its date. */
 export function formatRelative(timestamp: string, now: Date = new Date()): string {
   const then = new Date(timestamp);
   const minutes = Math.floor((now.getTime() - then.getTime()) / 60_000);
+  // More than a minute ahead (not just a clock a few seconds off).
+  if (now.getTime() - then.getTime() < -60_000) return formatDate(isoDate(then));
   if (minutes < 1) return t('relative.now');
   if (minutes < 60) return tn('relative.minutes', minutes);
   const hours = Math.floor(minutes / 60);

@@ -3,8 +3,9 @@ import { ConfirmDialog } from '../components/ConfirmDialog';
 import { ChoiceCards } from '../components/ChoiceCards';
 import { useDeleteOrganization, useOrganizationImpact } from '../lib/api';
 import { t, tn } from '../i18n';
+import { ImpactState } from './ImpactState';
 
-type Props = { id: number; name: string; onClose: () => void; onDeleted: () => void; onError: () => void };
+type Props = { id: number; name: string; onClose: () => void; onDeleted: () => void; onError: (error: unknown) => void };
 
 export function DeleteOrganization({ id, name, onClose, onDeleted, onError }: Props) {
   const impact = useOrganizationImpact(id);
@@ -20,13 +21,13 @@ export function DeleteOrganization({ id, name, onClose, onDeleted, onError }: Pr
       open
       title={t('delete.organization.title', { name })}
       confirmLabel={t('organizations.delete')}
-      disabled={!impact.data || (linked && mode === null)}
+      disabled={!impact.data || impact.isFetching || (linked && mode === null)}
       busy={remove.isPending}
       onConfirm={confirm}
       onCancel={onClose}
     >
       {!impact.data ? (
-        <p>{t('delete.loading')}</p>
+        <ImpactState error={impact.error} />
       ) : !linked ? (
         <p>{t('delete.cantUndo')}</p>
       ) : (

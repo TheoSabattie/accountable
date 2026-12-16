@@ -74,7 +74,7 @@ export function RevenueChart({ months, total, count }: { months: Dashboard['mont
         </span>
         <div className="grow" />
         <span className="chart-total">
-          <b className="mono">{formatMoney(total)}</b> {t('dashboard.revenueTotal', { count })}
+          <b className="mono">{formatMoney(total)}</b> {tn('dashboard.revenueTotal', count)}
         </span>
       </div>
       {empty ? (

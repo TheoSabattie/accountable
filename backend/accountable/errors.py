@@ -5,9 +5,21 @@
 The frontend turns each code into text in the user's language.
 """
 
+from typing import Annotated
+
+from annotated_types import Interval
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+
+
+# SQLite stores an integer in 8 bytes: a larger id would crash the query
+# instead of finding nothing.
+RecordId = Annotated[int, Interval(ge=-(2**63), le=2**63 - 1)]
+
+# The largest deal value, $10 trillion: well within SQLite's integers, even
+# summed over every deal on the dashboard.
+MAX_AMOUNT_CENTS = 10**15
 
 
 class FieldErrors(Exception):

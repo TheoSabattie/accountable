@@ -3,16 +3,14 @@
  * late deals, expected revenue, totals and the optimistic pipeline move.
  * They mirror the backend's rules (R4, R5, R2, R8).
  */
-import { OPEN_STAGES, STAGES, type Deal, type Stage } from './types';
+import { OPEN_STAGES, STAGES, type Deal, type Meta, type Stage } from './types';
 
-export const USUAL_PROBABILITY: Record<Stage, number> = {
-  new: 5,
-  qualified: 20,
-  proposal: 40,
-  negotiation: 70,
-  won: 100,
-  lost: 0,
-};
+/** Each stage's usual probability (R2), as the backend serves it in `GET /api/meta`. */
+export type Probabilities = Record<Stage, number>;
+
+export function usualProbabilities(meta: Meta): Probabilities {
+  return Object.fromEntries(meta.stages.map((s) => [s.code, s.probability])) as Probabilities;
+}
 
 export const isOpen = (stage: Stage) => OPEN_STAGES.includes(stage);
 export const isClosed = (stage: Stage) => !isOpen(stage);
@@ -78,7 +76,7 @@ export function boardSummary(deals: Deal[], today: string): BoardSummary {
   };
 }
 
-/** The deals of each stage, in board order. */
+/** The deals of each stage, in board order (R8): Won and Lost too, so a card stays where it was dropped. */
 export function columns(deals: Deal[]): Record<Stage, Deal[]> {
   const result = Object.fromEntries(STAGES.map((s) => [s, [] as Deal[]])) as Record<Stage, Deal[]>;
   for (const deal of deals) result[deal.stage].push(deal);
@@ -101,7 +99,14 @@ export function visibleToRealIndex(columnIds: number[], visibleIds: number[], vi
  * The optimistic move: the board as it will be once the backend has applied
  * the move. Pure, so the previous board can be put back if the move fails.
  */
-export function applyMove(deals: Deal[], dealId: number, toStage: Stage, toIndex: number, today: string): Deal[] {
+export function applyMove(
+  deals: Deal[],
+  dealId: number,
+  toStage: Stage,
+  toIndex: number,
+  today: string,
+  probabilities: Probabilities,
+): Deal[] {
   const moving = deals.find((d) => d.id === dealId);
   if (!moving) return deals;
   const fromStage = moving.stage;
@@ -109,7 +114,7 @@ export function applyMove(deals: Deal[], dealId: number, toStage: Stage, toIndex
 
   let moved: Deal = moving;
   if (changed) {
-    const probability = USUAL_PROBABILITY[toStage];
+    const probability = probabilities[toStage];
     const closeDate = isClosed(toStage) ? today : moving.close_date;
     moved = {
       ...moving,
