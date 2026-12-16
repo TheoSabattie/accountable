@@ -63,10 +63,10 @@
   outline-color: var(--sea-green);
 }
 .main {
-  padding: 24px 32px 32px;
+  padding: 20px 28px 28px;
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 16px;
   min-width: 0;
 }
 
@@ -208,6 +208,9 @@
   height: 100%;
 }
 .search-box.on-page {
+  width: 240px;
+  height: 34px;
+  font-size: 13px;
   background: var(--panel);
   box-shadow: var(--shadow);
 }

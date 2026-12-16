@@ -67,6 +67,10 @@ This runs the backend tests, the frontend tests, then the end-to-end tests in Ch
 - **Phase 7, dashboard:** hero, revenue line chart, pipeline by stage bar chart, funnel, follow-ups, recent activity. Checkpoint met; the page matches `docs/mockups/d-dashboard.png` by eye.
 - **Phase 8, finish:** `npm install && npm test` passes from a clean copy of the project: 113 backend tests, 78 frontend tests, 28 end-to-end tests. Every screen was screenshotted and compared with mockup D and the brand.
 
+### Mockup comparison (2026/12/16)
+
+The dashboard and pipeline were screenshotted at 1440 px with Playwright and compared with `docs/mockups/d-dashboard.png` and `d-pipeline.png`. Fixed: page padding and gaps (20/28 px, 16 px between panels), the follow-up checkboxes (soft rounded squares), overdue follow-up dates in Raspberry (a later rule hid the colour), the revenue chart's $20k steps and its tooltip open on the current month at the top, the funnel's width, the stage chart's wider bars, and the smaller pipeline search box. Kept on purpose: the dashboard lists every follow-up due in the next 14 days, not 3 and "3 more", as the spec (concern 14) says.
+
 ### Decisions taken during the build
 
 - **Data table library:** TanStack Table 8 rather than the new 9, whose API changed completely and is not yet widely used.

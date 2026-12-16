@@ -73,7 +73,7 @@ export function PipelineByStage({ data }: { data: Column[] }) {
         <>
           <div className="stage-chart" role="img" aria-label={t('dashboard.stagesLabel')}>
             <ResponsiveContainer width="100%" height={250}>
-              <BarChart data={data} margin={{ top: 24, right: 10, bottom: 0, left: 10 }} barCategoryGap="30%">
+              <BarChart data={data} margin={{ top: 24, right: 10, bottom: 0, left: 10 }} barCategoryGap="25%">
                 <CartesianGrid vertical={false} stroke="#CDD8DB" strokeDasharray="2 4" />
                 <XAxis
                   dataKey="stage"

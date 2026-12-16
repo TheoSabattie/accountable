@@ -15,15 +15,15 @@ const LIGHT_TEXT = new Set(['negotiation', 'won']);
 const WIDTH = 612;
 const BAND = 36;
 const GAP = 4;
-const LEFT = 100;
-const RIGHT = 60;
+const MAX_BAND = 330;
+const CENTRE = 330;
 
 /** A centred funnel: each band as wide as the value that reached the stage (concern 15). */
 export function Funnel({ data }: { data: Dashboard['funnel'] }) {
   const top = data[0]?.value_cents ?? 0;
   const won = data[data.length - 1];
-  const space = WIDTH - LEFT - RIGHT;
-  const centre = LEFT + space / 2;
+  const space = MAX_BAND;
+  const centre = CENTRE;
   const widthOf = (value: number) => Math.max((space * value) / (top || 1), 70);
   const height = data.length * (BAND + GAP);
 

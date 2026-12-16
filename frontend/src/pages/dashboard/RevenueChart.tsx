@@ -105,9 +105,10 @@ export function RevenueChart({ months, total, count }: { months: Dashboard['mont
                 tickLine={false}
                 axisLine={false}
                 width={56}
+                tickCount={7}
                 tick={{ fill: MUTED, fontSize: 11, fontFamily: 'var(--font-mono)' }}
               />
-              <Tooltip content={<ChartTooltip />} cursor={{ stroke: INK, strokeOpacity: 0.3, strokeDasharray: '3 3' }} />
+              <Tooltip defaultIndex={points.length - 1} position={{ y: 0 }} reverseDirection={{ x: true }} offset={12} content={<ChartTooltip />} cursor={{ stroke: INK, strokeOpacity: 0.3, strokeDasharray: '3 3' }} />
               <Area
                 type="linear"
                 dataKey="won_cents"
