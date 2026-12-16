@@ -386,13 +386,17 @@ package.json            npm scripts, workspaces: ["frontend"]
 pyproject.toml, uv.lock
 backend/
   accountable/
-    main.py             FastAPI app, routers
-    db.py               engine, tables (SQLAlchemy Core), create on start
-    rules.py            stage probabilities, stage change, late, expected revenue
-    routers/            organizations, contacts, deals, activities, dashboard, meta
-    deletion.py         delete-impact and delete modes
-    seed.py             sample data, relative to today
-  tests/
+    main.py             FastAPI app, includes each area's router
+    config.py, db.py    settings, engine, shared metadata, one transaction per request
+    clock.py            today() and now(), fixed in tests
+    crm/                the CRM area; later ERP areas are sibling packages
+      tables.py         the five tables (SQLAlchemy Core)
+      stages.py         stage probabilities, late, expected revenue, /api/meta
+      organizations.py  one module per record: models, queries, rules, routes, delete modes
+      contacts.py, deals.py, activities.py
+      timeline.py, dashboard.py, seed.py
+    seed.py             resets the database by calling each area's seed
+  tests/crm/
 frontend/
   src/
     i18n/en.ts          all text
