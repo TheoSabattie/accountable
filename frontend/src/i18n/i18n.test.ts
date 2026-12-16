@@ -1,0 +1,50 @@
+import { en } from './en';
+import { activityTypeLabel, stageLabel, statusLabel, t, tn } from '.';
+import { ACTIVITY_TYPES, STAGES, STATUSES } from '../lib/types';
+
+const sources = import.meta.glob('../**/*.{ts,tsx}', { query: '?raw', import: 'default', eager: true }) as Record<
+  string,
+  string
+>;
+const keys = new Set(Object.keys(en));
+
+test('every key passed to t() exists in en.ts', () => {
+  const missing: string[] = [];
+  for (const [file, source] of Object.entries(sources)) {
+    if (file.includes('.test.')) continue;
+    for (const match of source.matchAll(/\bt\(\s*'([^']+)'/g)) {
+      if (!keys.has(match[1])) missing.push(`${file}: ${match[1]}`);
+    }
+    for (const match of source.matchAll(/\btn\(\s*'([^']+)'/g)) {
+      for (const form of ['one', 'other']) {
+        if (!keys.has(`${match[1]}.${form}`)) missing.push(`${file}: ${match[1]}.${form}`);
+      }
+    }
+  }
+  expect(missing).toEqual([]);
+});
+
+test('every stage, status and activity type has a label', () => {
+  for (const code of STAGES) expect(stageLabel(code)).not.toBe(`stage.${code}`);
+  for (const code of STATUSES) expect(statusLabel(code)).not.toBe(`status.${code}`);
+  for (const code of ACTIVITY_TYPES) expect(activityTypeLabel(code)).not.toBe(`activityType.${code}`);
+});
+
+test('parameters and plurals', () => {
+  expect(t('common.deleted', { name: 'Acme Corp' })).toBe('Acme Corp deleted');
+  expect(tn('n.deals', 1)).toBe('1 deal');
+  expect(tn('n.deals', 3)).toBe('3 deals');
+});
+
+test('components hold no English sentences', () => {
+  // A rough check: text between JSX tags that starts with a capital letter
+  // and has a space is probably a literal that belongs in en.ts.
+  const offenders: string[] = [];
+  for (const [file, source] of Object.entries(sources)) {
+    if (!file.endsWith('.tsx') || file.includes('.test.')) continue;
+    for (const match of source.matchAll(/>\s*([A-Z][a-z]+ [a-z][^<>{}]*)</g)) {
+      offenders.push(`${file}: ${match[1]}`);
+    }
+  }
+  expect(offenders).toEqual([]);
+});
