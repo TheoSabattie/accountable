@@ -1,0 +1,32 @@
+# Git hooks, installed by `npm install` (the root `prepare` script).
+# The pre-commit hook formats the staged files, then runs the same lint, type
+# and secret checks as `npm run check`. It skips the tests so it stays quick:
+# `npm run check` runs them before any work is called done.
+pre-commit:
+  piped: true # formatting first, so the checks see the formatted files
+  jobs:
+    - name: format frontend (Prettier)
+      root: frontend/
+      glob: '*.{ts,tsx,js,jsx,mjs,cjs,json,css,html,md}'
+      run: npx --no-install prettier --write --ignore-unknown {staged_files}
+      stage_fixed: true
+
+    - name: format backend (ruff format)
+      glob: 'backend/**/*.py'
+      run: uv run ruff format {staged_files}
+      stage_fixed: true
+
+    - name: checks
+      parallel: true
+      group:
+        jobs:
+          - name: frontend lint (ESLint)
+            run: npm run lint --workspace frontend
+          - name: frontend types (tsc)
+            run: npm run typecheck --workspace frontend
+          - name: backend lint (ruff check)
+            run: uv run ruff check backend
+          - name: backend types (ty)
+            run: uv run ty check backend
+          - name: staged secrets (gitleaks)
+            run: gitleaks git --pre-commit --staged --no-banner --redact --verbose

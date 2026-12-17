@@ -55,6 +55,8 @@ npm run check
 
 This checks the formatting, the code rules, the types and that no secret is in the code, then runs every test, and says "All checks passed" or which ones failed. `npm run check:quick` does the same without the end-to-end tests, in under a minute. `npm run format` fixes the formatting.
 
+Each `git commit` also formats the staged files and checks the code rules, the types and the staged files for secrets, in about five seconds, without the tests (`lefthook.yml`, installed by `npm install`). `git commit --no-verify` skips it.
+
 ## Progress
 
 ### Before the build
@@ -182,6 +184,11 @@ The second, third and fourth reviews' changes are in the working tree and not ye
 - The MVP's `intent.md` and `plan.md` moved to `docs/changes/mvp/`. Each later change gets its own `docs/changes/<branch name>/` folder with its `intent.md` and `plan.md` (see `AGENTS.md`).
 - `docs/REVIEW.md` also flags code that `docs/spec.md` doesn't describe.
 - No code changed.
+
+### Hooks (2026/12/17)
+
+- **Pre-commit hook (lefthook):** formats the staged files (Prettier in `frontend/`, `ruff format` in `backend/`) and stages the result, then runs ESLint, `tsc`, `ruff check`, `ty` and gitleaks on the staged changes. No tests, so it stays at about five seconds. A partly staged file only has its staged part formatted and committed. `npm install` installs it through the root `prepare` script, as npm doesn't run lefthook's own install script.
+- **Claude Code hooks** (`.claude/settings.json`, scripts in `scripts/hooks/`): when the agent finishes a turn, `npm run check:quick` runs and any failure goes back to the agent with the output of the failed steps. It blocks once: the next stop is let through, so it can't loop. Another hook blocks the agent from reading or editing `.env` and `.env.*` (but not `.env.example`), through its file tools and through shell commands that name the file. A shell command that merely mentions `.env`, even inside a text, is blocked too.
 
 ### Code checks: `npm run check` (2026/12/17)
 

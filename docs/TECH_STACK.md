@@ -23,6 +23,8 @@ Code quality tools:
 2. Backend: `ruff format`, `ruff check` (with `C901` at 15), `ty`
 3. gitleaks on the git history and the working tree, from Homebrew or its releases page
 4. Unit test coverage of at least 80%: pytest-cov for the backend, Vitest with istanbul for the frontend (v8 leaves out files no test imports)
+5. A lefthook pre-commit hook that formats the staged files, then runs the lint, type and secret checks (no tests)
+6. Claude Code hooks: `npm run check:quick` when the agent finishes a turn, and no access to `.env`
 
 The frontend compiles with TypeScript 7, which has no JavaScript API yet, so typescript-eslint uses its own TypeScript 6, installed at the repo root.
 
