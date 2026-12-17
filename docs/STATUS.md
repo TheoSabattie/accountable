@@ -50,12 +50,12 @@ This runs the backend tests, the frontend tests, then the end-to-end tests in Ch
 
 ### Before the build
 
-- `docs/intent.md` clarified after an interview (2026/12/15): delete behaviour, stage probabilities, close dates on Won/Lost, timelines, language and formats, required fields.
+- `docs/changes/mvp/intent.md` clarified after an interview (2026/12/15): delete behaviour, stage probabilities, close dates on Won/Lost, timelines, language and formats, required fields.
 - `docs/spec.md` written (2026/12/15), with 18 concerns and decisions reviewed with the owner the same day.
 - Mockups A, B and C, then D from the owner's feedback, in `docs/mockups/` (2026/12/15). Mockup D selected.
-- `docs/plan.md` written (2026/12/16): nine build phases, risks, and the tests that prove each success criterion.
+- `docs/changes/mvp/plan.md` written (2026/12/16): nine build phases, risks, and the tests that prove each success criterion.
 
-### The build (2026/12/16), following `docs/plan.md`
+### The build (2026/12/16), following `docs/changes/mvp/plan.md`
 
 - **Phase 0, scaffolding:** npm workspace, `pyproject.toml` and `uv.lock`, Vite + React + TypeScript app, `npm run dev`, `npm run seed`, `npm test` as Node scripts so they work on Mac, Linux and Windows. Checkpoint met.
 - **Phase 1, data model and API:** the five tables, rules R1 to R9 in the backend, CRUD for every record, the pipeline move, the timelines. Checkpoint met.
@@ -129,7 +129,7 @@ How they were fixed:
 - **Won and Lost** list their deals most recently closed first, whatever their board positions, so the 5 shown are the latest closes. A card dropped on Won or Lost goes to the top, and a reorder inside them changes nothing (R8 in the spec now says so).
 - **Won and Lost headers** count the deals of the last 12 months, like their total. "Show N more · $X" still gives the hidden cards and their value.
 - **The funnel** is a Recharts `FunnelChart`, coloured from the stage tokens.
-- **`docs/spec.md` and `docs/plan.md`** now describe the API guard, the deal `delete-impact` endpoint, a deal created straight in Won or Lost, the spacing from mockup D, and the drag placeholder inside a column.
+- **`docs/spec.md` and `docs/changes/mvp/plan.md`** now describe the API guard, the deal `delete-impact` endpoint, a deal created straight in Won or Lost, the spacing from mockup D, and the drag placeholder inside a column.
 - **The tests** drop `ACCOUNTABLE_DATABASE_URL` (pytest's `conftest.py`, `playwright.config.ts` and the e2e servers), so they only ever use their own database.
 - **The deal form** gives back the deal's own probability when its own stage is picked again.
 - **The pipeline** applies a move's answer only when no later move was made since; otherwise the refetch once all moves are saved settles the board.
@@ -166,6 +166,13 @@ How they were fixed:
 - **Tests:** a SQLite file in a new folder; search select (Enter without typing, form submit, arrows), the activity form's time error, Won keeping a dropped card after a reload, huge amounts and ids, the frontend's today being capped, the empty status filter, and both delete failures. `npm test` passes: 137 backend tests, 90 frontend tests, 33 end-to-end tests.
 
 The second, third and fourth reviews' changes are in the working tree and not yet committed.
+
+### Docs reorganized for future changes (2026/12/17)
+
+- `docs/spec.md` now describes the whole product as it stands today, with the problem it solves, and is the first thing to read. It no longer defers to an intent. Its sections and numbers are unchanged, the "concerns" became "design decisions", the traceability table became its own acceptance criteria, and it now also covers what the four reviews added (API guard, limits on amounts and ids, `.example` sample domains, delete and form failures, search select keys).
+- The MVP's `intent.md` and `plan.md` moved to `docs/changes/mvp/`. Each later change gets its own `docs/changes/<branch name>/` folder with its `intent.md` and `plan.md` (see `AGENTS.md`).
+- `docs/REVIEW.md` also flags code that `docs/spec.md` doesn't describe.
+- No code changed.
 
 ### Decisions taken during the build
 
