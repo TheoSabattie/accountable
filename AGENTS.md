@@ -9,6 +9,7 @@ Read `docs/spec.md` first. It describes the whole product as it stands today, an
 - `docs/spec.md`: the product as it stands today
 - `docs/TECH_STACK.md`: the stack
 - `docs/STATUS.md`: what's done so far
+- `docs/STANDARDS.md`: the coding standards; follow them in every change
 - `docs/changes/<branch name>/`: one folder per change, named after its git branch, holding that change's `intent.md` (what the change is for) and `plan.md` (how it gets built)
 
 ## Changes
