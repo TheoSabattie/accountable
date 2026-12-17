@@ -185,6 +185,11 @@ The second, third and fourth reviews' changes are in the working tree and not ye
 - `docs/REVIEW.md` also flags code that `docs/spec.md` doesn't describe.
 - No code changed.
 
+### CI (2026/12/17)
+
+- **GitHub Actions** (`.github/workflows/ci.yml`): one job, `check`, on every push to any branch. It installs gitleaks and scans the history and the working tree first, so a leaked secret fails the run before anything else is installed. Then it installs Node 24 and uv (`astral-sh/setup-uv@v10.4.2`, latest uv) and runs `npm run check`, the end-to-end tests using the Google Chrome already on the runner. No secrets.
+- When the run fails, it uploads the Playwright report (`playwright-report/`, plus the traces and screenshots in `test-results/`). Playwright writes that HTML report only in CI (when `CI` is set); locally it keeps the `list` reporter.
+
 ### Hooks (2026/12/17)
 
 - **Pre-commit hook (lefthook):** formats the staged files (Prettier in `frontend/`, `ruff format` in `backend/`) and stages the result, then runs ESLint, `tsc`, `ruff check`, `ty` and gitleaks on the staged changes. No tests, so it stays at about five seconds. A partly staged file only has its staged part formatted and committed. `npm install` installs it through the root `prepare` script, as npm doesn't run lefthook's own install script.
