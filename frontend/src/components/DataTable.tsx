@@ -65,6 +65,8 @@ export function DataTable<T extends { id: number }>({
     return data.filter((row) => searchText(row).toLowerCase().includes(q));
   }, [data, query, searchText]);
 
+  // TanStack Table returns functions the React Compiler cannot memoize; this project does not use the compiler.
+  // eslint-disable-next-line react-hooks/incompatible-library
   const table = useReactTable({
     data: filtered,
     columns,
@@ -80,7 +82,9 @@ export function DataTable<T extends { id: number }>({
   const all = total ?? data.length;
   const shown = filtered.length;
   const countText =
-    shown === all ? t('table.count', { count: all, noun: noun(all) }) : t('table.countOf', { shown, total: all, noun: noun(all) });
+    shown === all
+      ? t('table.count', { count: all, noun: noun(all) })
+      : t('table.countOf', { shown, total: all, noun: noun(all) });
   const label = t('table.searchLabel', { noun: noun(2) });
 
   return (
@@ -89,7 +93,12 @@ export function DataTable<T extends { id: number }>({
         <label className="search-box">
           <Search aria-hidden="true" />
           <span className="visually-hidden">{label}</span>
-          <input type="search" placeholder={t('common.search')} value={query} onChange={(e) => setQuery(e.target.value)} />
+          <input
+            type="search"
+            placeholder={t('common.search')}
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
         </label>
         {toolbar}
       </div>
@@ -117,14 +126,21 @@ export function DataTable<T extends { id: number }>({
               <tr key={group.id}>
                 {group.headers.map((header) => {
                   const sorted = header.column.getIsSorted();
-                  const align = (header.column.columnDef.meta as { align?: string } | undefined)?.align;
+                  const align = (header.column.columnDef.meta as { align?: string } | undefined)
+                    ?.align;
                   return (
                     <th
                       key={header.id}
-                      aria-sort={sorted === 'asc' ? 'ascending' : sorted === 'desc' ? 'descending' : 'none'}
+                      aria-sort={
+                        sorted === 'asc' ? 'ascending' : sorted === 'desc' ? 'descending' : 'none'
+                      }
                       className={align === 'right' ? 'right' : undefined}
                     >
-                      <button type="button" className="sort-button" onClick={header.column.getToggleSortingHandler()}>
+                      <button
+                        type="button"
+                        className="sort-button"
+                        onClick={header.column.getToggleSortingHandler()}
+                      >
                         {flexRender(header.column.columnDef.header, header.getContext())}
                         {sorted === 'asc' && <ArrowUp aria-label={t('table.sortAscending')} />}
                         {sorted === 'desc' && <ArrowDown aria-label={t('table.sortDescending')} />}
@@ -148,7 +164,8 @@ export function DataTable<T extends { id: number }>({
                 }}
               >
                 {row.getVisibleCells().map((cell) => {
-                  const align = (cell.column.columnDef.meta as { align?: string } | undefined)?.align;
+                  const align = (cell.column.columnDef.meta as { align?: string } | undefined)
+                    ?.align;
                   return (
                     <td key={cell.id} className={align === 'right' ? 'right' : undefined}>
                       {flexRender(cell.column.columnDef.cell, cell.getContext())}

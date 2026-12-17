@@ -6,6 +6,8 @@ const MONEY = /^\$\d{1,3}(,\d{3})*(\.\d{2})?$/;
 test('dates read YYYY/MM/DD and amounts $12,500 everywhere', async ({ page }) => {
   // Tables.
   await page.goto('/deals');
+  // allTextContents doesn't wait: let the table load first.
+  await expect(row(page, 'Summit Foods ERP')).toBeVisible();
   const cells = await row(page, 'Summit Foods ERP').getByRole('cell').allTextContents();
   expect(cells[4]).toMatch(MONEY);
   expect(cells[6]).toMatch(MONEY);

@@ -22,17 +22,36 @@ type Props = {
   today: string;
 };
 
-export function Column({ stage, all, shown, hidden, expanded, onToggle, onAdd, ghost, today }: Props) {
+export function Column({
+  stage,
+  all,
+  shown,
+  hidden,
+  expanded,
+  onToggle,
+  onAdd,
+  ghost,
+  today,
+}: Props) {
   const { setNodeRef, isOver } = useDroppable({ id: `column:${stage}`, data: { stage } });
   const open = isOpen(stage);
   const figures = open ? totals(all) : totals(closedInWindow(all, today));
   const share = open ? (figures.value ? (100 * figures.expected) / figures.value : 0) : 100;
 
   const cards = shown.map((deal) => <DealCard key={deal.id} deal={deal} column={stage} />);
-  if (ghost) cards.splice(ghost.index, 0, <CardBody key="ghost" deal={ghost.deal} variant="ghost" aria-hidden="true" />);
+  if (ghost)
+    cards.splice(
+      ghost.index,
+      0,
+      <CardBody key="ghost" deal={ghost.deal} variant="ghost" aria-hidden="true" />,
+    );
 
   return (
-    <section className={`column${open ? '' : ' closed'}${isOver ? ' over' : ''}`} aria-label={t('pipeline.columnLabel', { stage: stageLabel(stage), count: all.length })} data-stage={stage}>
+    <section
+      className={`column${open ? '' : ' closed'}${isOver ? ' over' : ''}`}
+      aria-label={t('pipeline.columnLabel', { stage: stageLabel(stage), count: all.length })}
+      data-stage={stage}
+    >
       <header className="column-head">
         <div className="column-title">
           <span className={`column-dot bg-${stage}`} aria-hidden="true" />
@@ -41,7 +60,12 @@ export function Column({ stage, all, shown, hidden, expanded, onToggle, onAdd, g
           <span className="column-count mono" data-testid={`count-${stage}`}>
             {figures.count}
           </span>
-          <button type="button" className="column-add" aria-label={t('pipeline.addTo', { stage: stageLabel(stage) })} onClick={onAdd}>
+          <button
+            type="button"
+            className="column-add"
+            aria-label={t('pipeline.addTo', { stage: stageLabel(stage) })}
+            onClick={onAdd}
+          >
             <Plus aria-hidden="true" />
           </button>
         </div>
@@ -50,14 +74,20 @@ export function Column({ stage, all, shown, hidden, expanded, onToggle, onAdd, g
             {formatMoney(figures.value)}
           </span>
           <span className="column-expected mono" data-testid={`expected-${stage}`}>
-            {open ? t('pipeline.expectedShort', { amount: formatMoney(figures.expected) }) : t('pipeline.last12')}
+            {open
+              ? t('pipeline.expectedShort', { amount: formatMoney(figures.expected) })
+              : t('pipeline.last12')}
           </span>
         </div>
         <div className="column-bar" aria-hidden="true">
           <i className={`bg-${stage}`} style={{ width: `${share}%` }} />
         </div>
       </header>
-      <SortableContext id={stage} items={shown.map((d) => d.id)} strategy={verticalListSortingStrategy}>
+      <SortableContext
+        id={stage}
+        items={shown.map((d) => d.id)}
+        strategy={verticalListSortingStrategy}
+      >
         <div ref={setNodeRef} className="column-cards">
           {cards}
           {cards.length === 0 && <p className="column-empty">{t('pipeline.emptyColumn')}</p>}

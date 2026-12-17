@@ -28,20 +28,29 @@ export function Summary({ deals, today }: { deals: Deal[]; today: string }) {
       </div>
       <div className="figure">
         <span className="figure-label">{t('pipeline.late')}</span>
-        <span className={`figure-value mono${s.late > 0 ? ' late-text' : ''}`} data-testid="board-late">
+        <span
+          className={`figure-value mono${s.late > 0 ? ' late-text' : ''}`}
+          data-testid="board-late"
+        >
           {s.late}
         </span>
       </div>
       <div className="share">
         <div className="share-label">
           <span>{t('pipeline.openValueByStage')}</span>
-          <span className="mono">{t('pipeline.expectedShare', { share: formatPercent(s.expectedShare) })}</span>
+          <span className="mono">
+            {t('pipeline.expectedShare', { share: formatPercent(s.expectedShare) })}
+          </span>
         </div>
         <div className="stack" aria-hidden="true">
           {s.byStage
             .filter((x) => x.value > 0)
             .map((x) => (
-              <div key={x.stage} className={`stack-part bg-${x.stage}`} style={{ flexGrow: x.value }} />
+              <div
+                key={x.stage}
+                className={`stack-part bg-${x.stage}`}
+                style={{ flexGrow: x.value }}
+              />
             ))}
         </div>
         <ul className="share-legend">

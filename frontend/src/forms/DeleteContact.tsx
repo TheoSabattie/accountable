@@ -5,7 +5,13 @@ import { useContactImpact, useDeleteContact } from '../lib/api';
 import { t, tn } from '../i18n';
 import { ImpactState } from './ImpactState';
 
-type Props = { id: number; name: string; onClose: () => void; onDeleted: () => void; onError: (error: unknown) => void };
+type Props = {
+  id: number;
+  name: string;
+  onClose: () => void;
+  onDeleted: () => void;
+  onError: (error: unknown) => void;
+};
 
 export function DeleteContact({ id, name, onClose, onDeleted, onError }: Props) {
   const impact = useContactImpact(id);
@@ -21,7 +27,12 @@ export function DeleteContact({ id, name, onClose, onDeleted, onError }: Props) 
       confirmLabel={t('contacts.delete')}
       disabled={!data || impact.isFetching || (hasDeals && choice === null)}
       busy={remove.isPending}
-      onConfirm={() => remove.mutate({ id, deals: hasDeals ? choice! : undefined }, { onSuccess: onDeleted, onError })}
+      onConfirm={() =>
+        remove.mutate(
+          { id, deals: hasDeals ? choice! : undefined },
+          { onSuccess: onDeleted, onError },
+        )
+      }
       onCancel={onClose}
     >
       {!data ? (

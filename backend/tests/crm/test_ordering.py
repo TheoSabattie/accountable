@@ -9,7 +9,9 @@ from accountable.crm.tables import deals
 def column(stage):
     with db.get_engine().connect() as conn:
         rows = conn.execute(
-            select(deals.c.name, deals.c.position).where(deals.c.stage == stage).order_by(deals.c.position)
+            select(deals.c.name, deals.c.position)
+            .where(deals.c.stage == stage)
+            .order_by(deals.c.position)
         ).all()
     assert [r.position for r in rows] == list(range(len(rows)))
     return [r.name for r in rows]

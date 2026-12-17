@@ -19,30 +19,38 @@ type Props = {
 export function DatePicker({ id, value, onChange, invalid, describedBy, labelledBy }: Props) {
   const [open, setOpen] = useState(false);
   const wrapper = useRef<HTMLDivElement>(null);
+  const popover = useRef<HTMLDivElement>(null);
   const iso = parseDate(value);
   const selected = iso ? new Date(`${iso}T00:00:00`) : undefined;
 
   useEffect(() => {
     if (!open) return;
+    const box = wrapper.current;
     const close = (event: MouseEvent) => {
-      if (!wrapper.current?.contains(event.target as Node)) setOpen(false);
+      if (!box?.contains(event.target as Node)) setOpen(false);
+    };
+    // Escape, from the text box, the button or the calendar, closes the calendar only, not the form around it.
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      event.stopPropagation();
+      event.preventDefault();
+      setOpen(false);
     };
     document.addEventListener('mousedown', close);
-    return () => document.removeEventListener('mousedown', close);
+    box?.addEventListener('keydown', closeOnEscape);
+    return () => {
+      document.removeEventListener('mousedown', close);
+      box?.removeEventListener('keydown', closeOnEscape);
+    };
+  }, [open]);
+
+  // Opening the calendar puts focus on its chosen day (or today), so the arrow keys move from there.
+  useEffect(() => {
+    if (open) popover.current?.querySelector<HTMLElement>('[role="grid"] [tabindex="0"]')?.focus();
   }, [open]);
 
   return (
-    <div
-      className="date-input"
-      ref={wrapper}
-      onKeyDown={(event) => {
-        if (event.key === 'Escape' && open) {
-          event.stopPropagation();
-          event.preventDefault();
-          setOpen(false);
-        }
-      }}
-    >
+    <div className="date-input" ref={wrapper}>
       <input
         id={id}
         className="input mono"
@@ -68,13 +76,12 @@ export function DatePicker({ id, value, onChange, invalid, describedBy, labelled
         <CalendarDays aria-hidden="true" />
       </button>
       {open && (
-        <div className="date-popover">
+        <div className="date-popover" ref={popover}>
           <DayPicker
             mode="single"
             selected={selected}
             defaultMonth={selected}
             weekStartsOn={1}
-            autoFocus
             onSelect={(date) => {
               if (date) onChange(formatDate(isoDate(date)));
               setOpen(false);

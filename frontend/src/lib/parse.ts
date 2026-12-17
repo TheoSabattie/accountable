@@ -1,7 +1,8 @@
 /** Lenient reading of what people type (concern 4). */
 import { numberFormat } from '../i18n';
 
-const SPACES = /[\s  ]/g;
+// \s includes the no-break spaces (U+00A0, U+202F) that formatted numbers use.
+const SPACES = /\s/g;
 
 /**
  * Reads an amount and returns it in cents, or `undefined` if it isn't one.

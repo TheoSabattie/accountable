@@ -5,20 +5,34 @@ always agree.
 """
 
 from datetime import UTC, date, datetime, timedelta
+from typing import TypedDict
 
 from fastapi import APIRouter
 from sqlalchemy import Connection, select
 
 from accountable import clock
-from accountable.db import Conn
 from accountable.crm import stages
 from accountable.crm.activities import activity_out, activity_select
 from accountable.crm.tables import activities, deals, stage_changes
 from accountable.crm.timeline import stage_change_out
+from accountable.db import Conn
 
 router = APIRouter()
 
 FUNNEL_STAGES = ["new", "qualified", "proposal", "negotiation", "won"]
+
+
+class MonthWon(TypedDict):
+    month: str
+    won_cents: int
+    won_count: int
+
+
+class FunnelStep(TypedDict):
+    stage: str
+    count: int
+    value_cents: int
+    share: int | None
 
 
 def month_starts(today: date, count: int = 12) -> list[date]:
@@ -37,10 +51,12 @@ def _month_key(day: date) -> str:
     return f"{day.year:04d}-{day.month:02d}"
 
 
-def _hero_and_months(closed_rows, open_rows, today: date) -> tuple[dict, list[dict]]:
+def _hero_and_months(closed_rows, open_rows, today: date) -> tuple[dict, list[MonthWon]]:
     starts = month_starts(today)
     window_start = starts[0]
-    months = {_month_key(s): {"month": _month_key(s), "won_cents": 0, "won_count": 0} for s in starts}
+    months = {
+        _month_key(s): MonthWon(month=_month_key(s), won_cents=0, won_count=0) for s in starts
+    }
     lost_count = 0
     for row in closed_rows:
         if row.close_date is None or not window_start <= row.close_date <= today:
@@ -91,7 +107,7 @@ def _stage_columns(open_rows) -> list[dict]:
     return columns
 
 
-def funnel(conn: Connection, since: date) -> list[dict]:
+def funnel(conn: Connection, since: date) -> list[FunnelStep]:
     """Concern 15: a deal reaches every stage up to the furthest one in its
     stage history. Lost is not a step. Covers deals created since `since`."""
     # `since` is a local date; created_at is stored in UTC.
@@ -111,19 +127,20 @@ def funnel(conn: Connection, since: date) -> list[dict]:
             if to_stage in FUNNEL_STAGES:
                 step = FUNNEL_STAGES.index(to_stage)
                 furthest[deal_id] = max(furthest.get(deal_id, 0), step)
+    # Every deal reaches the first step, so its value is the 100% share.
+    top = sum(values.values())
     result = []
     for step, stage in enumerate(FUNNEL_STAGES):
         reached = [d for d in values if furthest.get(d, 0) >= step]
+        value_cents = sum(values[d] for d in reached)
         result.append(
-            {
-                "stage": stage,
-                "count": len(reached),
-                "value_cents": sum(values[d] for d in reached),
-            }
+            FunnelStep(
+                stage=stage,
+                count=len(reached),
+                value_cents=value_cents,
+                share=round(100 * value_cents / top) if top else None,
+            )
         )
-    top = result[0]["value_cents"]
-    for entry in result:
-        entry["share"] = round(100 * entry["value_cents"] / top) if top else None
     return result
 
 
@@ -131,10 +148,18 @@ def follow_ups(conn: Connection, today: date) -> dict:
     """R7: follow-ups not done, grouped by when they are due."""
     rows = conn.execute(
         activity_select()
-        .where(activities.c.follow_up_date.is_not(None), activities.c.follow_up_done.is_(False))
+        .where(
+            activities.c.follow_up_date.is_not(None),
+            activities.c.follow_up_done.is_(False),
+        )
         .order_by(activities.c.follow_up_date, activities.c.occurred_at)
     ).all()
-    groups: dict[str, list] = {"overdue": [], "today": [], "next_14_days": [], "later": []}
+    groups: dict[str, list] = {
+        "overdue": [],
+        "today": [],
+        "next_14_days": [],
+        "later": [],
+    }
     horizon = today + timedelta(days=14)
     for row in rows:
         due = row.follow_up_date
@@ -152,7 +177,9 @@ def follow_ups(conn: Connection, today: date) -> dict:
 
 def recent(conn: Connection, limit: int = 10) -> list[dict]:
     activity_rows = conn.execute(
-        activity_select().order_by(activities.c.occurred_at.desc(), activities.c.id.desc()).limit(limit)
+        activity_select()
+        .order_by(activities.c.occurred_at.desc(), activities.c.id.desc())
+        .limit(limit)
     ).all()
     stage_rows = conn.execute(
         select(stage_changes, deals.c.name.label("deal_name"))
@@ -161,9 +188,9 @@ def recent(conn: Connection, limit: int = 10) -> list[dict]:
         .order_by(stage_changes.c.changed_at.desc(), stage_changes.c.id.desc())
         .limit(limit)
     ).all()
-    entries = [{"kind": "activity", "at": r.occurred_at, **activity_out(r)} for r in activity_rows] + [
-        {"kind": "stage_change", "at": r.changed_at, **stage_change_out(r)} for r in stage_rows
-    ]
+    entries = [
+        {"kind": "activity", "at": r.occurred_at, **activity_out(r)} for r in activity_rows
+    ] + [{"kind": "stage_change", "at": r.changed_at, **stage_change_out(r)} for r in stage_rows]
     # Newest first. An activity's time is to the minute, so on the same second
     # the stage change, timed to the second, is the later one.
     entries.sort(key=lambda e: (e["at"], e["kind"] == "stage_change", e["id"]), reverse=True)
@@ -173,7 +200,12 @@ def recent(conn: Connection, limit: int = 10) -> list[dict]:
 @router.get("/dashboard")
 def dashboard(conn: Conn):
     today = clock.today()
-    columns = (deals.c.stage, deals.c.value_cents, deals.c.probability, deals.c.close_date)
+    columns = (
+        deals.c.stage,
+        deals.c.value_cents,
+        deals.c.probability,
+        deals.c.close_date,
+    )
     open_rows = conn.execute(select(*columns).where(deals.c.stage.in_(stages.OPEN_STAGES))).all()
     closed_rows = conn.execute(
         select(*columns).where(deals.c.stage.in_(stages.CLOSED_STAGES))

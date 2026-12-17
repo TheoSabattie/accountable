@@ -50,11 +50,18 @@ export function useForms() {
 }
 
 /** The toasts after a deal moved to Won or Lost (spec §6.6), shared with the pipeline. */
-export function closedDealToasts(deal: SavedDeal | (Deal & { new_customer?: SavedDeal['new_customer'] })): string[] {
+export function closedDealToasts(
+  deal: SavedDeal | (Deal & { new_customer?: SavedDeal['new_customer'] }),
+): string[] {
   const messages = [
-    t('pipeline.closedToast', { name: deal.name, stage: stageLabel(deal.stage), date: formatDate(deal.close_date) }),
+    t('pipeline.closedToast', {
+      name: deal.name,
+      stage: stageLabel(deal.stage),
+      date: formatDate(deal.close_date),
+    }),
   ];
-  if (deal.new_customer) messages.push(t('pipeline.customerToast', { name: deal.new_customer.name }));
+  if (deal.new_customer)
+    messages.push(t('pipeline.customerToast', { name: deal.new_customer.name }));
   return messages;
 }
 
@@ -64,8 +71,14 @@ export function FormsProvider({ children }: { children: ReactNode }) {
   const toast = useToast();
   const navigate = useNavigate();
 
-  const openForm = useCallback((open: Open, options: Options = {}) => setForm({ open, options, key: Date.now() }), []);
-  const confirmDelete = useCallback((target: Delete, options: Options = {}) => setRemoval({ target, options }), []);
+  const openForm = useCallback(
+    (open: Open, options: Options = {}) => setForm({ open, options, key: Date.now() }),
+    [],
+  );
+  const confirmDelete = useCallback(
+    (target: Delete, options: Options = {}) => setRemoval({ target, options }),
+    [],
+  );
 
   const closeForm = () => setForm(null);
   const saved = (name: string, record: { id: number }) => {
@@ -97,10 +110,23 @@ export function FormsProvider({ children }: { children: ReactNode }) {
     const { open, key } = form;
     switch (open.kind) {
       case 'organization':
-        return <OrganizationForm key={key} record={open.record} onClose={closeForm} onSaved={(o) => saved(o.name, o)} />;
+        return (
+          <OrganizationForm
+            key={key}
+            record={open.record}
+            onClose={closeForm}
+            onSaved={(o) => saved(o.name, o)}
+          />
+        );
       case 'contact':
         return (
-          <ContactForm key={key} record={open.record} defaults={open.defaults} onClose={closeForm} onSaved={(c) => saved(c.name, c)} />
+          <ContactForm
+            key={key}
+            record={open.record}
+            defaults={open.defaults}
+            onClose={closeForm}
+            onSaved={(c) => saved(c.name, c)}
+          />
         );
       case 'deal':
         return (
@@ -140,11 +166,32 @@ export function FormsProvider({ children }: { children: ReactNode }) {
     const close = () => setRemoval(null);
     switch (target.kind) {
       case 'organization':
-        return <DeleteOrganization {...target} onClose={close} onDeleted={() => deleted(target.name)} onError={deleteFailed} />;
+        return (
+          <DeleteOrganization
+            {...target}
+            onClose={close}
+            onDeleted={() => deleted(target.name)}
+            onError={deleteFailed}
+          />
+        );
       case 'contact':
-        return <DeleteContact {...target} onClose={close} onDeleted={() => deleted(target.name)} onError={deleteFailed} />;
+        return (
+          <DeleteContact
+            {...target}
+            onClose={close}
+            onDeleted={() => deleted(target.name)}
+            onError={deleteFailed}
+          />
+        );
       case 'deal':
-        return <DeleteDeal {...target} onClose={close} onDeleted={() => deleted(target.name)} onError={deleteFailed} />;
+        return (
+          <DeleteDeal
+            {...target}
+            onClose={close}
+            onDeleted={() => deleted(target.name)}
+            onError={deleteFailed}
+          />
+        );
       case 'activity':
         return (
           <DeleteActivity

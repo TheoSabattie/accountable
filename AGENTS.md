@@ -20,9 +20,13 @@ When a change is built, update `docs/spec.md` so it describes the product with t
 
 Update `docs/STATUS.md` when you finish a piece of work
 
+## Checks
+
+Run `npm run check` before you call any piece of work done, and fix every failure until it passes, without weakening any rule; if a rule doesn't suit the project, ask the owner first. It runs Prettier, ESLint and `tsc` on the frontend, `ruff format`, `ruff check` and `ty` on the backend, gitleaks on the repo, then `npm test` with unit test coverage of at least 80%. `npm run check:quick` skips the end-to-end tests, for quick feedback while you work. `npm run format` fixes the formatting.
+
 ## Testing
 
-Run `npm test` before you call any piece of work done, and fix every failure until it passes. It runs, in order:
+`npm test` runs, in order:
 
 1. the backend unit tests (pytest, `backend/tests/`)
 2. the frontend unit tests (Vitest, `frontend/src/**/*.test.ts(x)`)

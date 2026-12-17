@@ -5,7 +5,13 @@ import { useDeleteOrganization, useOrganizationImpact } from '../lib/api';
 import { t, tn } from '../i18n';
 import { ImpactState } from './ImpactState';
 
-type Props = { id: number; name: string; onClose: () => void; onDeleted: () => void; onError: (error: unknown) => void };
+type Props = {
+  id: number;
+  name: string;
+  onClose: () => void;
+  onDeleted: () => void;
+  onError: (error: unknown) => void;
+};
 
 export function DeleteOrganization({ id, name, onClose, onDeleted, onError }: Props) {
   const impact = useOrganizationImpact(id);
@@ -52,7 +58,9 @@ export function DeleteOrganization({ id, name, onClose, onDeleted, onError }: Pr
                       <>
                         {' '}
                         {t('delete.organization.allElsewhere', {
-                          deals: impact.data.deals_kept_without_contact.map((d) => d.name).join(', '),
+                          deals: impact.data.deals_kept_without_contact
+                            .map((d) => d.name)
+                            .join(', '),
                         })}
                       </>
                     )}

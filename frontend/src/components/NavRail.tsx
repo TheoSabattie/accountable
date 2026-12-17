@@ -13,17 +13,22 @@ const items = [
 export function NavRail() {
   return (
     <div className="rail-track">
-    <nav className="rail" aria-label={t('nav.label')}>
-      <div className="rail-logo" aria-label={t('app.name')} role="img">
-        A
-      </div>
-      {items.map(({ to, label, icon: Icon, end }) => (
-        <NavLink key={to} to={to} end={end} className={({ isActive }) => `rail-item${isActive ? ' on' : ''}`}>
-          <Icon aria-hidden="true" />
-          <span>{label}</span>
-        </NavLink>
-      ))}
-    </nav>
+      <nav className="rail" aria-label={t('nav.label')}>
+        <div className="rail-logo" aria-label={t('app.name')} role="img">
+          A
+        </div>
+        {items.map(({ to, label, icon: Icon, end }) => (
+          <NavLink
+            key={to}
+            to={to}
+            end={end}
+            className={({ isActive }) => `rail-item${isActive ? ' on' : ''}`}
+          >
+            <Icon aria-hidden="true" />
+            <span>{label}</span>
+          </NavLink>
+        ))}
+      </nav>
     </div>
   );
 }

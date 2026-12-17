@@ -37,7 +37,10 @@ export function Pipeline() {
     pending.current += 1;
     await client.cancelQueries({ queryKey: keys.deals });
     const previous = client.getQueryData<Deal[]>(keys.deals) ?? [];
-    client.setQueryData<Deal[]>(keys.deals, applyMove(previous, deal.id, stage, index, today, probabilities));
+    client.setQueryData<Deal[]>(
+      keys.deals,
+      applyMove(previous, deal.id, stage, index, today, probabilities),
+    );
     const request = queue.current.then(() => moveDeal(deal.id, stage, index));
     queue.current = request.catch(() => undefined);
     try {
@@ -45,7 +48,9 @@ export function Pipeline() {
       // A later move already shows on the board: this answer would put its
       // cards back where this move left them. The refetch below settles it.
       if (seq === lastMove.current) {
-        client.setQueryData<Deal[]>(keys.deals, (current) => mergeDeals(current ?? [], result.deals));
+        client.setQueryData<Deal[]>(keys.deals, (current) =>
+          mergeDeals(current ?? [], result.deals),
+        );
       }
       const moved = result.deals.find((d) => d.id === deal.id);
       if (moved && stage !== deal.stage && isClosed(stage)) {
@@ -68,9 +73,18 @@ export function Pipeline() {
         <label className="search-box on-page">
           <Search aria-hidden="true" />
           <span className="visually-hidden">{t('pipeline.search')}</span>
-          <input type="search" placeholder={t('pipeline.search')} value={search} onChange={(e) => setSearch(e.target.value)} />
+          <input
+            type="search"
+            placeholder={t('pipeline.search')}
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
         </label>
-        <button type="button" className="btn btn-primary" onClick={() => openForm({ kind: 'deal' })}>
+        <button
+          type="button"
+          className="btn btn-primary"
+          onClick={() => openForm({ kind: 'deal' })}
+        >
           <Plus aria-hidden="true" />
           {t('deals.new')}
         </button>

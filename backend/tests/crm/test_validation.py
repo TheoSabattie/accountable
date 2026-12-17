@@ -17,7 +17,12 @@ def test_activity_saves_with_only_required_fields(client, make):
     contact = make.contact()
     response = client.post(
         "/api/activities",
-        json={"type": "note", "description": "Hi", "occurred_at": "2026-12-10T10:00:00Z", "contact_id": contact["id"]},
+        json={
+            "type": "note",
+            "description": "Hi",
+            "occurred_at": "2026-12-10T10:00:00Z",
+            "contact_id": contact["id"],
+        },
     )
     assert response.status_code == 201
 
@@ -56,7 +61,11 @@ def test_negative_value_and_probability_out_of_range(client):
 def test_activity_needs_a_contact_or_a_deal(client):
     response = client.post(
         "/api/activities",
-        json={"type": "call", "description": "Hi", "occurred_at": "2026-12-10T10:00:00Z"},
+        json={
+            "type": "call",
+            "description": "Hi",
+            "occurred_at": "2026-12-10T10:00:00Z",
+        },
     )
     assert response.status_code == 422
     assert response.json()["errors"] == {"link": "missing_link"}
@@ -65,7 +74,11 @@ def test_activity_needs_a_contact_or_a_deal(client):
 def test_activity_required_fields(client, make):
     contact = make.contact()
     errors = client.post("/api/activities", json={"contact_id": contact["id"]}).json()["errors"]
-    assert errors == {"type": "required", "description": "required", "occurred_at": "required"}
+    assert errors == {
+        "type": "required",
+        "description": "required",
+        "occurred_at": "required",
+    }
 
 
 def test_wrong_types_get_codes_not_text(client):
@@ -75,13 +88,18 @@ def test_wrong_types_get_codes_not_text(client):
 
 
 def test_a_huge_amount_is_a_field_error_not_a_crash(client):
-    response = client.post("/api/deals", json={"name": "Big", "stage": "new", "value_cents": 10**19})
+    response = client.post(
+        "/api/deals", json={"name": "Big", "stage": "new", "value_cents": 10**19}
+    )
     assert response.status_code == 422
     assert response.json() == {"errors": {"value_cents": "invalid_amount"}}
 
 
 def test_a_huge_id_is_a_field_error_not_a_crash(client):
-    response = client.post("/api/deals", json={"name": "Big", "stage": "new", "value_cents": 1, "contact_id": 10**19})
+    response = client.post(
+        "/api/deals",
+        json={"name": "Big", "stage": "new", "value_cents": 1, "contact_id": 10**19},
+    )
     assert response.status_code == 422
     assert response.json() == {"errors": {"contact_id": "invalid"}}
     for path in ("/api/deals/", "/api/contacts/", "/api/organizations/"):

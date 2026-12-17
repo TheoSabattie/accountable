@@ -13,7 +13,10 @@ export function OrganizationPage() {
   const id = Number(useParams().id);
   const organization = useOrganization(id);
   const { openForm, confirmDelete } = useForms();
-  const back = { to: '/organizations', label: t('common.backTo', { section: t('organizations.title') }) };
+  const back = {
+    to: '/organizations',
+    label: t('common.backTo', { section: t('organizations.title') }),
+  };
 
   if (!organization.data) {
     return (
@@ -30,7 +33,12 @@ export function OrganizationPage() {
       <PageHeader title={org.name} back={back} subtitle={org.industry}>
         <RecordActions
           onEdit={() => openForm({ kind: 'organization', record: org })}
-          onDelete={() => confirmDelete({ kind: 'organization', id: org.id, name: org.name }, { thenGoTo: '/organizations' })}
+          onDelete={() =>
+            confirmDelete(
+              { kind: 'organization', id: org.id, name: org.name },
+              { thenGoTo: '/organizations' },
+            )
+          }
           deleteLabel={t('common.delete')}
         />
       </PageHeader>
@@ -47,7 +55,10 @@ export function OrganizationPage() {
                 ),
               },
               { label: t('field.industry'), value: org.industry },
-              { label: t('field.notes'), value: org.notes && <span className="notes">{org.notes}</span> },
+              {
+                label: t('field.notes'),
+                value: org.notes && <span className="notes">{org.notes}</span>,
+              },
             ]}
           />
         </Panel>
@@ -82,7 +93,10 @@ export function OrganizationPage() {
             title={t('organizations.dealsPanel')}
             sub={tn('n.deals', org.deals.length)}
             action={
-              <AddButton label={t('deals.new')} onClick={() => openForm({ kind: 'deal', defaults: { organization_id: org.id } })} />
+              <AddButton
+                label={t('deals.new')}
+                onClick={() => openForm({ kind: 'deal', defaults: { organization_id: org.id } })}
+              />
             }
           >
             <DealRows deals={org.deals} empty={t('organizations.noDeals')} />

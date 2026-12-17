@@ -52,7 +52,9 @@ export function windowStart(today: string): string {
 /** Closed deals whose close date falls in the last 12 months. */
 export function closedInWindow(deals: Deal[], today: string): Deal[] {
   const start = windowStart(today);
-  return deals.filter((d) => d.close_date !== null && d.close_date >= start && d.close_date <= today);
+  return deals.filter(
+    (d) => d.close_date !== null && d.close_date >= start && d.close_date <= today,
+  );
 }
 
 export type BoardSummary = Totals & {
@@ -89,7 +91,11 @@ export function columns(deals: Deal[]): Record<Stage, Deal[]> {
  * column. Cards can be hidden by the search box or by a collapsed Won or Lost
  * column, so the two differ. Both lists leave out the card being moved.
  */
-export function visibleToRealIndex(columnIds: number[], visibleIds: number[], visibleIndex: number): number {
+export function visibleToRealIndex(
+  columnIds: number[],
+  visibleIds: number[],
+  visibleIndex: number,
+): number {
   if (visibleIds.length === 0) return 0;
   if (visibleIndex < visibleIds.length) return columnIds.indexOf(visibleIds[visibleIndex]);
   return columnIds.indexOf(visibleIds[visibleIds.length - 1]) + 1;
@@ -138,7 +144,9 @@ export function applyMove(
     const place = positions.get(d.id);
     if (!place) return d;
     const base = d.id === dealId ? moved : d;
-    return base.position === place.position && base.stage === place.stage ? base : { ...base, position: place.position };
+    return base.position === place.position && base.stage === place.stage
+      ? base
+      : { ...base, position: place.position };
   });
 }
 

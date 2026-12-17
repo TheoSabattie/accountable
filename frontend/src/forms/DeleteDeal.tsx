@@ -3,7 +3,13 @@ import { useDealImpact, useDeleteDeal } from '../lib/api';
 import { t, tn } from '../i18n';
 import { ImpactState } from './ImpactState';
 
-type Props = { id: number; name: string; onClose: () => void; onDeleted: () => void; onError: (error: unknown) => void };
+type Props = {
+  id: number;
+  name: string;
+  onClose: () => void;
+  onDeleted: () => void;
+  onError: (error: unknown) => void;
+};
 
 export function DeleteDeal({ id, name, onClose, onDeleted, onError }: Props) {
   const impact = useDealImpact(id);

@@ -10,7 +10,15 @@ type Props = Omit<InputHTMLAttributes<HTMLInputElement>, 'onChange' | 'value'> &
   suggestions?: string[];
 };
 
-export function TextField({ label, value, onChange, required, error, suggestions, ...rest }: Props) {
+export function TextField({
+  label,
+  value,
+  onChange,
+  required,
+  error,
+  suggestions,
+  ...rest
+}: Props) {
   const id = useId();
   const listId = suggestions ? `${id}-list` : undefined;
   return (

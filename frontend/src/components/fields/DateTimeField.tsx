@@ -14,12 +14,26 @@ type Props = {
 };
 
 /** A date (YYYY/MM/DD) and a 24-hour time (HH:MM). */
-export function DateTimeField({ label, date, time, onDateChange, onTimeChange, required, error }: Props) {
+export function DateTimeField({
+  label,
+  date,
+  time,
+  onDateChange,
+  onTimeChange,
+  required,
+  error,
+}: Props) {
   const id = useId();
   return (
     <Field id={id} label={label} required={required} error={error}>
       <div className="date-time">
-        <DatePicker id={id} value={date} onChange={onDateChange} invalid={!!error} describedBy={describedBy(id, error)} />
+        <DatePicker
+          id={id}
+          value={date}
+          onChange={onDateChange}
+          invalid={!!error}
+          describedBy={describedBy(id, error)}
+        />
         <input
           className="input mono time-input"
           aria-label={t('field.time')}

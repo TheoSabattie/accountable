@@ -29,10 +29,20 @@ export function ContactPage() {
 
   return (
     <>
-      <PageHeader title={person.name} back={back} subtitle={subtitle} badges={<StatusPill status={person.status} />}>
+      <PageHeader
+        title={person.name}
+        back={back}
+        subtitle={subtitle}
+        badges={<StatusPill status={person.status} />}
+      >
         <RecordActions
           onEdit={() => openForm({ kind: 'contact', record: person })}
-          onDelete={() => confirmDelete({ kind: 'contact', id: person.id, name: person.name }, { thenGoTo: '/contacts' })}
+          onDelete={() =>
+            confirmDelete(
+              { kind: 'contact', id: person.id, name: person.name },
+              { thenGoTo: '/contacts' },
+            )
+          }
           deleteLabel={t('common.delete')}
         />
       </PageHeader>
@@ -40,12 +50,22 @@ export function ContactPage() {
         <Panel title={t('contacts.details')}>
           <Details
             items={[
-              { label: t('field.email'), value: person.email && <a href={`mailto:${person.email}`}>{person.email}</a> },
-              { label: t('field.phone'), value: person.phone && <span className="mono">{person.phone}</span> },
+              {
+                label: t('field.email'),
+                value: person.email && <a href={`mailto:${person.email}`}>{person.email}</a>,
+              },
+              {
+                label: t('field.phone'),
+                value: person.phone && <span className="mono">{person.phone}</span>,
+              },
               { label: t('field.jobTitle'), value: person.job_title },
               {
                 label: t('field.organization'),
-                value: person.organization_id && <Link to={`/organizations/${person.organization_id}`}>{person.organization_name}</Link>,
+                value: person.organization_id && (
+                  <Link to={`/organizations/${person.organization_id}`}>
+                    {person.organization_name}
+                  </Link>
+                ),
               },
               { label: t('field.status'), value: <StatusPill status={person.status} /> },
             ]}
@@ -59,7 +79,10 @@ export function ContactPage() {
               <AddButton
                 label={t('deals.new')}
                 onClick={() =>
-                  openForm({ kind: 'deal', defaults: { contact_id: person.id, organization_id: person.organization_id } })
+                  openForm({
+                    kind: 'deal',
+                    defaults: { contact_id: person.id, organization_id: person.organization_id },
+                  })
                 }
               />
             }
@@ -72,7 +95,12 @@ export function ContactPage() {
               <button
                 type="button"
                 className="btn btn-primary"
-                onClick={() => openForm({ kind: 'activity', link: { contact: { id: person.id, name: person.name } } })}
+                onClick={() =>
+                  openForm({
+                    kind: 'activity',
+                    link: { contact: { id: person.id, name: person.name } },
+                  })
+                }
               >
                 <NotebookPen aria-hidden="true" />
                 {t('activities.log')}

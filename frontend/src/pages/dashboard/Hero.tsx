@@ -1,6 +1,13 @@
 import { ArrowDown, ArrowUp, CalendarDays, Plus } from 'lucide-react';
 import { useForms } from '../../forms/FormsProvider';
-import { formatDate, formatMoney, formatMoneyChange, formatPercent, monthLong, weekday } from '../../lib/format';
+import {
+  formatDate,
+  formatMoney,
+  formatMoneyChange,
+  formatPercent,
+  monthLong,
+  weekday,
+} from '../../lib/format';
 import type { Dashboard } from '../../lib/types';
 import { t, tn } from '../../i18n';
 import { RevenueChart } from './RevenueChart';
@@ -19,7 +26,11 @@ export function Hero({ data }: { data: Dashboard }) {
             <CalendarDays aria-hidden="true" />
             {weekday(data.today)} <b className="mono">{formatDate(data.today)}</b>
           </span>
-          <button type="button" className="btn btn-primary" onClick={() => openForm({ kind: 'deal' })}>
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={() => openForm({ kind: 'deal' })}
+          >
             <Plus aria-hidden="true" />
             {t('deals.new')}
           </button>
@@ -31,7 +42,9 @@ export function Hero({ data }: { data: Dashboard }) {
           {formatMoney(h.expected_revenue_cents)}
         </p>
         <p className="bigsub" data-testid="hero-expected-sub">
-          {tn('dashboard.expectedRevenueSub', h.open_deals, { value: formatMoney(h.open_pipeline_cents) })}
+          {tn('dashboard.expectedRevenueSub', h.open_deals, {
+            value: formatMoney(h.open_pipeline_cents),
+          })}
         </p>
         <div className="hero-figures">
           <div className="hero-figure">
@@ -48,7 +61,11 @@ export function Hero({ data }: { data: Dashboard }) {
             </p>
             <p className="hero-foot">
               <span className={`mono change ${change >= 0 ? 'up' : 'down'}`}>
-                {change >= 0 ? <ArrowUp aria-hidden="true" className="change-arrow" /> : <ArrowDown aria-hidden="true" className="change-arrow" />}
+                {change >= 0 ? (
+                  <ArrowUp aria-hidden="true" className="change-arrow" />
+                ) : (
+                  <ArrowDown aria-hidden="true" className="change-arrow" />
+                )}
                 {formatMoneyChange(change)}
               </span>{' '}
               {t('dashboard.changeOn', { month: monthLong(lastMonth) })}

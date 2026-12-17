@@ -16,15 +16,30 @@ type Props = {
 
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
+/** An edited contact starts from its own values; a new one from the defaults it was opened with. */
+function initialValues(record?: Contact, defaults?: Partial<ContactInput>) {
+  if (record) {
+    return {
+      name: record.name,
+      email: record.email ?? '',
+      phone: record.phone ?? '',
+      job_title: record.job_title ?? '',
+      organization_id: record.organization_id,
+      status: record.status,
+    };
+  }
+  return {
+    name: '',
+    email: '',
+    phone: '',
+    job_title: '',
+    organization_id: defaults?.organization_id ?? null,
+    status: defaults?.status ?? ('lead' as Status),
+  };
+}
+
 export function ContactForm({ record, defaults, onClose, onSaved }: Props) {
-  const { values, set, dirty, errors, setErrors } = useFormState({
-    name: record?.name ?? '',
-    email: record?.email ?? '',
-    phone: record?.phone ?? '',
-    job_title: record?.job_title ?? '',
-    organization_id: record ? record.organization_id : (defaults?.organization_id ?? null),
-    status: (record?.status ?? defaults?.status ?? 'lead') as Status,
-  });
+  const { values, set, dirty, errors, setErrors } = useFormState(initialValues(record, defaults));
   const save = useSaveContact();
   const saveFailed = useSaveFailed(setErrors, ['name', 'email', 'organization_id']);
   const organizations = useOrganizations();
@@ -63,17 +78,42 @@ export function ContactForm({ record, defaults, onClose, onSaved }: Props) {
       onSubmit={submit}
       onClose={onClose}
     >
-      <TextField label={t('field.name')} value={values.name} onChange={(v) => set('name', v)} required error={errors.name} autoFocus />
-      <TextField label={t('field.email')} type="email" value={values.email} onChange={(v) => set('email', v)} error={errors.email} />
+      <TextField
+        label={t('field.name')}
+        value={values.name}
+        onChange={(v) => set('name', v)}
+        required
+        error={errors.name}
+      />
+      <TextField
+        label={t('field.email')}
+        type="email"
+        value={values.email}
+        onChange={(v) => set('email', v)}
+        error={errors.email}
+      />
       <div className="form-row">
-        <TextField label={t('field.phone')} type="tel" value={values.phone} onChange={(v) => set('phone', v)} />
-        <TextField label={t('field.jobTitle')} value={values.job_title} onChange={(v) => set('job_title', v)} />
+        <TextField
+          label={t('field.phone')}
+          type="tel"
+          value={values.phone}
+          onChange={(v) => set('phone', v)}
+        />
+        <TextField
+          label={t('field.jobTitle')}
+          value={values.job_title}
+          onChange={(v) => set('job_title', v)}
+        />
       </div>
       <SearchSelect
         label={t('field.organization')}
         value={values.organization_id}
         noneLabel={t('select.noOrganization')}
-        options={(organizations.data ?? []).map((o) => ({ id: o.id, label: o.name, sub: o.industry }))}
+        options={(organizations.data ?? []).map((o) => ({
+          id: o.id,
+          label: o.name,
+          sub: o.industry,
+        }))}
         onChange={(v) => set('organization_id', v)}
         error={errors.organization_id}
       />

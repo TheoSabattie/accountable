@@ -42,7 +42,12 @@ export function useSaveFailed(
     setErrors(onFields);
     if (elsewhere.length) toast(errorText(elsewhere[0]), 'error');
     else if (!Object.keys(onFields).length) {
-      toast(error instanceof ApiError && error.status === 404 ? t('error.not_found') : t('common.saveFailed'), 'error');
+      toast(
+        error instanceof ApiError && error.status === 404
+          ? t('error.not_found')
+          : t('common.saveFailed'),
+        'error',
+      );
     }
   };
 }

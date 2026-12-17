@@ -1,6 +1,15 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { Link } from 'react-router';
-import { ArrowRight, Check, FileText, Mail, MoreHorizontal, Pencil, Phone, Trash2 } from 'lucide-react';
+import {
+  ArrowRight,
+  Check,
+  FileText,
+  Mail,
+  MoreHorizontal,
+  Pencil,
+  Phone,
+  Trash2,
+} from 'lucide-react';
 import { useForms } from '../forms/FormsProvider';
 import { useSaveActivity } from '../lib/api';
 import { formatDate, formatDateTime, todayIso } from '../lib/format';
@@ -26,7 +35,9 @@ export function FollowUpChip({ activity }: { activity: Activity }) {
   const overdue = !activity.follow_up_done && activity.follow_up_date < todayIso();
   return (
     <span className={`chip${overdue ? ' overdue' : ''}${activity.follow_up_done ? ' done' : ''}`}>
-      {activity.follow_up_done ? t('activities.followUpDone', { date }) : t('activities.followUpChip', { date })}
+      {activity.follow_up_done
+        ? t('activities.followUpDone', { date })
+        : t('activities.followUpChip', { date })}
     </span>
   );
 }
@@ -45,14 +56,12 @@ function ActivityMenu({ activity }: { activity: Activity }) {
     return () => document.removeEventListener('mousedown', close);
   }, [open]);
 
+  const closeOnEscape = (event: KeyboardEvent<HTMLElement>) => {
+    if (event.key === 'Escape') setOpen(false);
+  };
+
   return (
-    <div
-      className="menu"
-      ref={ref}
-      onKeyDown={(event) => {
-        if (event.key === 'Escape') setOpen(false);
-      }}
-    >
+    <div className="menu" ref={ref}>
       <button
         type="button"
         className="icon-button"
@@ -60,11 +69,12 @@ function ActivityMenu({ activity }: { activity: Activity }) {
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
+        onKeyDown={closeOnEscape}
       >
         <MoreHorizontal aria-hidden="true" />
       </button>
       {open && (
-        <div className="menu-list" role="menu">
+        <div className="menu-list" role="menu" tabIndex={-1} onKeyDown={closeOnEscape}>
           <button
             type="button"
             role="menuitem"
@@ -121,7 +131,10 @@ export function Timeline({ entries, showDeals }: Props) {
               <ActivityIcon type="stage_change" />
               <div className="entry-body">
                 <p className="entry-text">
-                  {t('activities.moved', { from: stageLabel(entry.from_stage), to: stageLabel(entry.to_stage) })}
+                  {t('activities.moved', {
+                    from: stageLabel(entry.from_stage),
+                    to: stageLabel(entry.to_stage),
+                  })}
                 </p>
                 <p className="entry-meta">
                   <time className="mono" dateTime={entry.changed_at}>

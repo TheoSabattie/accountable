@@ -11,6 +11,7 @@ Install these once:
 - **Node.js 24 or later**, from [nodejs.org](https://nodejs.org)
 - **uv**, the Python tool, from [docs.astral.sh/uv](https://docs.astral.sh/uv/getting-started/installation/)
 - **Google Chrome**, for the end-to-end tests
+- **gitleaks**, for `npm run check`: `brew install gitleaks` on a Mac, or from [its releases page](https://github.com/gitleaks/gitleaks/releases)
 
 ### The first time
 
@@ -45,6 +46,14 @@ npm test
 ```
 
 This runs the backend tests, the frontend tests, then the end-to-end tests in Chrome, and says "All tests passed" or which ones failed. The tests use their own database, so they never touch your data, and they can run while `npm run dev` is running.
+
+### Checking the code
+
+```
+npm run check
+```
+
+This checks the formatting, the code rules, the types and that no secret is in the code, then runs every test, and says "All checks passed" or which ones failed. `npm run check:quick` does the same without the end-to-end tests, in under a minute. `npm run format` fixes the formatting.
 
 ## Progress
 
@@ -173,6 +182,15 @@ The second, third and fourth reviews' changes are in the working tree and not ye
 - The MVP's `intent.md` and `plan.md` moved to `docs/changes/mvp/`. Each later change gets its own `docs/changes/<branch name>/` folder with its `intent.md` and `plan.md` (see `AGENTS.md`).
 - `docs/REVIEW.md` also flags code that `docs/spec.md` doesn't describe.
 - No code changed.
+
+### Code checks: `npm run check` (2026/12/17)
+
+- `npm run check` runs Prettier, ESLint (recommended JavaScript, TypeScript, React Hooks and accessibility rules, no warning allowed), `tsc`, `ruff format`, `ruff check`, `ty`, gitleaks on the history and the working tree (the git-ignored `.env` is allowed), then `npm test`. `npm run check:quick` skips the end-to-end tests; `npm run format` fixes the formatting. No function may go above a cyclomatic complexity of 15.
+- Unit test coverage must be at least 80%. The frontend's is measured with istanbul: v8 left out the files no test imported, which made 39% look like 78%. It went from 39% to 99% statements and 96% branches (379 tests), with tests that render the whole app against a fake backend (`frontend/src/test/`). The backend's is 97%.
+- What the checks found, fixed: the code formatted, imports sorted, `seed()` split into steps (same sample data), inserts return their id with `RETURNING`, typed dashboard figures, four form functions split up, keyboard handlers on interactive elements only, options in the search select focusable by script.
+- Decided with the owner: a drawer puts focus on its first text field when it opens, instead of `autoFocus` on each form; the date picker's calendar focuses its chosen day. TanStack Table's call keeps one `eslint-disable-next-line` for `react-hooks/incompatible-library`, as the project doesn't use the React Compiler.
+- A flaky end-to-end test (`formats.spec.ts` read the deals table before it loaded) now waits for it.
+- Found and not fixed: on the pipeline, the screen reader message after a keyboard drop leaves out the column ("… dropped in , position 0."); `Modal` has a close branch that never runs.
 
 ### Decisions taken during the build
 

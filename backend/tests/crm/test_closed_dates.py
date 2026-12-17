@@ -27,7 +27,13 @@ def test_clearing_the_close_date_of_a_closed_deal_is_refused(client, make, stage
 @pytest.mark.parametrize("stage", ["won", "lost"])
 def test_a_future_close_date_on_a_closed_deal_is_refused(client, make, stage):
     response = client.post(
-        "/api/deals", json={"name": "Deal", "stage": stage, "value_cents": 100, "close_date": "2026-12-16"}
+        "/api/deals",
+        json={
+            "name": "Deal",
+            "stage": stage,
+            "value_cents": 100,
+            "close_date": "2026-12-16",
+        },
     )
     assert response.status_code == 422
     assert response.json() == {"errors": {"close_date": "future_close_date"}}
@@ -52,12 +58,24 @@ def test_the_frontend_today_is_the_limit(client, make):
     """The computer's local date, sent by the frontend, decides what "future" is."""
     response = client.post(
         "/api/deals",
-        json={"name": "Deal", "stage": "won", "value_cents": 100, "close_date": "2026-12-14", "today": "2026-12-14"},
+        json={
+            "name": "Deal",
+            "stage": "won",
+            "value_cents": 100,
+            "close_date": "2026-12-14",
+            "today": "2026-12-14",
+        },
     )
     assert response.status_code == 201
     response = client.post(
         "/api/deals",
-        json={"name": "Deal 2", "stage": "won", "value_cents": 100, "close_date": "2026-12-15", "today": "2026-12-14"},
+        json={
+            "name": "Deal 2",
+            "stage": "won",
+            "value_cents": 100,
+            "close_date": "2026-12-15",
+            "today": "2026-12-14",
+        },
     )
     assert response.json() == {"errors": {"close_date": "future_close_date"}}
 
@@ -66,11 +84,20 @@ def test_a_frontend_today_after_the_backend_today_is_not_trusted(client, make):
     """A close date after the backend's today would count in no dashboard figure."""
     response = client.post(
         "/api/deals",
-        json={"name": "Deal", "stage": "won", "value_cents": 100, "close_date": "2026-12-16", "today": "2026-12-16"},
+        json={
+            "name": "Deal",
+            "stage": "won",
+            "value_cents": 100,
+            "close_date": "2026-12-16",
+            "today": "2026-12-16",
+        },
     )
     assert response.json() == {"errors": {"close_date": "future_close_date"}}
     deal = make.deal(stage="proposal")
-    moved = client.post(f"/api/deals/{deal['id']}/move", json={"stage": "won", "index": 0, "today": "2026-12-16"})
+    moved = client.post(
+        f"/api/deals/{deal['id']}/move",
+        json={"stage": "won", "index": 0, "today": "2026-12-16"},
+    )
     assert moved.status_code == 200
     assert client.get(f"/api/deals/{deal['id']}").json()["close_date"] == "2026-12-15"
     assert client.get("/api/dashboard").json()["hero"]["won_12m_count"] == 1

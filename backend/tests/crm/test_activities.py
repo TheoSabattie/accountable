@@ -12,7 +12,12 @@ def test_activity_keeps_its_contact_when_the_main_contact_changes(client, make):
     jane, bob = make.contact("Jane"), make.contact("Bob")
     deal = make.deal(contact_id=jane["id"])
     activity = make.activity(deal_id=deal["id"])
-    body = {"name": deal["name"], "stage": "new", "value_cents": 1, "contact_id": bob["id"]}
+    body = {
+        "name": deal["name"],
+        "stage": "new",
+        "value_cents": 1,
+        "contact_id": bob["id"],
+    }
     client.put(f"/api/deals/{deal['id']}", json=body)
     assert client.get(f"/api/deals/{deal['id']}").json()["timeline"][0]["contact_id"] == jane["id"]
     assert activity["contact_id"] == jane["id"]
@@ -34,7 +39,11 @@ def test_mark_done_edit_and_delete(client, make):
 
     edited = client.put(
         f"/api/activities/{activity['id']}",
-        json={"type": "email", "description": "Sent the quote", "occurred_at": "2026-12-11T08:00:00+01:00"},
+        json={
+            "type": "email",
+            "description": "Sent the quote",
+            "occurred_at": "2026-12-11T08:00:00+01:00",
+        },
     ).json()
     assert edited["type"] == "email"
     assert edited["description"] == "Sent the quote"
@@ -50,7 +59,9 @@ def test_mark_done_edit_and_delete(client, make):
 
 def test_removing_the_follow_up_date_clears_done(client, make):
     jane = make.contact("Jane")
-    activity = make.activity(contact_id=jane["id"], follow_up_date="2026-12-20", follow_up_done=True)
+    activity = make.activity(
+        contact_id=jane["id"], follow_up_date="2026-12-20", follow_up_done=True
+    )
     cleared = client.put(f"/api/activities/{activity['id']}", json={"follow_up_date": None}).json()
     assert cleared["follow_up_date"] is None and cleared["follow_up_done"] is False
 

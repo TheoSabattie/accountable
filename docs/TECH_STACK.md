@@ -14,6 +14,17 @@ Commands are npm scripts in a `package.json` at the repo root, with `frontend/` 
 - `npm run dev` starts the backend and the frontend together
 - `npm test` runs all the tests and fails if any test fails
 - `npm run seed` resets the database to the sample data
+- `npm run check` runs every check (formatting, lint, types, secrets) and every test; `npm run check:quick` skips the end-to-end tests
+- `npm run format` fixes the formatting
+
+Code quality tools:
+
+1. Frontend: Prettier, ESLint (recommended JavaScript, typescript-eslint, React Hooks and jsx-a11y rules, `complexity` at 15), `tsc`
+2. Backend: `ruff format`, `ruff check` (with `C901` at 15), `ty`
+3. gitleaks on the git history and the working tree, from Homebrew or its releases page
+4. Unit test coverage of at least 80%: pytest-cov for the backend, Vitest with istanbul for the frontend (v8 leaves out files no test imports)
+
+The frontend compiles with TypeScript 7, which has no JavaScript API yet, so typescript-eslint uses its own TypeScript 6, installed at the repo root.
 
 `docs/STATUS.md` says how to run the app. `README.md` is the course's own guide, so leave it as it is.
 

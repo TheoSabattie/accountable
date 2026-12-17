@@ -6,7 +6,9 @@ from accountable import clock
 
 
 def kinds(timeline):
-    return [(e["kind"], e.get("description") or f"{e['from_stage']}->{e['to_stage']}") for e in timeline]
+    return [
+        (e["kind"], e.get("description") or f"{e['from_stage']}->{e['to_stage']}") for e in timeline
+    ]
 
 
 def move(client, deal, stage):
@@ -54,14 +56,25 @@ def test_contact_timeline_follows_the_current_main_contact(client, make):
     deal = make.deal("D", contact_id=jane["id"])
     make.activity("on deal, logged with Jane", deal_id=deal["id"])
     move(client, deal, "qualified")
-    client.put(f"/api/deals/{deal['id']}", json={"name": "D", "stage": "qualified", "value_cents": 1, "contact_id": bob["id"]})
+    client.put(
+        f"/api/deals/{deal['id']}",
+        json={
+            "name": "D",
+            "stage": "qualified",
+            "value_cents": 1,
+            "contact_id": bob["id"],
+        },
+    )
 
     jane_timeline = kinds(client.get(f"/api/contacts/{jane['id']}").json()["timeline"])
     bob_timeline = kinds(client.get(f"/api/contacts/{bob['id']}").json()["timeline"])
     # Jane keeps the activity linked to her, but not the deal's stage changes.
     assert jane_timeline == [("activity", "on deal, logged with Jane")]
     # Bob is now the main contact: he sees the deal's activity and stage changes.
-    assert bob_timeline == [("stage_change", "new->qualified"), ("activity", "on deal, logged with Jane")]
+    assert bob_timeline == [
+        ("stage_change", "new->qualified"),
+        ("activity", "on deal, logged with Jane"),
+    ]
 
 
 def test_a_stage_change_in_the_same_second_as_an_activity_comes_first(client, make, monkeypatch):
@@ -73,6 +86,9 @@ def test_a_stage_change_in_the_same_second_as_an_activity_comes_first(client, ma
     move(client, deal, "qualified")
 
     timeline = client.get(f"/api/deals/{deal['id']}").json()["timeline"]
-    assert kinds(timeline)[:2] == [("stage_change", "new->qualified"), ("activity", "logged now")]
+    assert kinds(timeline)[:2] == [
+        ("stage_change", "new->qualified"),
+        ("activity", "logged now"),
+    ]
     recent = client.get("/api/dashboard").json()["recent"]
     assert recent[0]["kind"] == "stage_change"

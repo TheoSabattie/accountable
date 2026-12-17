@@ -8,13 +8,13 @@ from pydantic import BaseModel
 from sqlalchemy import Connection, delete, insert, select, update
 
 from accountable import clock
-from accountable.db import Conn
-from accountable.errors import Checker, RecordId, clean, plausible_email
 from accountable.crm.activities import activities_removed_with, remove_activity_links
 from accountable.crm.deals import delete_deals, list_deals
 from accountable.crm.stages import STATUSES
 from accountable.crm.tables import contacts, deals, organizations
 from accountable.crm.timeline import contact_timeline
+from accountable.db import Conn
+from accountable.errors import Checker, RecordId, clean, plausible_email
 
 router = APIRouter()
 
@@ -77,9 +77,13 @@ def _check(conn: Connection, body: ContactIn) -> dict:
         check.add("email", "invalid_email")
     if values["status"] not in STATUSES:
         check.add("status", "invalid")
-    if values["organization_id"] is not None and conn.execute(
-        select(organizations.c.id).where(organizations.c.id == values["organization_id"])
-    ).first() is None:
+    if (
+        values["organization_id"] is not None
+        and conn.execute(
+            select(organizations.c.id).where(organizations.c.id == values["organization_id"])
+        ).first()
+        is None
+    ):
         check.add("organization_id", "not_found")
     check.raise_if_any()
     return values
@@ -97,8 +101,10 @@ def create_contact(body: ContactIn, conn: Conn):
     values = _check(conn, body)
     stamp = clock.stamp()
     new_id = conn.execute(
-        insert(contacts).values(**values, created_at=stamp, updated_at=stamp)
-    ).inserted_primary_key[0]
+        insert(contacts)
+        .values(**values, created_at=stamp, updated_at=stamp)
+        .returning(contacts.c.id)
+    ).scalar_one()
     return get_contact(conn, new_id)
 
 
@@ -117,7 +123,9 @@ def update_contact(contact_id: RecordId, body: ContactIn, conn: Conn):
     get_contact(conn, contact_id)
     values = _check(conn, body)
     conn.execute(
-        update(contacts).where(contacts.c.id == contact_id).values(**values, updated_at=clock.stamp())
+        update(contacts)
+        .where(contacts.c.id == contact_id)
+        .values(**values, updated_at=clock.stamp())
     )
     return get_contact(conn, contact_id)
 
@@ -126,7 +134,9 @@ def update_contact(contact_id: RecordId, body: ContactIn, conn: Conn):
 
 
 def _main_deal_ids(conn: Connection, contact_ids: list[int]) -> list[int]:
-    return list(conn.execute(select(deals.c.id).where(deals.c.contact_id.in_(contact_ids))).scalars())
+    return list(
+        conn.execute(select(deals.c.id).where(deals.c.contact_id.in_(contact_ids))).scalars()
+    )
 
 
 @router.get("/contacts/{contact_id}/delete-impact")

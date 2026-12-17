@@ -287,7 +287,7 @@ Built on TanStack Table. Shared behavior:
 
 ### 6.4 Forms
 
-Opened in the drawer for both new and edit. Labels above fields; required fields marked with "Required" in muted text, never with an asterisk alone. Errors show under the field on save; a save that fails for another reason (the record deleted meanwhile, a server or network error) shows a toast. Save is the primary button, Cancel the secondary. Escape or Cancel with unsaved changes asks "Discard changes?".
+Opened in the drawer for both new and edit. Labels above fields; required fields marked with "Required" in muted text, never with an asterisk alone. Errors show under the field on save; a save that fails for another reason (the record deleted meanwhile, a server or network error) shows a toast. Save is the primary button, Cancel the secondary. Escape or Cancel with unsaved changes asks "Discard changes?". Opening the drawer puts focus on its first text field (the Name, or an activity's Description). Opening a date picker's calendar puts focus on the chosen day (or today), and Escape then closes only the calendar.
 
 - **Organization:** Name, Website, Industry (text with suggestions), Notes.
 - **Contact:** Name, Email, Phone, Job title, Organization (searchable select, with "No organization"), Status (segmented: Lead, Qualified, Customer).
@@ -411,7 +411,9 @@ Written by `backend/accountable/crm/seed.py`, run when the database file doesn't
 - Every change is written before the API responds, so a refresh or restart shows it.
 - `npm run dev`: runs `uv sync`, then starts the backend (uvicorn) and the frontend (Vite) together with `concurrently`, and opens `http://localhost:5173` (unless `ACCOUNTABLE_NO_OPEN` is set). Ctrl+C stops both; it exits with an error code when either fails. Works on Mac, Linux and Windows (Node scripts in `scripts/`, no shell-specific syntax).
 - `npm run seed`: empties all tables and writes the sample data again in one transaction. If the app is running it keeps working, and the next page load shows the fresh data.
-- `npm test`: runs the backend tests, the frontend tests, then the end-to-end tests, and fails if any fails.
+- `npm test`: runs the backend tests, the frontend tests, then the end-to-end tests, and fails if any fails. The backend and frontend unit tests must each cover at least 80% of their code (lines, statements, branches and functions for the frontend).
+- `npm run check`: every check, then `npm test`; it runs them all even after a failure and fails if any fails (§12). `npm run check:quick` is the same without the end-to-end tests.
+- `npm run format`: rewrites the frontend with Prettier and the backend with `ruff format`.
 - `docs/STATUS.md` explains prerequisites (Node.js 24+, uv, Google Chrome) and these commands in plain words for a non-technical user.
 
 ---
@@ -457,8 +459,10 @@ Libraries: React Router, TanStack Query, TanStack Table 8, Recharts, @dnd-kit, r
 
 `npm test` runs all three suites, each on its own temporary database.
 
+`npm run check` runs, in order: Prettier and ESLint on the frontend (the recommended JavaScript, TypeScript, React Hooks and accessibility rules, no warning allowed), `tsc`, `ruff format` and `ruff check` on the backend, `ty`, gitleaks on the git history and on the working tree (the git-ignored `.env` is allowed), then `npm test` with unit test coverage of at least 80%. No function may have a cyclomatic complexity above 15 (ESLint's `complexity`, ruff's `C901`).
+
 - **Backend (pytest):** required fields; every R2 step for drag and form; R2b; manual probability kept (R3); move reorders both columns with no gaps (R8); activity on a deal links the main contact (R6); every deletion mode and its effect on linked records (§5, decisions 9 and 10); timeline contents and order (R9); dashboard figures against hand-computed values for a small fixed data set, including the 12-month window and the funnel; the seed on several fixed dates; the API guard; transactions and the write lock; limits on amounts and ids.
-- **Frontend (Vitest):** `formatMoney`, `formatDate`, amount and date parsing (decisions 3 and 4); late-deal check; board state and column totals; the search select; delete dialogs; every `t()` key used exists in `en.ts`.
+- **Frontend (Vitest):** `formatMoney`, `formatDate`, amount and date parsing (decisions 3 and 4); late-deal check; board state and column totals; the search select; delete dialogs; every `t()` key used exists in `en.ts`; and every page, form and component, rendered with the whole app against a fake backend (`frontend/src/test/`).
 - **End to end (Playwright, installed Chrome, own database and ports, starts the app):** land on the dashboard with sample data; add, search, sort, edit and delete in each table, including with only required fields; both organization and contact delete choices; contact status filter; drag a card to another column and within a column, check totals, reload and check it stayed; drag to Won and check close date, contact status, deals list and timeline; add a deal from a column; log an activity with a follow-up and see it on the dashboard, mark it done; dates and amounts shown in the right format; no request leaves `localhost`; no console errors on any page.
 - Then a person uses it end to end in a real browser (acceptance criterion 10).
 

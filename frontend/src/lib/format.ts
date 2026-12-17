@@ -56,7 +56,10 @@ function group(integer: string, separator: string): string {
 
 function withSymbol(number: string, negative: boolean): string {
   const f = numberFormat();
-  const text = f.symbolPosition === 'before' ? `${f.currencySymbol}${number}` : `${number} ${f.currencySymbol}`;
+  const text =
+    f.symbolPosition === 'before'
+      ? `${f.currencySymbol}${number}`
+      : `${number} ${f.currencySymbol}`;
   return negative ? `-${text}` : text;
 }
 
@@ -82,7 +85,9 @@ export function formatMoneyShort(cents: number): string {
   const negative = cents < 0;
   const short = (value: number, suffix: string) => {
     const rounded = Math.round(value * 10) / 10;
-    const text = Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1).replace('.', f.decimal);
+    const text = Number.isInteger(rounded)
+      ? String(rounded)
+      : rounded.toFixed(1).replace('.', f.decimal);
     return withSymbol(`${text}${suffix}`, negative);
   };
   if (dollars >= 1_000_000) return short(dollars / 1_000_000, 'M');

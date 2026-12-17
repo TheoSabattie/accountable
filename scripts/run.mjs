@@ -17,3 +17,18 @@ export function run(command, env = {}) {
   if (result.error) throw result.error;
   return result.status ?? 1;
 }
+
+/** Runs every [name, command] step, even after a failure, then exits non-zero if any failed. */
+export function runSteps(steps, successMessage) {
+  const failed = [];
+  for (const [name, command] of steps) {
+    console.log(`\n=== ${name} ===\n`);
+    if (run(command) !== 0) failed.push(name);
+  }
+
+  if (failed.length) {
+    console.error(`\nFailed: ${failed.join(', ')}`);
+    process.exit(1);
+  }
+  console.log(`\n${successMessage}`);
+}

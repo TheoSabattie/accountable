@@ -8,13 +8,13 @@ from pydantic import BaseModel
 from sqlalchemy import Connection, case, delete, func, insert, select, update
 
 from accountable import clock
-from accountable.db import Conn
-from accountable.errors import Checker, RecordId, clean
 from accountable.crm.activities import activities_removed_with, remove_activity_links
 from accountable.crm.contacts import list_contacts
 from accountable.crm.deals import close_column_gaps, delete_deals, list_deals
 from accountable.crm.stages import OPEN_STAGES
 from accountable.crm.tables import contacts, deals, organizations
+from accountable.db import Conn
+from accountable.errors import Checker, RecordId, clean
 
 router = APIRouter()
 
@@ -108,8 +108,10 @@ def create_organization(body: OrganizationIn, conn: Conn):
     values = _check(body)
     stamp = clock.stamp()
     new_id = conn.execute(
-        insert(organizations).values(**values, created_at=stamp, updated_at=stamp)
-    ).inserted_primary_key[0]
+        insert(organizations)
+        .values(**values, created_at=stamp, updated_at=stamp)
+        .returning(organizations.c.id)
+    ).scalar_one()
     return get_organization(conn, new_id)
 
 
@@ -168,7 +170,9 @@ def organization_delete_impact(organization_id: RecordId, conn: Conn):
         "name": organization["name"],
         "contacts": len(contact_ids),
         "deals": len(deal_ids),
-        "activities": len(activities_removed_with(conn, contact_ids, deal_ids, keep_on_contacts=True)),
+        "activities": len(
+            activities_removed_with(conn, contact_ids, deal_ids, keep_on_contacts=True)
+        ),
         "deals_kept_without_contact": [
             {"id": d["id"], "name": d["name"]}
             for d in _deals_elsewhere_losing_contact(conn, organization_id, contact_ids)
@@ -205,7 +209,9 @@ def delete_organization(
             .values(organization_id=None)
         )
         conn.execute(
-            update(deals).where(deals.c.organization_id == organization_id).values(organization_id=None)
+            update(deals)
+            .where(deals.c.organization_id == organization_id)
+            .values(organization_id=None)
         )
     conn.execute(delete(organizations).where(organizations.c.id == organization_id))
     close_column_gaps(conn)
