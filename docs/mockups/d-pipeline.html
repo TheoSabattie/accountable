@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1440">
+<title>Accountable · Pipeline · Mockup D</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --page:#F0F4F5; --panel:#FFFFFF; --ink:#073B4C; --ink-muted:rgba(7,59,76,.62); --ink-faint:rgba(7,59,76,.42);
+  --sea-green:#06D6A0; --sea-green-text:#037A5C; --marigold:#FFC145; --marigold-text:#8A6100;
+  --coral:#F78C6B; --coral-text:#A8442A; --cerulean:#118AB2; --cerulean-text:#0B6F90;
+  --raspberry:#EF476F; --raspberry-text:#C42B52; --sea-mist:#CDD8DB;
+  --shadow:0 1px 2px rgba(7,59,76,.06),0 4px 16px rgba(7,59,76,.04);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1440px;background:var(--page);color:var(--ink);font:14px/1.45 "Instrument Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.i.sm{width:15px;height:15px}
+
+.app{display:grid;grid-template-columns:72px 1fr;min-height:100vh}
+.rail{background:var(--ink);display:flex;flex-direction:column;align-items:center;padding:16px 0;gap:6px;position:sticky;top:0;min-height:100vh}
+.logo{width:40px;height:40px;border-radius:11px;background:var(--sea-green);color:var(--ink);display:grid;place-items:center;font-weight:700;font-size:19px;margin-bottom:18px;letter-spacing:-.5px}
+.nav{width:60px;padding:9px 0 7px;border-radius:12px;display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--sea-mist);text-decoration:none;font-size:10px;font-weight:500;opacity:.78}
+.nav.on{background:rgba(6,214,160,.16);color:var(--sea-green);opacity:1}
+.rail .spacer{flex:1}
+.me{width:34px;height:34px;border-radius:50%;background:rgba(205,216,219,.16);color:var(--sea-mist);display:grid;place-items:center;font-size:12px;font-weight:600}
+
+main{padding:20px 28px 28px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.top{display:flex;align-items:center;gap:16px;height:44px}
+.top h1{font-size:26px;font-weight:600;letter-spacing:-.4px}
+.top .grow{flex:1}
+.chip{display:flex;align-items:center;gap:8px;background:var(--panel);border-radius:10px;padding:8px 12px;font-size:13px;color:var(--ink-muted);box-shadow:var(--shadow)}
+.search{width:240px}
+.btn{display:flex;align-items:center;gap:7px;background:var(--sea-green);color:var(--ink);font-weight:600;font-size:13px;border-radius:10px;padding:9px 14px;border:0}
+
+.panel{background:var(--panel);border-radius:12px;box-shadow:var(--shadow)}
+
+/* summary bar */
+.summary{display:grid;grid-template-columns:auto auto auto auto 1fr;gap:40px;align-items:center;padding:14px 22px}
+.fig .lbl{font-size:12px;color:var(--ink-muted);font-weight:500}
+.fig .val{font-size:22px;font-weight:600;letter-spacing:-.6px}
+.fig.late .val{color:var(--raspberry-text)}
+.share{display:flex;flex-direction:column;gap:7px}
+.share .lbl{font-size:12px;color:var(--ink-muted);font-weight:500;display:flex;justify-content:space-between}
+.stack{display:flex;height:10px;border-radius:6px;overflow:hidden;gap:2px}
+.share .legend{display:flex;gap:14px;font-size:11px;color:var(--ink-muted)}
+.share .legend span{display:flex;align-items:center;gap:5px}
+.sw{width:8px;height:8px;border-radius:2px;display:inline-block}
+
+/* board */
+.board{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;align-items:start;position:relative}
+.col{background:rgba(205,216,219,.36);border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:7px}
+.ch{padding:6px 6px 8px}
+.ch .r1{display:flex;align-items:center;gap:7px}
+.ch .sd{width:9px;height:9px;border-radius:50%}
+.ch .nm{font-weight:600;font-size:13.5px}
+.ch .ct{font-family:"JetBrains Mono",monospace;font-size:11px;background:rgba(7,59,76,.08);padding:0 6px;border-radius:999px}
+.ch .add{margin-left:auto;width:24px;height:24px;border-radius:7px;display:grid;place-items:center;color:var(--ink-muted);background:rgba(255,255,255,.7)}
+.ch .r2{display:flex;justify-content:space-between;align-items:baseline;margin-top:6px}
+.ch .tot{font-size:15px;font-weight:600}
+.ch .exp{font-size:11px;color:var(--ink-muted)}
+.bar{height:5px;border-radius:3px;margin-top:6px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:3px}
+
+.card{background:var(--panel);border-radius:10px;box-shadow:var(--shadow);padding:10px 11px 9px;display:flex;flex-direction:column;gap:3px}
+.card .c1{display:flex;align-items:center;gap:7px}
+.card .dot{width:7px;height:7px;border-radius:50%;flex:none}
+.card .name{font-weight:600;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .org{font-size:11.5px;color:var(--ink-muted);padding-left:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .c3{display:flex;align-items:center;gap:6px;margin-top:4px;padding-left:14px}
+.card .val{font-size:12.5px;font-weight:600}
+.card .date{font-size:10.5px;color:var(--ink-muted);margin-left:auto}
+.card .date.late{color:var(--raspberry-text);font-weight:600}
+.av{width:20px;height:20px;border-radius:50%;background:rgba(7,59,76,.08);font-size:9px;font-weight:600;display:grid;place-items:center;flex:none}
+.latepill{font-size:9.5px;font-weight:700;background:var(--raspberry);color:#fff;border-radius:999px;padding:1px 6px;margin-left:auto;letter-spacing:.2px}
+.card.ghost{opacity:.35;box-shadow:none;background:rgba(255,255,255,.6)}
+.slot{height:124px;border-radius:10px;background:rgba(247,140,107,.18);display:grid;place-items:end center;padding-bottom:8px;font-size:11px;color:var(--coral-text);font-weight:500}
+.card.drag{position:absolute;width:194px;transform:rotate(2.5deg);box-shadow:0 18px 40px rgba(7,59,76,.22),0 4px 10px rgba(7,59,76,.1);z-index:5;cursor:grabbing}
+.more{font-size:11.5px;color:var(--ink-muted);text-align:center;padding:6px 0 2px}
+.more b{color:var(--ink);font-weight:600}
+.closed .card .val{color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="app">
+
+<nav class="rail">
+  <div class="logo">A</div>
+  <a class="nav"><svg class="i" viewBox="0 0 24 24"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>Dashboard</a>
+  <a class="nav on"><svg class="i" viewBox="0 0 24 24"><path d="M6 5v11"/><path d="M12 5v6"/><path d="M18 5v14"/></svg>Pipeline</a>
+  <a class="nav"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 18V6"/></svg>Deals</a>
+  <a class="nav"><svg class="i" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Contacts</a>
+  <a class="nav"><svg class="i" viewBox="0 0 24 24"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/><path d="M10 6h4"/><path d="M10 10h4"/><path d="M10 14h4"/><path d="M10 18h4"/></svg>Orgs</a>
+  <div class="spacer"></div>
+  
+</nav>
+
+<main>
+  <header class="top">
+    <h1>Pipeline</h1>
+    <div class="grow"></div>
+    <div class="chip search"><svg class="i sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>Search deals</div>
+    <button class="btn"><svg class="i sm" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></svg>New deal</button>
+  </header>
+
+  <!-- SUMMARY BAR -->
+  <section class="panel summary">
+    <div class="fig"><div class="lbl">Open pipeline</div><div class="val mono">$430,500</div></div>
+    <div class="fig"><div class="lbl">Expected revenue</div><div class="val mono">$149,100</div></div>
+    <div class="fig"><div class="lbl">Open deals</div><div class="val mono">18</div></div>
+    <div class="fig late"><div class="lbl">Late</div><div class="val mono">3</div></div>
+    <div class="share">
+      <div class="lbl"><span>Open value by stage</span><span class="mono">35% expected</span></div>
+      <div class="stack">
+        <div style="flex:84;background:var(--sea-green)"></div>
+        <div style="flex:112.5;background:var(--marigold)"></div>
+        <div style="flex:138;background:var(--coral)"></div>
+        <div style="flex:96;background:var(--cerulean)"></div>
+      </div>
+      <div class="legend">
+        <span><i class="sw" style="background:var(--sea-green)"></i>New <b class="mono">20%</b></span>
+        <span><i class="sw" style="background:var(--marigold)"></i>Qualified <b class="mono">26%</b></span>
+        <span><i class="sw" style="background:var(--coral)"></i>Proposal <b class="mono">32%</b></span>
+        <span><i class="sw" style="background:var(--cerulean)"></i>Negotiation <b class="mono">22%</b></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- BOARD -->
+  <section class="board">
+
+    <!-- NEW -->
+    <div class="col">
+      <div class="ch">
+        <div class="r1"><span class="sd" style="background:var(--sea-green)"></span><span class="nm">New</span><span class="ct">6</span><span class="add"><svg class="i sm" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></svg></span></div>
+        <div class="r2"><span class="tot mono">$84,000</span><span class="exp mono">exp. $4,200</span></div>
+        <div class="bar" style="background:rgba(6,214,160,.2)"><i style="width:5%;background:var(--sea-green)"></i></div>
+      </div>
+      <div class="card"><div class="c1"><span class="dot" style="background:var(--sea-green)"></span><span class="name">Lumen Clinics intake portal</span></div><div class="org">Lumen Clinics</div><div class="c3"><span class="val mono">$22,500</span><span class="date mono">2027/04/02</span><span class="av">SR</span></div></div>
+      <div class="card"><div class="c1"><span class="dot" style="background:var(--sea-green)"></span><span class="name">Atlas Freight route planning</span></div><div class="org">Atlas Freight</div><div class="c3"><span class="val mono">$18,000</span><span class="date mono">2027/03/12</span><span class="av">MK</span></div></div>
+      <div class="card"><div class="c1"><span class="dot" style="background:var(--sea-green)"></span><span class="name">Harbor &amp; Co. analytics</span></div><div class="org">Harbor &amp; Co.</div><div class="c3"><span class="val mono">$15,000</span><span class="date mono">2027/04/15</span><span class="av">LP</span></div></div>
+      <div class="card"><div class="c1"><span class="dot" style="background:var(--sea-green)"></span><span class="name">Brightway LMS pilot</span></div><div class="org">Brightway Academy</div><div class="c3"><span class="val mono">$12,000</span><span class="date mono">2027/03/30</span><span class="av">AT</span></div></div>
+      <div class="card"><div class="c1"><span class="dot" style="background:var(--sea-green)"></span><span class="name">Vela Retail loyalty app</span></div><div class="org">Vela Retail</div><div class="c3"><span class="val mono">$10,000</span><span class="date mono">No date</span><span class="av">KO</span></div></div>
+      <div class="card"><div class="c1"><span class="dot" style="background:var(--sea-green)"></span><span class="name">Copperline support plan</span></div><div class="org">Copperline Tools</div><div class="c3"><span class="val mono">$6,500</span><span class="date mono">2027/02/20</span><span class="av">JD</span></div></div>
+    </div>
+
+    <!-- QUALIFIED -->
+    <div class="col">
+      <div class="ch">
+        <div class="r1"><span class="sd" style="background:var(--marigold)"></span><span class="nm">Qualified</span><span class="ct">5</span><span class="add"><svg class="i sm" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></svg></span></div>
+        <div class="r2"><span class="tot mono">$112,500</span><span class="exp mono">exp. $22,500</span></div>
+        <div class="bar" style="background:rgba(255,193,69,.28)"><i style="width:20%;background:var(--marigold)"></i></div>
+      </div>
+      <div class="card"><div class="c1"><span class="dot" style="background:var(--marigold)"></span><span class="name">Helios Health expansion</span></div><div class="org">Helios Health</div><div class="c3"><span class="val mono">$34,000</span><span class="date mono">2027/02/10</span><span class="av">NB</span></div></div>
+      <div class="card ghost"><div class="c1"><span class="dot" style="background:var(--marigold)"></span><span class="name">Orbit Analytics renewal</span></div><div class="org">Orbit Analytics</div><div class="c3"><span class="val mono">$18,500</span><span class="date mono">2027/01/22</span><span class="av">DW</span></div></div>
+      <div class="card"><div class="c1"><span class="dot" style="background:var(--marigold)"></span><span class="name">Northwind fleet tracking</span></div><div class="org">Northwind Logistics</div><div class="c3"><span class="val mono">$26,000</span><span class="date mono">2027/02/28</span><span class="av">RB</span></div></div>
+      <div class="card"><div class="c1"><span class="dot" style="background:var(--marigold)"></span><span class="name">Kestrel Bank onboarding</span><span class="latepill">Late</span></div><div class="org">Kestrel Bank</div><div class="c3"><span class="val mono">$21,000</span><span class="date mono late">2026/12/08</span><span class="av">PR</span></div></div>
+      <div class="card"><div class="c1"><span class="dot" style="background:var(--marigold)"></span><span class="name">Pinecrest school bundle</span></div><div class="org">Pinecrest Schools</div><div class="c3"><span class="val mono">$13,000</span><span class="date mono">2027/03/05</span><span class="av">EG</span></div></div>
+    </div>
+
+    <!-- PROPOSAL -->
+    <div class="col">
+      <div class="ch">
+        <div class="r1"><span class="sd" style="background:var(--coral)"></span><span class="nm">Proposal</span><span class="ct">4</span><span class="add"><svg class="i sm" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></svg></span></div>
+        <div class="r2"><span class="tot mono">$138,000</span><span class="exp mono">exp. $55,200</span></div>
+        <div class="bar" style="background:rgba(247,140,107,.24)"><i style="width:40%;background:var(--coral)"></i></div>
+      </div>
+      <div class="card"><div class="c1"><span class="dot" style="background:var(--coral)"></span><span class="name">Bluepeak POS upgrade</span></div><div class="org">Bluepeak Retail</div><div class="c3"><span class="val mono">$42,000</span><span class="date mono">2027/01/15</span><span class="av">TH</span></div></div>
+      <div class="slot">Drop here</div>
+      <div class="card"><div class="c1"><span class="dot" style="background:var(--coral)"></span><span class="name">Fieldstone data migration</span><span class="latepill">Late</span></div><div class="org">Fieldstone Group</div><div class="c3"><span class="val mono">$36,000</span><span class="date mono late">2026/12/04</span><span class="av">CM</span></div></div>
+      <div class="card"><div class="c1"><span class="dot" style="background:var(--coral)"></span><span class="name">Meridian HR suite</span></div><div class="org">Meridian Partners</div><div class="c3"><span class="val mono">$38,500</span><span class="date mono">2027/01/30</span><span class="av">AV</span></div></div>
+      <div class="card"><div class="c1"><span class="dot" style="background:var(--coral)"></span><span class="name">Quarry Labs licences</span></div><div class="org">Quarry Labs</div><div class="c3"><span class="val mono">$21,500</span><span class="date mono">2027/02/12</span><span class="av">SF</span></div></div>
+    </div>
+
+    <!-- NEGOTIATION -->
+    <div class="col">
+      <div class="ch">
+        <div class="r1"><span class="sd" style="background:var(--cerulean)"></span><span class="nm">Negotiation</span><span class="ct">3</span><span class="add"><svg class="i sm" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></svg></span></div>
+        <div class="r2"><span class="tot mono">$96,000</span><span class="exp mono">exp. $67,200</span></div>
+        <div class="bar" style="background:rgba(17,138,178,.18)"><i style="width:70%;background:var(--cerulean)"></i></div>
+      </div>
+      <div class="card"><div class="c1"><span class="dot" style="background:var(--cerulean)"></span><span class="name">Summit Foods ERP</span></div><div class="org">Summit Foods</div><div class="c3"><span class="val mono">$48,000</span><span class="date mono">2026/12/31</span><span class="av">GL</span></div></div>
+      <div class="card"><div class="c1"><span class="dot" style="background:var(--cerulean)"></span><span class="name">Northwind Logistics quote</span><span class="latepill">Late</span></div><div class="org">Northwind Logistics</div><div class="c3"><span class="val mono">$29,500</span><span class="date mono late">2026/12/12</span><span class="av">RB</span></div></div>
+      <div class="card"><div class="c1"><span class="dot" style="background:var(--cerulean)"></span><span class="name">Ardent Media renewal</span></div><div class="org">Ardent Media</div><div class="c3"><span class="val mono">$18,500</span><span class="date mono">2027/01/08</span><span class="av">YC</span></div></div>
+    </div>
+
+    <!-- WON -->
+    <div class="col closed">
+      <div class="ch">
+        <div class="r1"><span class="sd" style="background:var(--ink)"></span><span class="nm">Won</span><span class="ct">30</span><span class="add"><svg class="i sm" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></svg></span></div>
+        <div class="r2"><span class="tot mono">$516,300</span><span class="exp">last 12 months</span></div>
+        <div class="bar" style="background:rgba(7,59,76,.12)"><i style="width:100%;background:var(--ink)"></i></div>
+      </div>
+      <div class="card"><div class="c1"><span class="dot" style="background:var(--ink)"></span><span class="name">Fieldstone ERP rollout</span></div><div class="org">Fieldstone Group</div><div class="c3"><span class="val mono">$41,200</span><span class="date mono">2026/12/15</span><span class="av">CM</span></div></div>
+      <div class="card"><div class="c1"><span class="dot" style="background:var(--ink)"></span><span class="name">Cobalt Dental CRM</span></div><div class="org">Cobalt Dental</div><div class="c3"><span class="val mono">$18,600</span><span class="date mono">2026/12/11</span><span class="av">HW</span></div></div>
+      <div class="card"><div class="c1"><span class="dot" style="background:var(--ink)"></span><span class="name">Granite Partners audit</span></div><div class="org">Granite Partners</div><div class="c3"><span class="val mono">$9,800</span><span class="date mono">2026/12/07</span><span class="av">OS</span></div></div>
+      <div class="card"><div class="c1"><span class="dot" style="background:var(--ink)"></span><span class="name">Tidewater booking engine</span></div><div class="org">Tidewater Hotels</div><div class="c3"><span class="val mono">$6,600</span><span class="date mono">2026/12/03</span><span class="av">BN</span></div></div>
+      <div class="more">Show <b class="mono">26</b> more · <span class="mono">$440,100</span></div>
+    </div>
+
+    <!-- LOST -->
+    <div class="col closed">
+      <div class="ch">
+        <div class="r1"><span class="sd" style="background:var(--sea-mist)"></span><span class="nm">Lost</span><span class="ct">11</span><span class="add"><svg class="i sm" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></svg></span></div>
+        <div class="r2"><span class="tot mono">$187,400</span><span class="exp">last 12 months</span></div>
+        <div class="bar" style="background:rgba(205,216,219,.6)"><i style="width:100%;background:var(--sea-mist)"></i></div>
+      </div>
+      <div class="card"><div class="c1"><span class="dot" style="background:var(--sea-mist)"></span><span class="name">Redwood Media portal</span></div><div class="org">Redwood Media</div><div class="c3"><span class="val mono">$24,000</span><span class="date mono">2026/11/28</span><span class="av">IP</span></div></div>
+      <div class="card"><div class="c1"><span class="dot" style="background:var(--sea-mist)"></span><span class="name">Oakline Supply sync</span></div><div class="org">Oakline Supply</div><div class="c3"><span class="val mono">$15,500</span><span class="date mono">2026/11/14</span><span class="av">VT</span></div></div>
+      <div class="card"><div class="c1"><span class="dot" style="background:var(--sea-mist)"></span><span class="name">Saffron Foods POS</span></div><div class="org">Saffron Foods</div><div class="c3"><span class="val mono">$31,000</span><span class="date mono">2026/10/30</span><span class="av">ZA</span></div></div>
+      <div class="more">Show <b class="mono">8</b> more · <span class="mono">$116,900</span></div>
+    </div>
+
+    <!-- CARD MID-DRAG (from Qualified towards Proposal) -->
+    <div class="card drag" style="left:449px;top:186px"><div class="c1"><span class="dot" style="background:var(--marigold)"></span><span class="name">Orbit Analytics renewal</span></div><div class="org">Orbit Analytics</div><div class="c3"><span class="val mono">$18,500</span><span class="date mono">2027/01/22</span><span class="av">DW</span></div></div>
+  </section>
+</main>
+</div>
+</body>
+</html>

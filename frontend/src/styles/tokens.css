@@ -1,0 +1,51 @@
+/* Brand tokens (spec §8). Light mode only in the MVP. */
+:root {
+  --page: #f0f4f5;
+  --panel: #ffffff;
+  --ink: #073b4c;
+  --ink-muted: rgba(7, 59, 76, 0.65);
+  --ink-faint: rgba(7, 59, 76, 0.42);
+  --ink-08: rgba(7, 59, 76, 0.08);
+  --ink-05: rgba(7, 59, 76, 0.05);
+
+  --sea-green: #06d6a0;
+  --sea-green-text: #037a5c;
+  --marigold: #ffc145;
+  --marigold-text: #8a6100;
+  --coral: #f78c6b;
+  --coral-text: #a8442a;
+  --cerulean: #118ab2;
+  --cerulean-text: #0b6f90;
+  --raspberry: #ef476f;
+  --raspberry-text: #c42b52;
+  --sea-mist: #cdd8db;
+
+  /* Stage colors (concern 7) and their text and tint versions. */
+  --stage-new: var(--sea-green);
+  --stage-new-text: var(--sea-green-text);
+  --stage-new-tint: rgba(6, 214, 160, 0.15);
+  --stage-qualified: var(--marigold);
+  --stage-qualified-text: var(--marigold-text);
+  --stage-qualified-tint: rgba(255, 193, 69, 0.2);
+  --stage-proposal: var(--coral);
+  --stage-proposal-text: var(--coral-text);
+  --stage-proposal-tint: rgba(247, 140, 107, 0.18);
+  --stage-negotiation: var(--cerulean);
+  --stage-negotiation-text: var(--cerulean-text);
+  --stage-negotiation-tint: rgba(17, 138, 178, 0.15);
+  --stage-won: var(--ink);
+  --stage-won-text: var(--ink);
+  --stage-won-tint: rgba(7, 59, 76, 0.1);
+  --stage-lost: var(--sea-mist);
+  --stage-lost-text: rgba(7, 59, 76, 0.7);
+  --stage-lost-tint: rgba(205, 216, 219, 0.5);
+
+  --shadow: 0 1px 2px rgba(7, 59, 76, 0.06), 0 4px 16px rgba(7, 59, 76, 0.04);
+  --shadow-lifted: 0 18px 40px rgba(7, 59, 76, 0.22), 0 4px 10px rgba(7, 59, 76, 0.1);
+  --radius: 12px;
+  --radius-card: 10px;
+
+  --font-sans: 'Instrument Sans Variable', 'Instrument Sans', system-ui, sans-serif;
+  --font-serif: 'Instrument Serif', Georgia, serif;
+  --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace;
+}

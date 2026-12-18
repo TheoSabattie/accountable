@@ -77,3 +77,8 @@ Thumbs.db
 logs/
 *.log
 tmp/
+
+# Accountable's local database folder
+data/*
+!data/.gitkeep
+frontend/.vitest/

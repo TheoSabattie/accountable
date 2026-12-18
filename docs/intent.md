@@ -50,7 +50,7 @@ The look follows Accountable's brand guidelines, which take priority over any ge
 
 The MVP is in English: every label, stage name, status, activity type and the sample data. All the text the user sees is kept in one place, so that adding other languages (French first) later means adding a translation, not rewriting screens.
 
-Dates are written year/month/day, such as `2026/12/15`. Amounts use a space between thousands and a comma for decimals, followed by the dollar sign, such as `12 500$` or `12 500,50$`.
+Dates are written year/month/day, such as `2026/12/15`. Amounts follow the language. In English they are written `$12,500` or `$12,500.50`; French will use `12 500 $` when it is added. The format is kept in one place, so a later setting can let the user choose another one.
 
 ## Affected users and systems
 
@@ -74,7 +74,7 @@ Dates are written year/month/day, such as `2026/12/15`. Amounts use a space betw
 5. Dragging a deal to another column on the pipeline changes its stage and its probability of close (to the usual probability in the table above), and the deals list shows both. Moving a deal to Won or Lost sets its close date to today, and moving it to Won makes its main contact a customer. A card dropped anywhere in a column, including higher or lower in its own column, stays there after a refresh. The board's and the columns' totals and expected revenue change as soon as the card moves. A deal added in a column starts at that stage, and late deals stand out.
 6. An activity or follow-up logged on a contact or deal appears in its timeline, newest first, and so does an entry for each change of stage. A contact's timeline also shows the activities and stage changes of the deals they are the main contact for. Follow-ups show on the dashboard as upcoming or overdue until they're marked done.
 7. The dashboard's figures match the data, cover the last 12 months, and reflect a deal marked won or a new follow-up.
-8. Dates and amounts are shown in the formats above (`2026/12/15`, `12 500$`) everywhere.
+8. Dates and amounts are shown in the formats above (`2026/12/15`, `$12,500`) everywhere.
 9. Every screen is sharp, modern and professional, and follows the brand. The dashboard is visually stunning, with a line chart, a bar chart and a visual of the pipeline.
 10. Before it's called done, someone has used it end to end in a real browser, the way a salesperson would: every section and every action above, each screen checked by eye, with no errors in the browser's console. Passing tests is necessary, but it isn't enough.
 
