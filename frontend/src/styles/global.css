@@ -118,25 +118,25 @@ a:hover {
 }
 .btn-primary {
   background: var(--sea-green);
-  color: var(--ink);
+  color: var(--midnight);
 }
 .btn-primary:hover {
-  background: #05c492;
+  background: var(--sea-green-hover);
 }
 .btn-secondary {
   background: var(--panel);
   color: var(--ink);
-  box-shadow: inset 0 0 0 1px var(--sea-mist);
+  box-shadow: inset 0 0 0 1px var(--field-edge);
 }
 .btn-secondary:hover {
   background: var(--page);
 }
 .btn-danger {
   background: var(--raspberry);
-  color: #fff;
+  color: var(--on-color);
 }
 .btn-danger:hover {
-  background: #e03a62;
+  background: var(--raspberry-hover);
 }
 .btn:disabled {
   opacity: 0.45;
@@ -164,7 +164,7 @@ a:hover {
 }
 .icon-button.danger:hover {
   color: var(--raspberry-text);
-  background: rgba(239, 71, 111, 0.1);
+  background: var(--raspberry-tint);
 }
 .icon-button svg {
   width: 16px;

@@ -11,6 +11,7 @@ Make a separate pass over every change for each of these:
 - **Matches spec.md and plan.md:** the change does what those documents say, with nothing missing and nothing extra.
 - **Described in spec.md:** flag any code that `docs/spec.md` doesn't describe, so the spec stays a full picture of the product.
 - **Follows STANDARDS.md:** the code follows the coding standards in `docs/STANDARDS.md`.
+- **STATUS.md is true:** every line about this change matches the code and the git history: no decision since replaced, nothing called committed or done that isn't, test counts from the last run.
 
 ## Important
 

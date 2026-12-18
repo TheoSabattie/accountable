@@ -1,47 +1,217 @@
-/* Brand tokens (spec §8). Light mode only in the MVP. */
+/*
+ * Brand tokens (spec §8). Every color in the app reads one of these: the light
+ * values on :root, the dark values in the :root[data-theme='dark'] block.
+ */
 :root {
   --page: #f0f4f5;
+  --page-hover: #e8eef0;
+  --step-hover: #e3eaec;
   --panel: #ffffff;
   --ink: #073b4c;
   --ink-muted: rgba(7, 59, 76, 0.65);
   --ink-faint: rgba(7, 59, 76, 0.42);
+  --ink-18: rgba(7, 59, 76, 0.18);
+  --ink-16: rgba(7, 59, 76, 0.16);
   --ink-08: rgba(7, 59, 76, 0.08);
   --ink-05: rgba(7, 59, 76, 0.05);
+  /* Midnight stays Midnight in both modes: the rail, toasts, chart tooltips, text on Sea Green. */
+  --midnight: #073b4c;
+  /* White text on Cerulean and Raspberry. */
+  --on-color: #ffffff;
 
   --sea-green: #06d6a0;
+  --sea-green-hover: #05c492;
   --sea-green-text: #037a5c;
+  --sea-green-tint: rgba(6, 214, 160, 0.15);
   --marigold: #ffc145;
   --marigold-text: #8a6100;
+  --marigold-tint: rgba(255, 193, 69, 0.2);
   --coral: #f78c6b;
   --coral-text: #a8442a;
   --cerulean: #118ab2;
   --cerulean-text: #0b6f90;
+  --cerulean-tint: rgba(17, 138, 178, 0.15);
   --raspberry: #ef476f;
+  --raspberry-hover: #e03a62;
   --raspberry-text: #c42b52;
+  --raspberry-tint: rgba(239, 71, 111, 0.12);
   --sea-mist: #cdd8db;
+  --field-edge: #cdd8db;
 
-  /* Stage colors (concern 7) and their text and tint versions. */
+  /* Timeline icons. */
+  --note-tint: #fff0cc;
+  --call-tint: #d3f6eb;
+  --email-tint: #d6ebf3;
+
+  /*
+   * Stage colors (decision 7), their text, tint and drop-slot versions. `--on-stage-*`
+   * is text on the stage color; `--stage-*-label` the value inside a dashboard bar.
+   */
   --stage-new: var(--sea-green);
   --stage-new-text: var(--sea-green-text);
-  --stage-new-tint: rgba(6, 214, 160, 0.15);
+  --on-stage-new: var(--midnight);
+  --stage-new-label: var(--sea-green-text);
+  --stage-new-tint: var(--sea-green-tint);
+  --stage-new-slot: rgba(6, 214, 160, 0.18);
   --stage-qualified: var(--marigold);
   --stage-qualified-text: var(--marigold-text);
-  --stage-qualified-tint: rgba(255, 193, 69, 0.2);
+  --on-stage-qualified: var(--midnight);
+  --stage-qualified-label: var(--marigold-text);
+  --stage-qualified-tint: var(--marigold-tint);
+  --stage-qualified-slot: rgba(255, 193, 69, 0.25);
   --stage-proposal: var(--coral);
   --stage-proposal-text: var(--coral-text);
+  --on-stage-proposal: var(--midnight);
+  --stage-proposal-label: var(--coral-text);
   --stage-proposal-tint: rgba(247, 140, 107, 0.18);
+  --stage-proposal-slot: rgba(247, 140, 107, 0.2);
   --stage-negotiation: var(--cerulean);
   --stage-negotiation-text: var(--cerulean-text);
-  --stage-negotiation-tint: rgba(17, 138, 178, 0.15);
-  --stage-won: var(--ink);
-  --stage-won-text: var(--ink);
+  --on-stage-negotiation: var(--on-color);
+  --stage-negotiation-label: var(--on-color);
+  --stage-negotiation-tint: var(--cerulean-tint);
+  --stage-negotiation-slot: rgba(17, 138, 178, 0.16);
+  --stage-won: var(--midnight);
+  --stage-won-text: var(--midnight);
   --stage-won-tint: rgba(7, 59, 76, 0.1);
-  --stage-lost: var(--sea-mist);
+  --stage-won-slot: rgba(7, 59, 76, 0.12);
+  --on-stage-won: #ffffff;
+  --stage-lost: #cdd8db;
   --stage-lost-text: rgba(7, 59, 76, 0.7);
   --stage-lost-tint: rgba(205, 216, 219, 0.5);
+  --stage-lost-slot: rgba(205, 216, 219, 0.7);
+  --stage-lost-dot: #9fb1b6;
+  --on-stage-lost: #073b4c;
+
+  /* Surfaces that sit on the page or on a panel. */
+  --row-hover: rgba(240, 244, 245, 0.7);
+  --row-stripe: rgba(240, 244, 245, 0.75);
+  --column: rgba(205, 216, 219, 0.36);
+  --column-control: rgba(255, 255, 255, 0.7);
+  --card-ghost: rgba(255, 255, 255, 0.6);
+  --option-active: rgba(17, 138, 178, 0.1);
+  --choice-selected: rgba(17, 138, 178, 0.07);
+  --focus-halo: rgba(17, 138, 178, 0.15);
+  --backdrop: rgba(7, 59, 76, 0.32);
+  --rail-hover: rgba(205, 216, 219, 0.08);
+  --rail-active: rgba(6, 214, 160, 0.16);
+  --toast-error-icon: #ff8aa6;
+  --toast-close-hover: rgba(255, 255, 255, 0.12);
+
+  /* Charts. */
+  --grid: #cdd8db;
+  --axis-text: rgba(7, 59, 76, 0.62);
 
   --shadow: 0 1px 2px rgba(7, 59, 76, 0.06), 0 4px 16px rgba(7, 59, 76, 0.04);
+  --shadow-raised: 0 1px 2px rgba(7, 59, 76, 0.12);
+  --shadow-card: 0 2px 4px rgba(7, 59, 76, 0.08), 0 6px 20px rgba(7, 59, 76, 0.08);
   --shadow-lifted: 0 18px 40px rgba(7, 59, 76, 0.22), 0 4px 10px rgba(7, 59, 76, 0.1);
+  --shadow-menu: 0 8px 28px rgba(7, 59, 76, 0.18);
+  --shadow-tooltip: 0 8px 24px rgba(7, 59, 76, 0.25);
+  --shadow-toast: 0 10px 30px rgba(7, 59, 76, 0.25);
+  --shadow-drawer: -12px 0 40px rgba(7, 59, 76, 0.16);
+  --shadow-dialog: 0 24px 60px rgba(7, 59, 76, 0.25);
+}
+
+/* Dark mode (decision 19): set by data-theme on <html>, see src/lib/mode.ts. */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --page: #04232e;
+  --page-hover: #0a3040;
+  --step-hover: #0b3242;
+  --panel: #073b4c;
+  --ink: #cdd8db;
+  --ink-muted: rgba(205, 216, 219, 0.7);
+  --ink-faint: rgba(205, 216, 219, 0.42);
+  --ink-18: rgba(205, 216, 219, 0.22);
+  --ink-16: rgba(205, 216, 219, 0.18);
+  --ink-08: rgba(205, 216, 219, 0.1);
+  --ink-05: rgba(205, 216, 219, 0.06);
+  --midnight: #073b4c;
+  --on-color: #ffffff;
+
+  --sea-green: #06d6a0;
+  --sea-green-hover: #05c492;
+  --sea-green-text: #5be3bf;
+  --sea-green-tint: rgba(6, 214, 160, 0.15);
+  --marigold: #ffc145;
+  --marigold-text: #ffd27a;
+  --marigold-tint: rgba(255, 193, 69, 0.18);
+  --coral: #f78c6b;
+  --coral-text: #faa88e;
+  --cerulean: #118ab2;
+  --cerulean-text: #5cc6ec;
+  --cerulean-tint: rgba(17, 138, 178, 0.22);
+  --raspberry: #ef476f;
+  --raspberry-hover: #e03a62;
+  --raspberry-text: #f78da7;
+  --raspberry-tint: rgba(239, 71, 111, 0.18);
+  --sea-mist: #cdd8db;
+  --field-edge: #7d9095;
+
+  --note-tint: rgba(255, 193, 69, 0.18);
+  --call-tint: rgba(6, 214, 160, 0.18);
+  --email-tint: rgba(17, 138, 178, 0.25);
+
+  --stage-new-label: var(--midnight);
+  --stage-qualified-label: var(--midnight);
+  --stage-proposal-label: var(--midnight);
+  --stage-new-slot: rgba(6, 214, 160, 0.2);
+  --stage-qualified-slot: rgba(255, 193, 69, 0.22);
+  --stage-proposal-tint: rgba(247, 140, 107, 0.18);
+  --stage-proposal-slot: rgba(247, 140, 107, 0.22);
+  --stage-negotiation-slot: rgba(17, 138, 178, 0.25);
+  /*
+   * Won turns white, as Midnight would vanish on the Midnight panels; Lost a darker
+   * grey, so the two stay apart and both stand out from the panel.
+   */
+  --stage-won: #ffffff;
+  --stage-won-text: #ffffff;
+  --stage-won-tint: rgba(255, 255, 255, 0.12);
+  --stage-won-slot: rgba(255, 255, 255, 0.14);
+  --on-stage-won: #073b4c;
+  --stage-lost: #7d9095;
+  --stage-lost-text: rgba(205, 216, 219, 0.7);
+  --stage-lost-tint: rgba(125, 144, 149, 0.3);
+  --stage-lost-slot: rgba(125, 144, 149, 0.35);
+  --stage-lost-dot: #7d9095;
+  --on-stage-lost: #000000;
+
+  --row-hover: rgba(205, 216, 219, 0.06);
+  --row-stripe: rgba(205, 216, 219, 0.04);
+  --column: rgba(205, 216, 219, 0.06);
+  --column-control: rgba(205, 216, 219, 0.1);
+  --card-ghost: rgba(7, 59, 76, 0.6);
+  --option-active: rgba(17, 138, 178, 0.22);
+  --choice-selected: rgba(17, 138, 178, 0.14);
+  --focus-halo: rgba(17, 138, 178, 0.3);
+  --backdrop: rgba(0, 0, 0, 0.6);
+  --rail-hover: rgba(205, 216, 219, 0.08);
+  --rail-active: rgba(6, 214, 160, 0.16);
+  --toast-error-icon: #ff8aa6;
+  --toast-close-hover: rgba(255, 255, 255, 0.12);
+
+  --grid: rgba(205, 216, 219, 0.15);
+  --axis-text: rgba(205, 216, 219, 0.7);
+
+  /* Midnight panels stand out by their color; only raised things cast a shadow. */
+  --shadow: none;
+  --shadow-raised: 0 1px 2px rgba(0, 0, 0, 0.5);
+  --shadow-card: 0 2px 4px rgba(0, 0, 0, 0.5), 0 6px 20px rgba(0, 0, 0, 0.5);
+  --shadow-lifted: 0 18px 40px rgba(0, 0, 0, 0.7), 0 4px 10px rgba(0, 0, 0, 0.5);
+  /*
+   * Menus, dialogs, chart tooltips and toasts are Midnight or open over Midnight
+   * panels, so a faint ring gives them their edge.
+   */
+  --shadow-menu: 0 0 0 1px rgba(205, 216, 219, 0.14), 0 8px 28px rgba(0, 0, 0, 0.6);
+  --shadow-tooltip: 0 0 0 1px rgba(205, 216, 219, 0.14), 0 8px 24px rgba(0, 0, 0, 0.6);
+  --shadow-toast: 0 0 0 1px rgba(205, 216, 219, 0.14), 0 10px 30px rgba(0, 0, 0, 0.6);
+  --shadow-drawer: -12px 0 40px rgba(0, 0, 0, 0.6);
+  --shadow-dialog: 0 0 0 1px rgba(205, 216, 219, 0.14), 0 24px 60px rgba(0, 0, 0, 0.7);
+}
+
+:root {
   --radius: 12px;
   --radius-card: 10px;
 

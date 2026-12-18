@@ -22,6 +22,8 @@ Accountable is a business management system: a sales CRM that will grow into a f
 
 **Four kinds of record:** organization, contact, deal and activity, plus the stage-change entries written automatically when a deal changes stage. See [Data model](#2-data-model).
 
+**Two modes:** light (the default) and dark, switched with a sun/moon button at the bottom of the navigation rail and remembered in the browser. See [Light and dark mode](#light-and-dark-mode).
+
 ---
 
 ## Design decisions
@@ -34,7 +36,7 @@ These are the decisions that shape how Accountable works. Sections below refer t
 4. **Typing amounts.** The value field is lenient: it ignores spaces, the `$` sign and the current language's thousands separator, accepts the current language's decimal separator (at most two decimals), and reformats on blur. In English `12,500.50` and `12 500.50` both work; a comma followed by exactly one or two digits at the end (`12500,5`) is also read as decimals. Amounts are stored as integer cents to avoid rounding errors.
 5. **"Today" and time zones.** Timestamps (when an activity happened, stage changes, created and updated times) are stored in UTC and shown in the computer's local time. "Today" is the computer's local date: the frontend sends it when it matters (moving a deal to Won or Lost), and the backend takes it but never a date later than its own; otherwise the backend uses the machine's local date. Date-only fields (close date, follow-up date) are calendar dates with no time zone.
 6. **Sample data stays fresh.** The seed builds every date relative to the day it runs (the last 12 months of wins and losses, upcoming close dates, follow-ups due soon and overdue), so `npm run seed` always gives a fresh, alive data set.
-7. **Six stages, five brand colors.** The brand gives five colors and reserves Raspberry for alerts. The four open stages take the brand order (Sea Green, Marigold, Coral, Cerulean), Won is Midnight, Lost is a neutral grey (Sea Mist). Raspberry only ever means "late" or "overdue" (and delete buttons). See [Colors](#colors).
+7. **Six stages, five brand colors.** The brand gives five colors and reserves Raspberry for alerts. The four open stages take the brand order (Sea Green, Marigold, Coral, Cerulean), Won is the ink color, Lost is a neutral grey. In light mode Won is Midnight and Lost is Sea Mist; in dark mode Midnight would vanish on the Midnight panels, so Won is white and Lost a darker grey (`#7D9095`), keeping the two distinct (3:1 against each other) and both visible on the panels (3:1). Raspberry only ever means "late" or "overdue" (and delete buttons). See [Colors](#colors).
 8. **Which contact an activity logged on a deal links to.** The deal's main contact **at the time it is logged**; it keeps that link if the deal's main contact later changes. A contact's timeline also pulls in the activities and stage changes of the deals they are **currently** the main contact for, without showing an entry twice.
 9. **Deleting an organization whose contacts are main contacts of other organizations' deals.** A contact belongs to one organization at most. "Delete everything" deletes the organization's contacts and the organization's deals. A deal at another organization is never deleted this way: if its main contact is being deleted, it is kept with no main contact, and the confirmation dialog lists those deals. Activities linked only to deleted records are deleted; an activity still linked to a kept record stays, minus the deleted link.
 10. **Deleting a contact when an activity links to both them and a kept deal.** The activity stays on the deal and loses its contact link. Only activities linked to the contact and nothing else (or to deals that are deleted with them) are deleted.
@@ -46,14 +48,15 @@ These are the decisions that shape how Accountable works. Sections below refer t
 16. **Deal organization and main contact can disagree.** Allowed (a contact can move company), but the deal form helps: picking an organization lists its contacts first, and picking a contact with an organization fills an empty organization field.
 17. **Amount format follows the language.** English, the only language today, shows `$12,500` and `$12,500.50`. French will show `12 500 $` when it is added. The format comes from a central formatting setting tied to the language, so a later "Settings" page can let the user pick another format. Dates are `2026/12/15` in every language.
 18. **Ports.** Backend on `127.0.0.1:8000`, frontend on `localhost:5173` with `/api` proxied to the backend (keeping the browser's `Host` header). Both bind to the local machine only.
+19. **The mode lives in the browser.** There are no accounts, so the chosen mode is saved in the browser's `localStorage`, not in the database. Light is the default: on a first visit, with nothing saved, or if `localStorage` can't be read, the app opens in light mode. The device's own dark mode setting is ignored. The saved mode is applied before the first paint, so a reload in dark mode never flashes light.
 
 ---
 
 ## 1. Scope
 
-In the product: Dashboard, Organizations, Contacts, Deals, Pipeline; four kinds of record (organization, contact, deal, activity) plus the automatic stage-change entries; realistic sample data; local persistence; a reset command; English text kept in one place, ready for translation.
+In the product: Dashboard, Organizations, Contacts, Deals, Pipeline; four kinds of record (organization, contact, deal, activity) plus the automatic stage-change entries; realistic sample data; local persistence; a reset command; English text kept in one place, ready for translation; light and dark mode.
 
-Not in the product yet: sign-in, accounts or several users, or a record of who did what; making it available beyond the computer it runs on; dark mode or phone layout; AI; email, calendar or phone integrations; currencies other than US dollars; languages other than English (French comes first); reports beyond the dashboard; tags or custom fields; editing the stages or their probabilities; import or export.
+Not in the product yet: sign-in, accounts or several users, or a record of who did what; making it available beyond the computer it runs on; following the device's own dark mode setting; phone layout; AI; email, calendar or phone integrations; currencies other than US dollars; languages other than English (French comes first); reports beyond the dashboard; tags or custom fields; editing the stages or their probabilities; import or export.
 
 Accountable targets Google Chrome on a laptop or desktop, from 1280 px wide.
 
@@ -238,11 +241,12 @@ After a delete from a detail page, the app returns to the section's table and sh
 
 **Mockup D** (`docs/mockups/d-dashboard.html` and `docs/mockups/d-pipeline.html`, with their screenshots) is the reference for the look; mockups A, B and C are kept for reference only. D combines the pipeline page of mockup B, and a dashboard built from the hero layout of C, the combined chart, stage columns and follow-up list of B, and the funnel of C.
 
-- **Navigation rail** (72 px, Midnight `#073B4C`, full page height): the Accountable mark at the top in Sea Green; one item per section with an icon and a short label under it (Dashboard, Pipeline, Deals, Contacts, Orgs), in Sea Mist. The current page has a Sea Green tint behind it and Sea Green icon and label. No user avatar, since there are no accounts. The narrow rail leaves the width to the content, which the pipeline needs.
-- **Page header:** page title (28 px, semibold, Midnight), a one-line subtitle in muted Midnight where useful, and the page's main action on the right (such as "New deal", primary Sea Green button with Midnight text).
-- **Content** sits on the page background, in white rounded panels (12 px radius, a very soft shadow, no outline).
+- **Navigation rail** (72 px, Midnight `#073B4C`, full page height): the Accountable mark at the top in Sea Green; one item per section with an icon and a short label under it (Dashboard, Pipeline, Deals, Contacts, Orgs), in Sea Mist. The current page has a Sea Green tint behind it and Sea Green icon and label. No user avatar, since there are no accounts. The narrow rail leaves the width to the content, which the pipeline needs. The rail is Midnight in both modes.
+- **Mode toggle:** a single icon button at the bottom of the rail, on every page. In light mode it shows a moon and switches to dark; in dark mode it shows a sun and switches to light. Its accessible name and hover tooltip say what it does ("Switch to dark mode", "Switch to light mode"). It works with the keyboard like the other rail items. The whole app changes mode at once, with no reload, and the choice is remembered (decision 19).
+- **Page header:** page title (28 px, semibold, in the ink color), a one-line subtitle in muted ink where useful, and the page's main action on the right (such as "New deal", primary Sea Green button with Midnight text).
+- **Content** sits on the page background, in rounded panels in the panel color (white in light mode, Midnight in dark mode, the rail's color; 12 px radius, no outline).
 - Icons: `lucide-react`.
-- Toasts appear bottom right for saves, deletes and failures.
+- Toasts appear bottom right for saves, deletes and failures, on Midnight in both modes.
 - A record address with an id that doesn't exist, or isn't a number, says "not found".
 
 ### 6.2 Dashboard (landing page, `/`)
@@ -267,7 +271,7 @@ The dashboard is the showcase, visually stunning. It reads top to bottom: where 
 
 Every figure comes from `GET /api/dashboard` and is recomputed on each visit, so a deal marked won or a new follow-up shows next time the dashboard is opened. Figures are computed only in the backend.
 
-Charts: Recharts. Empty states show a short line ("No deals won in the last 12 months") rather than an empty axis.
+Charts: Recharts. Empty states show a short line ("No deals won in the last 12 months") rather than an empty axis. Charts take every color (lines, bars, bands, grid lines, axis labels, tooltips) from the color tokens, so they follow the mode.
 
 ### 6.3 Tables (Organizations, Contacts, Deals)
 
@@ -304,7 +308,7 @@ Two-column layout: a details panel on the left (1/3), linked records and timelin
 - **Contact** (`/contacts/:id`): details (email as a `mailto:` link, phone, job title, organization as a link, status); a Deals panel for deals they are the main contact for; the timeline (R9) with a "Log activity" button.
 - **Deal** (`/deals/:id`): a summary strip with value, probability, expected revenue and close date (with the Late pill when late); details (organization and main contact as links); a stage stepper showing New → Negotiation with the current stage highlighted, plus Won and Lost as end states, clickable to change the stage (same rules as R2); the timeline with "Log activity".
 
-**Timeline:** a vertical list. Each entry has a round icon in its own color (note: Marigold, call: Sea Green, email: Cerulean, stage change: Midnight with an arrow icon), the text, the date and time, and for follow-ups a chip "Follow-up 2026/12/20", Raspberry when overdue, struck through when done, with a "Mark done" action that says when it fails. Activities have edit and delete in a small menu; stage changes have none.
+**Timeline:** a vertical list. Each entry has a round icon in its own color (note: Marigold, call: Sea Green, email: Cerulean, stage change: the ink color, so Midnight in light mode and Sea Mist in dark mode, with an arrow icon in the panel color), the text, the date and time, and for follow-ups a chip "Follow-up 2026/12/20", Raspberry when overdue, struck through when done, with a "Mark done" action that says when it fails. Activities have edit and delete in a small menu; stage changes have none.
 
 ### 6.6 Pipeline (`/pipeline`)
 
@@ -340,7 +344,7 @@ This page follows mockup D's pipeline (taken from mockup B).
 
 ## 8. Visual design
 
-Follows the `brand` skill, which takes priority over general design guidance. Light mode only.
+Follows the `brand` skill, which takes priority over general design guidance. Two modes, light and dark (see [Light and dark mode](#light-and-dark-mode)).
 
 ### Typography
 
@@ -351,30 +355,57 @@ Follows the `brand` skill, which takes priority over general design guidance. Li
 
 ### Colors
 
-Defined once as CSS custom properties in `frontend/src/styles/tokens.css`.
+Defined once, as CSS custom properties in `frontend/src/styles/tokens.css`: the light values on `:root`, the dark values in one block for dark mode. Every color in the app, in stylesheets and in chart components alike, reads a token; no component holds a color of its own or a per-mode override.
 
-| Token | Value | Use |
-|---|---|---|
-| `--page` | `#F0F4F5` | page background |
-| `--panel` | `#FFFFFF` | panels, cards, drawer, dialogs |
-| `--ink` | `#073B4C` Midnight | text, Won stage |
-| `--ink-muted` | Midnight at 65% | secondary text |
-| `--sea-green` | `#06D6A0` | primary buttons (Midnight text), active nav tint, New stage, revenue line |
-| `--sea-green-text` | `#037A5C` | Sea Green when used as text on white |
-| `--marigold` | `#FFC145` | Qualified stage, note icon |
-| `--marigold-text` | `#8A6100` | Marigold as text |
-| `--coral` | `#F78C6B` | Proposal stage |
-| `--cerulean` | `#118AB2` | Negotiation stage, deals-won bars, links, information (white text) |
-| `--cerulean-text` | `#0B6F90` | Cerulean as small text |
-| `--raspberry` | `#EF476F` | late, overdue, delete buttons (white text) |
-| `--raspberry-text` | `#C42B52` | Raspberry as small text |
-| `--sea-mist` | `#CDD8DB` | Lost stage, dividers, chart grid lines |
+| Token | Light | Dark | Use |
+|---|---|---|---|
+| `--page` | `#F0F4F5` | `#04232E` | page background |
+| `--panel` | `#FFFFFF` | `#073B4C` Midnight | panels, cards, drawer, dialogs, menus, date picker |
+| `--ink` | `#073B4C` Midnight | `#CDD8DB` Sea Mist | text |
+| `--ink-muted` | Midnight at 65% | Sea Mist at 70% | secondary text |
+| `--sea-green` | `#06D6A0` | `#06D6A0` | primary buttons (Midnight text), active nav tint, New stage, revenue line |
+| `--sea-green-text` | `#037A5C` | `#5BE3BF` | Sea Green when used as text |
+| `--marigold` | `#FFC145` | `#FFC145` | Qualified stage, note icon |
+| `--marigold-text` | `#8A6100` | `#FFD27A` | Marigold as text |
+| `--coral` | `#F78C6B` | `#F78C6B` | Proposal stage |
+| `--coral-text` | `#A8442A` | `#FAA88E` | Coral as text |
+| `--cerulean` | `#118AB2` | `#118AB2` | Negotiation stage, deals-won bars, information (white text), focus rings |
+| `--cerulean-text` | `#0B6F90` | `#5CC6EC` | Cerulean as small text, links |
+| `--raspberry` | `#EF476F` | `#EF476F` | late, overdue, delete buttons (white text) |
+| `--raspberry-text` | `#C42B52` | `#F78DA7` | Raspberry as small text |
+| `--sea-mist` | `#CDD8DB` | `#CDD8DB` | dividers, chart grid lines (at low opacity in dark mode) |
+| `--stage-won` | Midnight | white | Won stage |
+| `--stage-lost` | Sea Mist | `#7D9095` | Lost stage |
+| `--midnight` | Midnight | Midnight | the rail, toasts and chart tooltips (Midnight in both modes), text on Sea Green, Marigold and Coral |
+| `--on-color` | white | white | text on Cerulean and Raspberry |
+| `--on-stage-lost` | Midnight | `#000000` black | text on the Lost color (stage stepper, funnel band) |
+| `--field-edge` | Sea Mist | `#7D9095` | form field edges, secondary button edges |
+| `--grid` | Sea Mist | Sea Mist at 15% | chart grid lines and axis lines |
+| `--axis-text` | Midnight at 62% | Sea Mist at 70% | chart axis labels |
 
-Stage colors: New Sea Green, Qualified Marigold, Proposal Coral, Negotiation Cerulean, Won Midnight, Lost Sea Mist (decision 7). Status pills: Lead Marigold tint, Qualified Cerulean tint, Customer Sea Green tint, each with the darkened text color. Pills use a 15% tint background with the darkened ink, never the bright color behind small text.
+The bright brand colors keep the same value in both modes; only their text versions change, darkened on light backgrounds and lightened on dark ones. Tints, shadows and the page-colored overlays (such as the faded board behind a dialog) are tokens too, with a value for each mode: `--*-tint` for pills and soft backgrounds, `--stage-*-slot` for the pipeline's drop slot, `--on-stage-*` for text on a stage color (stepper, funnel bands), `--stage-*-label` for the value inside a dashboard bar (the stage's text color in light mode, Midnight in dark mode), `--row-hover`, `--row-stripe`, `--column`, `--backdrop`, `--focus-halo` and the `--shadow-*` family. In dark mode menus, dialogs, chart tooltips and toasts get a faint Sea Mist ring in their shadow, as they are Midnight or open over Midnight panels.
+
+Stage colors: New Sea Green, Qualified Marigold, Proposal Coral, Negotiation Cerulean, Won and Lost as in the table (decision 7). Status pills: Lead Marigold tint, Qualified Cerulean tint, Customer Sea Green tint, each with the stage's text color. Pills use a 15% tint background with the text version of the color, never the bright color behind small text.
+
+### Contrast
+
+Both modes meet WCAG AA: at least 4.5:1 for normal text, 3:1 for large text (24 px, or 18.66 px bold) and for interface elements (focus rings, form field edges, the state of checkboxes and toggles, icons that carry meaning on their own).
+
+Known exceptions, kept by the owner's choice and checked by `frontend/src/styles/tokens.test.ts` against a floor so they can't get worse:
+
+- **Both modes:** white text on Cerulean (3.96:1) and on Raspberry (3.62:1), as the brand asks for white text on both.
+- **Light mode only**, the look of mockup D, which the dark-mode change kept unchanged: muted ink (4.28:1 on panels, 4.09:1 on the page), chart axis labels (3.9:1), Sea Mist as form field edges and as the Lost color on white (1.45:1), and the value labels inside the dashboard's New, Qualified and Proposal bars (2.5 to 3.4:1). To fix in a later change.
+
+### Light and dark mode
+
+- **Light mode** is the default and is the look of mockup D. **Dark mode** swaps the surfaces and ink: page `#04232E`, Midnight panels and cards (the rail's color), Sea Mist ink, and the lightened text colors from the table.
+- Everything follows the mode: every page and section, tables, forms and the drawer, dialogs, toasts, menus, the date picker, the pipeline board and its drag states, and the dashboard charts (lines, bars, funnel bands, grid lines, axis labels, tooltips).
+- The revenue chart keeps its Sea Green line and soft area fill in both modes; the fill fades into the panel color.
+- The mode is switched with the toggle at the bottom of the navigation rail (§6.1) and remembered in the browser (decision 19), under the `localStorage` key `accountable.mode`. `frontend/src/lib/mode.ts` reads, saves and applies it by setting `data-theme="dark"` on `<html>`; a small inline script in `index.html` applies the saved mode before the first paint. Dark mode also sets `color-scheme: dark`, so native scrollbars and form controls follow.
 
 ### Surfaces and shapes
 
-- Panels and cards: white, 12 px radius (cards 10 px), no outline, a very soft shadow (`0 1px 2px rgba(7,59,76,.06), 0 4px 16px rgba(7,59,76,.04)`).
+- Panels and cards: the panel color, 12 px radius (cards 10 px), no outline. In light mode a very soft shadow (`0 1px 2px rgba(7,59,76,.06), 0 4px 16px rgba(7,59,76,.04)`); in dark mode the Midnight panels stand out from the page by their color, and the shadow is a darker one that only shows on lifted cards and dialogs.
 - No border on one edge of a panel, no single line across the top of the page.
 - Gradients: only the soft area under the dashboard's revenue line.
 - Spacing as in mockup D: 16 px between panels; page padding 20 px at the top and 28 px on the sides and bottom.
@@ -443,7 +474,7 @@ frontend/
   src/
     i18n/               en.ts (all text), formats.ts, t()
     lib/                format.ts, parse.ts, api.ts (TanStack Query), deals.ts (board state), types.ts
-    styles/tokens.css
+    styles/tokens.css   every color, light and dark values
     components/         DataTable, Drawer, ConfirmDialog, Timeline, Pills, …
     forms/              the record forms and delete dialogs
     pages/              Dashboard, Organizations, Contacts, Deals, Pipeline, record pages
@@ -463,7 +494,7 @@ Libraries: React Router, TanStack Query, TanStack Table 8, Recharts, @dnd-kit, r
 
 - **Backend (pytest):** required fields; every R2 step for drag and form; R2b; manual probability kept (R3); move reorders both columns with no gaps (R8); activity on a deal links the main contact (R6); every deletion mode and its effect on linked records (§5, decisions 9 and 10); timeline contents and order (R9); dashboard figures against hand-computed values for a small fixed data set, including the 12-month window and the funnel; the seed on several fixed dates; the API guard; transactions and the write lock; limits on amounts and ids.
 - **Frontend (Vitest):** `formatMoney`, `formatDate`, amount and date parsing (decisions 3 and 4); late-deal check; board state and column totals; the search select; delete dialogs; every `t()` key used exists in `en.ts`; and every page, form and component, rendered with the whole app against a fake backend (`frontend/src/test/`).
-- **End to end (Playwright, installed Chrome, own database and ports, starts the app):** land on the dashboard with sample data; add, search, sort, edit and delete in each table, including with only required fields; both organization and contact delete choices; contact status filter; drag a card to another column and within a column, check totals, reload and check it stayed; drag to Won and check close date, contact status, deals list and timeline; add a deal from a column; log an activity with a follow-up and see it on the dashboard, mark it done; dates and amounts shown in the right format; no request leaves `localhost`; no console errors on any page.
+- **End to end (Playwright, installed Chrome, own database and ports, starts the app):** land on the dashboard with sample data; add, search, sort, edit and delete in each table, including with only required fields; both organization and contact delete choices; contact status filter; drag a card to another column and within a column, check totals, reload and check it stayed; drag to Won and check close date, contact status, deals list and timeline; add a deal from a column; log an activity with a follow-up and see it on the dashboard, mark it done; dates and amounts shown in the right format; switch to dark mode with the rail toggle, reload and check it is still dark, switch back to light and check it stays light after a reload; no request leaves `localhost`; no console errors on any page.
 - Then a person uses it end to end in a real browser (acceptance criterion 10).
 
 ---
@@ -480,5 +511,6 @@ Accountable works when all of these hold:
 6. An activity or follow-up logged on a contact or deal appears in its timeline, newest first, and so does an entry for each change of stage. A contact's timeline also shows the activities and stage changes of the deals they are the main contact for. Follow-ups show on the dashboard as upcoming or overdue until they're marked done (R7, R9, §6.5, §6.2).
 7. The dashboard's figures match the data, cover the last 12 months, and reflect a deal marked won or a new follow-up (§6.2).
 8. Dates and amounts are shown as `2026/12/15` and `$12,500` everywhere (§7).
-9. Every screen is sharp, modern and professional, and follows the brand. The dashboard has a line chart, a bar chart and a visual of the pipeline (§8, §6.2).
-10. Someone has used it end to end in a real browser, the way a salesperson would: every section and every action, each screen checked by eye, with no errors in the browser's console. Passing tests is necessary, but it isn't enough (§12).
+9. Every screen is sharp, modern and professional, and follows the brand, in light and in dark mode. The dashboard has a line chart, a bar chart and a visual of the pipeline (§8, §6.2).
+10. Someone has used it end to end in a real browser, in both modes, the way a salesperson would: every section and every action, each screen checked by eye, with no errors in the browser's console. Passing tests is necessary, but it isn't enough (§12).
+11. The toggle at the bottom of the navigation rail switches every page between light and dark mode. The app opens in light mode the first time, and remembers the chosen mode after a reload and a restart. Text meets the contrast rules in both modes (§6.1, §8, decision 19).

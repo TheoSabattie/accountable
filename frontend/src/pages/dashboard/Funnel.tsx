@@ -1,11 +1,9 @@
 import { Cell, Funnel as FunnelShape, FunnelChart, LabelList, ResponsiveContainer } from 'recharts';
 import { Panel } from '../../components/Panel';
 import { formatMoney, formatPercent } from '../../lib/format';
-import type { Dashboard, Stage } from '../../lib/types';
+import type { Dashboard } from '../../lib/types';
 import { stageLabel, t } from '../../i18n';
 
-/** Stages whose band is dark enough for light text. */
-const LIGHT_TEXT = new Set<Stage>(['negotiation', 'won']);
 /** A band narrower than this shows its value in ink, as it may spill out. */
 const NARROW = 70;
 const BAND = 40;
@@ -41,7 +39,7 @@ function StepLabel({
   const right = 2 * centre - MARGIN.left + MARGIN.right;
   const middle = top + h / 2 + 4;
   const last = index === data.length - 1;
-  const light = LIGHT_TEXT.has(step.stage) && w >= NARROW;
+  const inside = w >= NARROW;
   return (
     <g>
       <text x={0} y={middle} className="funnel-stage">
@@ -52,7 +50,7 @@ function StepLabel({
         y={middle}
         textAnchor="middle"
         className="funnel-value"
-        fill={light ? 'var(--panel)' : 'var(--ink)'}
+        fill={inside ? `var(--on-stage-${step.stage})` : 'var(--ink)'}
       >
         {formatMoney(step.value_cents)}
       </text>

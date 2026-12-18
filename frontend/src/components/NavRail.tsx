@@ -1,6 +1,7 @@
 import { NavLink } from 'react-router';
 import { Building2, CircleDollarSign, Columns3, LayoutDashboard, Users } from 'lucide-react';
 import { t } from '../i18n';
+import { ModeToggle } from './ModeToggle';
 
 const items = [
   { to: '/', label: t('nav.dashboard'), icon: LayoutDashboard, end: true },
@@ -28,6 +29,7 @@ export function NavRail() {
             <span>{label}</span>
           </NavLink>
         ))}
+        <ModeToggle />
       </nav>
     </div>
   );

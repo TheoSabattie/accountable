@@ -176,8 +176,6 @@ How they were fixed:
 - **The database folder** is taken from the SQLite URL itself.
 - **Tests:** a SQLite file in a new folder; search select (Enter without typing, form submit, arrows), the activity form's time error, Won keeping a dropped card after a reload, huge amounts and ids, the frontend's today being capped, the empty status filter, and both delete failures. `npm test` passes: 137 backend tests, 90 frontend tests, 33 end-to-end tests.
 
-The second, third and fourth reviews' changes are in the working tree and not yet committed.
-
 ### Docs reorganized for future changes (2026/12/17)
 
 - `docs/spec.md` now describes the whole product as it stands today, with the problem it solves, and is the first thing to read. It no longer defers to an intent. Its sections and numbers are unchanged, the "concerns" became "design decisions", the traceability table became its own acceptance criteria, and it now also covers what the four reviews added (API guard, limits on amounts and ids, `.example` sample domains, delete and form failures, search select keys).
@@ -203,6 +201,17 @@ The second, third and fourth reviews' changes are in the working tree and not ye
 - Decided with the owner: a drawer puts focus on its first text field when it opens, instead of `autoFocus` on each form; the date picker's calendar focuses its chosen day. TanStack Table's call keeps one `eslint-disable-next-line` for `react-hooks/incompatible-library`, as the project doesn't use the React Compiler.
 - A flaky end-to-end test (`formats.spec.ts` read the deals table before it loaded) now waits for it.
 - Found and not fixed: on the pipeline, the screen reader message after a keyboard drop leaves out the column ("… dropped in , position 0."); `Modal` has a close branch that never runs.
+
+### Dark mode (2026/12/18), following `docs/changes/dark-mode/plan.md`
+
+- **Every color is a token** in `frontend/src/styles/tokens.css`: about 60 literal colors moved out of the three stylesheets and the two chart components. Light mode was screenshotted before and after on 13 screens (every section, the three record pages, drawer, date picker, dialog, menu, toast, a card mid-drag): identical pixel for pixel, apart from the new toggle and two hover tints that now share a token (the record rows' hover and the delete icon's hover), a change too small to see, accepted at review.
+- **Dark values** in one `:root[data-theme='dark']` block, with `color-scheme: dark`. Inside the dashboard bars and funnel bands, text on Sea Green, Marigold and Coral is Midnight in dark mode.
+- **Midnight panels** (owner's request after the first build): dark panels and cards take the rail's Midnight instead of black. No grey could then be 3:1 from both a Sea Mist Won and the panel, so Won turns white and Lost `#7D9095`; muted text and axis labels go to Sea Mist at 70% and field edges to `#7D9095` to keep AA; chart tooltips and toasts get the faint ring so they don't vanish on Midnight.
+- **The mode:** `frontend/src/lib/mode.ts` (key `accountable.mode` in `localStorage`, light if storage is blocked), an inline script in `index.html` that applies it before the first paint, and a sun/moon toggle at the bottom of the rail.
+- **Contrast exceptions**, decided with the owner: white text on Cerulean and Raspberry (brand rule, both modes), and the light mode's muted text, axis labels, Sea Mist field edges and Lost color, and light bar labels, kept as in mockup D. Each is checked against a floor in `tokens.test.ts` and listed in spec §8.
+- **Tests:** `mode.test.ts`, `tokens.test.ts` (contrast in both modes, light and dark token sets matching, no color outside `tokens.css`), toggle tests in `AppShell.test.tsx`, and `e2e/dark-mode.spec.ts`. Screenshots in `docs/changes/dark-mode/`.
+- **Harness improved** (`docs/IMPROVE.md`): `AGENTS.md` now asks to keep `spec.md` and `STATUS.md` true as decisions change, and lists the test patterns that broke in review; `docs/REVIEW.md` checks `STATUS.md`; `docs/IMPROVE.md` says where to look for repeated mistakes.
+- **Review fixes:** the spec now says the timeline's stage-change icon takes the ink color (Sea Mist in dark mode) and lists `--on-stage-lost`; `intent.md` records the two accepted light hover tints; Won reads `var(--midnight)`; the color scan in `tokens.test.ts` ignores anchors and selectors (with a test of its own); the end-to-end tests no longer rely on Vite's file paths or exact chart colors (the first paint is checked when `<body>` appears); the keyboard tests no longer cap the number of Tabs.
 
 ### Decisions taken during the build
 

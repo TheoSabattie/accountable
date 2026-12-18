@@ -15,10 +15,12 @@ import { t, tn } from '../../i18n';
 
 type Point = Dashboard['months'][number] & { label: string; current: boolean };
 
-const SEA_GREEN = '#06D6A0';
-const INK = '#073B4C';
-const MUTED = 'rgba(7,59,76,.62)';
-const GRID = '#CDD8DB';
+const SEA_GREEN = 'var(--sea-green)';
+const INK = 'var(--ink)';
+const MUTED = 'var(--axis-text)';
+const GRID = 'var(--grid)';
+// The dots' rings and centres cut out of the line in the panel's color.
+const PANEL = 'var(--panel)';
 
 /** Month names on the axis, with the year under the first month and under January. */
 function MonthTick({
@@ -80,11 +82,11 @@ function Dot({ cx, cy, payload }: { cx?: number; cy?: number; payload?: Point })
     return (
       <g>
         <circle cx={cx} cy={cy} r={10} fill={SEA_GREEN} fillOpacity={0.2} />
-        <circle cx={cx} cy={cy} r={5.5} fill={SEA_GREEN} stroke="#fff" strokeWidth={2} />
+        <circle cx={cx} cy={cy} r={5.5} fill={SEA_GREEN} stroke={PANEL} strokeWidth={2} />
       </g>
     );
   }
-  return <circle cx={cx} cy={cy} r={4} fill="#fff" stroke={SEA_GREEN} strokeWidth={2.5} />;
+  return <circle cx={cx} cy={cy} r={4} fill={PANEL} stroke={SEA_GREEN} strokeWidth={2.5} />;
 }
 
 export function RevenueChart({
@@ -165,7 +167,7 @@ export function RevenueChart({
                 strokeWidth={3}
                 fill={`url(#${gradientId})`}
                 dot={<Dot />}
-                activeDot={{ r: 6, fill: SEA_GREEN, stroke: '#fff', strokeWidth: 2 }}
+                activeDot={{ r: 6, fill: SEA_GREEN, stroke: PANEL, strokeWidth: 2 }}
                 isAnimationActive={false}
               />
             </AreaChart>
