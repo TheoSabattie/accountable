@@ -120,9 +120,9 @@
   --page: #04232e;
   --page-hover: #0a3040;
   --step-hover: #0b3242;
-  --panel: #000000;
+  --panel: #073b4c;
   --ink: #cdd8db;
-  --ink-muted: rgba(205, 216, 219, 0.65);
+  --ink-muted: rgba(205, 216, 219, 0.7);
   --ink-faint: rgba(205, 216, 219, 0.42);
   --ink-18: rgba(205, 216, 219, 0.22);
   --ink-16: rgba(205, 216, 219, 0.18);
@@ -148,7 +148,7 @@
   --raspberry-text: #f78da7;
   --raspberry-tint: rgba(239, 71, 111, 0.18);
   --sea-mist: #cdd8db;
-  --field-edge: #61767c;
+  --field-edge: #7d9095;
 
   --note-tint: rgba(255, 193, 69, 0.18);
   --call-tint: rgba(6, 214, 160, 0.18);
@@ -162,24 +162,27 @@
   --stage-proposal-tint: rgba(247, 140, 107, 0.18);
   --stage-proposal-slot: rgba(247, 140, 107, 0.22);
   --stage-negotiation-slot: rgba(17, 138, 178, 0.25);
-  /* Won takes the ink, as Midnight would vanish on the dark page; Lost a darker grey. */
-  --stage-won: #cdd8db;
-  --stage-won-text: #cdd8db;
-  --stage-won-tint: rgba(205, 216, 219, 0.12);
-  --stage-won-slot: rgba(205, 216, 219, 0.14);
-  --on-stage-won: #000000;
-  --stage-lost: #66787d;
+  /*
+   * Won turns white, as Midnight would vanish on the Midnight panels; Lost a darker
+   * grey, so the two stay apart and both stand out from the panel.
+   */
+  --stage-won: #ffffff;
+  --stage-won-text: #ffffff;
+  --stage-won-tint: rgba(255, 255, 255, 0.12);
+  --stage-won-slot: rgba(255, 255, 255, 0.14);
+  --on-stage-won: #073b4c;
+  --stage-lost: #7d9095;
   --stage-lost-text: rgba(205, 216, 219, 0.7);
-  --stage-lost-tint: rgba(102, 120, 125, 0.3);
-  --stage-lost-slot: rgba(102, 120, 125, 0.35);
-  --stage-lost-dot: #66787d;
+  --stage-lost-tint: rgba(125, 144, 149, 0.3);
+  --stage-lost-slot: rgba(125, 144, 149, 0.35);
+  --stage-lost-dot: #7d9095;
   --on-stage-lost: #000000;
 
   --row-hover: rgba(205, 216, 219, 0.06);
   --row-stripe: rgba(205, 216, 219, 0.04);
   --column: rgba(205, 216, 219, 0.06);
   --column-control: rgba(205, 216, 219, 0.1);
-  --card-ghost: rgba(0, 0, 0, 0.6);
+  --card-ghost: rgba(7, 59, 76, 0.6);
   --option-active: rgba(17, 138, 178, 0.22);
   --choice-selected: rgba(17, 138, 178, 0.14);
   --focus-halo: rgba(17, 138, 178, 0.3);
@@ -190,17 +193,20 @@
   --toast-close-hover: rgba(255, 255, 255, 0.12);
 
   --grid: rgba(205, 216, 219, 0.15);
-  --axis-text: rgba(205, 216, 219, 0.62);
+  --axis-text: rgba(205, 216, 219, 0.7);
 
-  /* Black panels stand out by their color; only raised things cast a shadow. */
+  /* Midnight panels stand out by their color; only raised things cast a shadow. */
   --shadow: none;
   --shadow-raised: 0 1px 2px rgba(0, 0, 0, 0.5);
   --shadow-card: 0 2px 4px rgba(0, 0, 0, 0.5), 0 6px 20px rgba(0, 0, 0, 0.5);
   --shadow-lifted: 0 18px 40px rgba(0, 0, 0, 0.7), 0 4px 10px rgba(0, 0, 0, 0.5);
-  /* Menus and dialogs open over black panels, so a faint ring gives them their edge. */
+  /*
+   * Menus, dialogs, chart tooltips and toasts are Midnight or open over Midnight
+   * panels, so a faint ring gives them their edge.
+   */
   --shadow-menu: 0 0 0 1px rgba(205, 216, 219, 0.14), 0 8px 28px rgba(0, 0, 0, 0.6);
-  --shadow-tooltip: 0 8px 24px rgba(0, 0, 0, 0.6);
-  --shadow-toast: 0 10px 30px rgba(0, 0, 0, 0.6);
+  --shadow-tooltip: 0 0 0 1px rgba(205, 216, 219, 0.14), 0 8px 24px rgba(0, 0, 0, 0.6);
+  --shadow-toast: 0 0 0 1px rgba(205, 216, 219, 0.14), 0 10px 30px rgba(0, 0, 0, 0.6);
   --shadow-drawer: -12px 0 40px rgba(0, 0, 0, 0.6);
   --shadow-dialog: 0 0 0 1px rgba(205, 216, 219, 0.14), 0 24px 60px rgba(0, 0, 0, 0.7);
 }

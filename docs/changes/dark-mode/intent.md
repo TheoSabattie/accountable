@@ -14,8 +14,8 @@ A dark mode with a toggle on every page, across every section. The toggle is a s
 - Light mode looks exactly as it does today, apart from the toggle.
 - Colors stay in one place, as tokens, with no scattered overrides.
 - Text in dark mode meets the same contrast rules as spec.md. Those rules are WCAG AA: 4.5:1 for normal text, 3:1 for large text and interface elements. spec.md gains this rule, for both modes.
-- Dark mode follows the `brand` skill: page background `#04232E`, black panels and cards, Sea Mist ink, bright colors lightened when used as text.
-- In dark mode the Won stage is Sea Mist (Midnight would vanish on the dark page), and Lost becomes a darker grey so the two stay distinct.
+- Dark mode follows the `brand` skill: page background `#04232E`, Midnight panels and cards (the color of the navigation rail, chosen by the owner over the brand's black), Sea Mist ink, bright colors lightened when used as text.
+- In dark mode the Won stage is white (Midnight would vanish on the Midnight panels, and Sea Mist left no grey for Lost that stands out from both Won and the panels), and Lost becomes a darker grey so the two stay distinct.
 - Charts, dialogs and messages follow the mode too.
 - No new dependencies unless the plan makes the case for one.
 

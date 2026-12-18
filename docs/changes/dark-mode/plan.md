@@ -28,7 +28,7 @@ How the change in `intent.md` gets built. `docs/spec.md` already describes the p
 | `frontend/src/pages/dashboard/PipelineByStage.tsx` | Drop the `FILL`/`TEXT` maps, `INK`, `MUTED` and the literal grid and legend colors; use the stage tokens (`--stage-<code>`, `--stage-<code>-text`, `--stage-<code>-tint`) and a new `--on-cerulean` token for the label inside the Negotiation column. |
 | `frontend/src/pages/dashboard/Funnel.tsx` | Check only: already on tokens; make sure the label inside a band reads well on every stage color in both modes. |
 
-**New tokens** (names to settle while building; each gets a light value equal to today's literal and a dark value): `--midnight`, `--on-color` (white text on Cerulean and Raspberry), `--sea-green-hover`, `--raspberry-hover`, `--raspberry-tint`, `--grid`, `--overlay` (page-colored veil), `--backdrop` (behind dialogs and the drawer), `--row-hover`, `--focus-halo`, `--shadow-card`, `--shadow-menu`, `--shadow-drawer`, `--shadow-dialog`, `--rail-hover`, `--rail-active`, `--toast-error-icon`, plus the dark `--stage-won*` and `--stage-lost*` values (Won Sea Mist, Lost `#6E8288`).
+**New tokens** (names to settle while building; each gets a light value equal to today's literal and a dark value): `--midnight`, `--on-color` (white text on Cerulean and Raspberry), `--sea-green-hover`, `--raspberry-hover`, `--raspberry-tint`, `--grid`, `--overlay` (page-colored veil), `--backdrop` (behind dialogs and the drawer), `--row-hover`, `--focus-halo`, `--shadow-card`, `--shadow-menu`, `--shadow-drawer`, `--shadow-dialog`, `--rail-hover`, `--rail-active`, `--toast-error-icon`, plus the dark `--stage-won*` and `--stage-lost*` values (Won white, Lost `#7D9095`).
 
 ### Tests and docs
 
@@ -84,11 +84,12 @@ This phase is a pure refactor, so any visual change in light mode is a bug.
 ## Risks
 
 - **Light mode drifts.** Moving about 60 literal colors into tokens could shift one by accident. Phase 1 is a refactor on its own with a before/after screenshot comparison, done before any dark value exists.
+- **Midnight on Midnight.** Chart tooltips and toasts are Midnight, the same as the dark panels; in dark mode their shadow gets the same faint Sea Mist ring as menus and dialogs, so they keep an edge.
 - **`--ink` used as a background.** The rail, toast, tooltips and some pills paint with `var(--ink)`. In dark mode `--ink` is Sea Mist, so those would turn light grey. Each use is sorted into "follows the ink" or "stays Midnight" (`--midnight`).
 - **Flash of light on reload.** A module script runs after the first paint, so the mode is set in a blocking inline script in `index.html`. The storage key is then written in two places; a unit test reads `index.html` and checks it uses the key from `mode.ts`.
 - **`localStorage` unavailable** (blocked storage, private window). Reads and writes are wrapped; the app falls back to light and the toggle still works for the visit.
 - **Chart colors not updating.** Recharts passes colors as SVG attributes. `var(--…)` in `fill`, `stroke` and `stopColor` resolves at render time and updates when the attribute on `<html>` changes, as the funnel already shows; phase 4 checks every chart after a toggle, with no reload.
-- **Contrast in dark mode.** Bright colors used as small text (Sea Green, Marigold, Coral, Cerulean, Raspberry) and muted ink at 65% on black or on `#04232E` must reach 4.5:1; the Lost grey `#6E8288` and the Cerulean focus ring must reach 3:1 on both dark surfaces. The contrast test catches it.
+- **Contrast in dark mode.** Bright colors used as small text (Sea Green, Marigold, Coral, Cerulean, Raspberry) and muted ink (Sea Mist at 70%) on the Midnight panels or on `#04232E` must reach 4.5:1; the Lost grey `#7D9095`, the field edges and the Cerulean focus ring must reach 3:1 on both dark surfaces. Panels are Midnight, so a Sea Mist Won would leave no grey for Lost that is 3:1 from both Won and the panel: Won is white instead. The contrast test catches it.
 - **Third-party styles.** `react-day-picker` brings its own stylesheet; it is themed only through its `--rdp-*` variables, set from our tokens.
 - **Tests leaking the mode.** jsdom keeps `localStorage` between tests in a file; `setup.ts` clears it and removes `data-theme` before each test. End-to-end tests get a fresh browser context each, so they always start in light mode.
 
@@ -121,7 +122,7 @@ The existing Dashboard, Pipeline and component tests keep passing unchanged, whi
 
 `e2e/dark-mode.spec.ts`
 - **Light by default:** a first visit opens in light mode (page background `rgb(240, 244, 245)`, no `data-theme`), and the rail shows "Switch to dark mode".
-- **The toggle works:** clicking it turns the page background `rgb(4, 35, 46)`, panels black and the page title Sea Mist, with no reload; the rail stays Midnight.
+- **The toggle works:** clicking it turns the page background `rgb(4, 35, 46)`, panels Midnight (`rgb(7, 59, 76)`, the rail's color) and the page title Sea Mist, with no reload; the rail stays Midnight.
 - **Remembered after a reload:** after reloading, the page is still dark, and it is dark from the first paint (checked on `<html>` at `domcontentloaded`).
 - **Follows across sections:** moving from the dashboard to the pipeline, deals, a record page and back keeps dark mode, and the dashboard charts use the dark grid and axis colors.
 - **Back to light:** toggling again returns to light, and a reload stays light.

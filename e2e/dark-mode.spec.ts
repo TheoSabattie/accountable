@@ -33,7 +33,7 @@ test('the toggle turns the app dark at once, with no reload, and the rail stays 
 
   await toDark(page).click();
   await expectDark(page);
-  expect(await background(page.locator('.panel').first())).toBe('rgb(0, 0, 0)');
+  expect(await background(page.locator('.panel').first())).toBe(MIDNIGHT);
   expect(await color(page.getByRole('heading', { name: 'Dashboard', level: 1 }))).toBe(SEA_MIST);
   expect(await background(page.locator('.rail-track'))).toBe(MIDNIGHT);
   await expect(toLight(page)).toBeVisible();
@@ -78,7 +78,7 @@ test('dark mode follows across sections, charts included', async ({ page }) => {
   await expect(gridLine).toBeAttached();
   expect(await gridLine.evaluate((el) => getComputedStyle(el).stroke)).toBe('rgba(205, 216, 219, 0.15)');
   const firstMonth = chart.locator('.tick-month').first();
-  expect(await firstMonth.evaluate((el) => getComputedStyle(el).fill)).toBe('rgba(205, 216, 219, 0.62)');
+  expect(await firstMonth.evaluate((el) => getComputedStyle(el).fill)).toBe('rgba(205, 216, 219, 0.7)');
 });
 
 test('toggling again goes back to light, and a reload stays light', async ({ page }) => {
