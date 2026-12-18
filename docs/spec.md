@@ -36,7 +36,7 @@ These are the decisions that shape how Accountable works. Sections below refer t
 4. **Typing amounts.** The value field is lenient: it ignores spaces, the `$` sign and the current language's thousands separator, accepts the current language's decimal separator (at most two decimals), and reformats on blur. In English `12,500.50` and `12 500.50` both work; a comma followed by exactly one or two digits at the end (`12500,5`) is also read as decimals. Amounts are stored as integer cents to avoid rounding errors.
 5. **"Today" and time zones.** Timestamps (when an activity happened, stage changes, created and updated times) are stored in UTC and shown in the computer's local time. "Today" is the computer's local date: the frontend sends it when it matters (moving a deal to Won or Lost), and the backend takes it but never a date later than its own; otherwise the backend uses the machine's local date. Date-only fields (close date, follow-up date) are calendar dates with no time zone.
 6. **Sample data stays fresh.** The seed builds every date relative to the day it runs (the last 12 months of wins and losses, upcoming close dates, follow-ups due soon and overdue), so `npm run seed` always gives a fresh, alive data set.
-7. **Six stages, five brand colors.** The brand gives five colors and reserves Raspberry for alerts. The four open stages take the brand order (Sea Green, Marigold, Coral, Cerulean), Won is the ink color, Lost is a neutral grey. In light mode Won is Midnight and Lost is Sea Mist; in dark mode Midnight would vanish on the dark page, so Won is Sea Mist and Lost a darker grey (`#6E8288`), keeping the two distinct. Raspberry only ever means "late" or "overdue" (and delete buttons). See [Colors](#colors).
+7. **Six stages, five brand colors.** The brand gives five colors and reserves Raspberry for alerts. The four open stages take the brand order (Sea Green, Marigold, Coral, Cerulean), Won is the ink color, Lost is a neutral grey. In light mode Won is Midnight and Lost is Sea Mist; in dark mode Midnight would vanish on the dark page, so Won is Sea Mist and Lost a darker grey (`#66787D`), keeping the two distinct (3:1 against each other). Raspberry only ever means "late" or "overdue" (and delete buttons). See [Colors](#colors).
 8. **Which contact an activity logged on a deal links to.** The deal's main contact **at the time it is logged**; it keeps that link if the deal's main contact later changes. A contact's timeline also pulls in the activities and stage changes of the deals they are **currently** the main contact for, without showing an entry twice.
 9. **Deleting an organization whose contacts are main contacts of other organizations' deals.** A contact belongs to one organization at most. "Delete everything" deletes the organization's contacts and the organization's deals. A deal at another organization is never deleted this way: if its main contact is being deleted, it is kept with no main contact, and the confirmation dialog lists those deals. Activities linked only to deleted records are deleted; an activity still linked to a kept record stays, minus the deleted link.
 10. **Deleting a contact when an activity links to both them and a kept deal.** The activity stays on the deal and loses its contact link. Only activities linked to the contact and nothing else (or to deals that are deleted with them) are deleted.
@@ -246,7 +246,7 @@ After a delete from a detail page, the app returns to the section's table and sh
 - **Page header:** page title (28 px, semibold, in the ink color), a one-line subtitle in muted ink where useful, and the page's main action on the right (such as "New deal", primary Sea Green button with Midnight text).
 - **Content** sits on the page background, in rounded panels in the panel color (white in light mode, black in dark mode; 12 px radius, no outline).
 - Icons: `lucide-react`.
-- Toasts appear bottom right for saves, deletes and failures.
+- Toasts appear bottom right for saves, deletes and failures, on Midnight in both modes.
 - A record address with an id that doesn't exist, or isn't a number, says "not found".
 
 ### 6.2 Dashboard (landing page, `/`)
@@ -360,7 +360,7 @@ Defined once, as CSS custom properties in `frontend/src/styles/tokens.css`: the 
 | Token | Light | Dark | Use |
 |---|---|---|---|
 | `--page` | `#F0F4F5` | `#04232E` | page background |
-| `--panel` | `#FFFFFF` | `#000000` | panels, cards, drawer, dialogs, menus, toasts, date picker |
+| `--panel` | `#FFFFFF` | `#000000` | panels, cards, drawer, dialogs, menus, date picker |
 | `--ink` | `#073B4C` Midnight | `#CDD8DB` Sea Mist | text, Won stage |
 | `--ink-muted` | Midnight at 65% | Sea Mist at 65% | secondary text |
 | `--sea-green` | `#06D6A0` | `#06D6A0` | primary buttons (Midnight text), active nav tint, New stage, revenue line |
@@ -375,9 +375,14 @@ Defined once, as CSS custom properties in `frontend/src/styles/tokens.css`: the 
 | `--raspberry-text` | `#C42B52` | `#F78DA7` | Raspberry as small text |
 | `--sea-mist` | `#CDD8DB` | `#CDD8DB` | dividers, chart grid lines (at low opacity in dark mode) |
 | `--stage-won` | Midnight | Sea Mist | Won stage |
-| `--stage-lost` | Sea Mist | `#6E8288` | Lost stage |
+| `--stage-lost` | Sea Mist | `#66787D` | Lost stage |
+| `--midnight` | Midnight | Midnight | the rail, toasts and chart tooltips (Midnight in both modes), text on Sea Green, Marigold and Coral |
+| `--on-color` | white | white | text on Cerulean and Raspberry |
+| `--field-edge` | Sea Mist | `#61767C` | form field edges, secondary button edges |
+| `--grid` | Sea Mist | Sea Mist at 15% | chart grid lines and axis lines |
+| `--axis-text` | Midnight at 62% | Sea Mist at 62% | chart axis labels |
 
-The bright brand colors keep the same value in both modes; only their text versions change, darkened on light backgrounds and lightened on dark ones. Tints, shadows and the page-colored overlays (such as the faded board behind a dialog) are tokens too, with a value for each mode.
+The bright brand colors keep the same value in both modes; only their text versions change, darkened on light backgrounds and lightened on dark ones. Tints, shadows and the page-colored overlays (such as the faded board behind a dialog) are tokens too, with a value for each mode: `--*-tint` for pills and soft backgrounds, `--stage-*-slot` for the pipeline's drop slot, `--on-stage-*` for text on a stage color (stepper, funnel bands), `--stage-*-label` for the value inside a dashboard bar (the stage's text color in light mode, Midnight in dark mode), `--row-hover`, `--row-stripe`, `--column`, `--backdrop`, `--focus-halo` and the `--shadow-*` family. In dark mode menus and dialogs get a faint Sea Mist ring in their shadow, as they open over black panels.
 
 Stage colors: New Sea Green, Qualified Marigold, Proposal Coral, Negotiation Cerulean, Won and Lost as in the table (decision 7). Status pills: Lead Marigold tint, Qualified Cerulean tint, Customer Sea Green tint, each with the stage's text color. Pills use a 15% tint background with the text version of the color, never the bright color behind small text.
 
@@ -385,12 +390,17 @@ Stage colors: New Sea Green, Qualified Marigold, Proposal Coral, Negotiation Cer
 
 Both modes meet WCAG AA: at least 4.5:1 for normal text, 3:1 for large text (24 px, or 18.66 px bold) and for interface elements (focus rings, form field edges, the state of checkboxes and toggles, icons that carry meaning on their own).
 
+Known exceptions, kept by the owner's choice and checked by `frontend/src/styles/tokens.test.ts` against a floor so they can't get worse:
+
+- **Both modes:** white text on Cerulean (3.96:1) and on Raspberry (3.62:1), as the brand asks for white text on both.
+- **Light mode only**, the look of mockup D, which the dark-mode change kept unchanged: muted ink (4.28:1 on panels, 4.09:1 on the page), chart axis labels (3.9:1), Sea Mist as form field edges and as the Lost color on white (1.45:1), and the value labels inside the dashboard's New, Qualified and Proposal bars (2.5 to 3.4:1). To fix in a later change.
+
 ### Light and dark mode
 
 - **Light mode** is the default and is the look of mockup D. **Dark mode** swaps the surfaces and ink: page `#04232E`, black panels and cards, Sea Mist ink, and the lightened text colors from the table.
 - Everything follows the mode: every page and section, tables, forms and the drawer, dialogs, toasts, menus, the date picker, the pipeline board and its drag states, and the dashboard charts (lines, bars, funnel bands, grid lines, axis labels, tooltips).
 - The revenue chart keeps its Sea Green line and soft area fill in both modes; the fill fades into the panel color.
-- The mode is switched with the toggle at the bottom of the navigation rail (§6.1) and remembered in the browser (decision 19).
+- The mode is switched with the toggle at the bottom of the navigation rail (§6.1) and remembered in the browser (decision 19), under the `localStorage` key `accountable.mode`. `frontend/src/lib/mode.ts` reads, saves and applies it by setting `data-theme="dark"` on `<html>`; a small inline script in `index.html` applies the saved mode before the first paint. Dark mode also sets `color-scheme: dark`, so native scrollbars and form controls follow.
 
 ### Surfaces and shapes
 

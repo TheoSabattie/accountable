@@ -20,7 +20,10 @@ globalThis.ResizeObserver = class {
 };
 
 // The app's query cache is shared: each test starts with an empty one and no retries.
+// Each test also starts in light mode, with nothing saved.
 beforeEach(() => {
+  localStorage.clear();
+  delete document.documentElement.dataset.theme;
   queryClient.clear();
   queryClient.setDefaultOptions({ queries: { retry: false, refetchOnWindowFocus: false } });
 });

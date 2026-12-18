@@ -16,6 +16,10 @@ export const en = {
   'nav.contacts': 'Contacts',
   'nav.organizations': 'Orgs',
 
+  // Light and dark mode
+  'mode.toDark': 'Switch to dark mode',
+  'mode.toLight': 'Switch to light mode',
+
   // Stages, statuses, activity types
   'stage.new': 'New',
   'stage.qualified': 'Qualified',

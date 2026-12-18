@@ -13,20 +13,9 @@ import { formatMoneyShort } from '../../lib/format';
 import type { Dashboard, Stage } from '../../lib/types';
 import { stageLabel, t, tn } from '../../i18n';
 
-const COLOR: Record<string, string> = {
-  new: '#06D6A0',
-  qualified: '#FFC145',
-  proposal: '#F78C6B',
-  negotiation: '#118AB2',
-};
-const TEXT: Record<string, string> = {
-  new: '#037A5C',
-  qualified: '#8A6100',
-  proposal: '#A8442A',
-  negotiation: '#FFFFFF',
-};
-const INK = '#073B4C';
-const MUTED = 'rgba(7,59,76,.62)';
+const INK = 'var(--ink)';
+const MUTED = 'var(--axis-text)';
+const GRID = 'var(--grid)';
 
 type Column = Dashboard['stages'][number];
 
@@ -65,7 +54,7 @@ function StageBar(props: {
 }) {
   const { x = 0, y = 0, width = 0, height = 0, payload } = props;
   if (!payload || height <= 0) return null;
-  const color = COLOR[payload.stage];
+  const color = `var(--stage-${payload.stage})`;
   const solid = payload.value_cents ? (height * payload.expected_cents) / payload.value_cents : 0;
   const inside = solid >= 22;
   return (
@@ -79,13 +68,7 @@ function StageBar(props: {
         fontSize={10.5}
         fontWeight={600}
         fontFamily="var(--font-mono)"
-        fill={
-          inside
-            ? TEXT[payload.stage]
-            : TEXT[payload.stage] === '#FFFFFF'
-              ? '#0B6F90'
-              : TEXT[payload.stage]
-        }
+        fill={inside ? `var(--stage-${payload.stage}-label)` : `var(--stage-${payload.stage}-text)`}
       >
         {formatMoneyShort(payload.expected_cents)}
       </text>
@@ -115,11 +98,11 @@ export function PipelineByStage({ data }: { data: Column[] }) {
                 margin={{ top: 24, right: 10, bottom: 0, left: 10 }}
                 barCategoryGap="25%"
               >
-                <CartesianGrid vertical={false} stroke="#CDD8DB" strokeDasharray="2 4" />
+                <CartesianGrid vertical={false} stroke={GRID} strokeDasharray="2 4" />
                 <XAxis
                   dataKey="stage"
                   tickLine={false}
-                  axisLine={{ stroke: '#CDD8DB' }}
+                  axisLine={{ stroke: GRID }}
                   height={44}
                   interval={0}
                   tick={(props) => <StageTick {...props} data={data} />}
@@ -148,11 +131,11 @@ export function PipelineByStage({ data }: { data: Column[] }) {
           </div>
           <div className="legend-row">
             <span>
-              <i className="swatch" style={{ background: 'var(--ink)' }} />
+              <i className="swatch swatch-solid" />
               {t('dashboard.legendSolid')}
             </span>
             <span>
-              <i className="swatch" style={{ background: 'rgba(7,59,76,.18)' }} />
+              <i className="swatch swatch-light" />
               {t('dashboard.legendLight')}
             </span>
           </div>

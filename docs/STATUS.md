@@ -204,6 +204,14 @@ The second, third and fourth reviews' changes are in the working tree and not ye
 - A flaky end-to-end test (`formats.spec.ts` read the deals table before it loaded) now waits for it.
 - Found and not fixed: on the pipeline, the screen reader message after a keyboard drop leaves out the column ("… dropped in , position 0."); `Modal` has a close branch that never runs.
 
+### Dark mode (2026/12/18), following `docs/changes/dark-mode/plan.md`
+
+- **Every color is a token** in `frontend/src/styles/tokens.css`: about 60 literal colors moved out of the three stylesheets and the two chart components. Light mode was screenshotted before and after on 13 screens (every section, the three record pages, drawer, date picker, dialog, menu, toast, a card mid-drag): identical pixel for pixel, apart from the new toggle. Two hover states moved by at most 1/255 (the record rows' hover and the delete icon's hover now share the table's and the overdue chip's tint).
+- **Dark values** in one `:root[data-theme='dark']` block, with `color-scheme: dark`. Lost is `#66787D` rather than `#6E8288`, which was 2.77:1 against Won (Sea Mist), under 3:1. Inside the dashboard bars and funnel bands, text on Sea Green, Marigold and Coral is Midnight in dark mode.
+- **The mode:** `frontend/src/lib/mode.ts` (key `accountable.mode` in `localStorage`, light if storage is blocked), an inline script in `index.html` that applies it before the first paint, and a sun/moon toggle at the bottom of the rail.
+- **Contrast exceptions**, decided with the owner: white text on Cerulean and Raspberry (brand rule, both modes), and the light mode's muted text, axis labels, Sea Mist field edges and Lost color, and light bar labels, kept as in mockup D. Each is checked against a floor in `tokens.test.ts` and listed in spec §8.
+- **Tests:** `mode.test.ts`, `tokens.test.ts` (contrast in both modes, light and dark token sets matching, no color outside `tokens.css`), toggle tests in `AppShell.test.tsx`, and `e2e/dark-mode.spec.ts`. Screenshots in `docs/changes/dark-mode/`.
+
 ### Decisions taken during the build
 
 - **Data table library:** TanStack Table 8 rather than the new 9, whose API changed completely and is not yet widely used.
