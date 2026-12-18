@@ -43,7 +43,11 @@ router = APIRouter()
 def meta():
     return {
         "stages": [
-            {"code": code, "probability": USUAL_PROBABILITY[code], "open": is_open(code)}
+            {
+                "code": code,
+                "probability": USUAL_PROBABILITY[code],
+                "open": is_open(code),
+            }
             for code in STAGES
         ],
         "statuses": STATUSES,

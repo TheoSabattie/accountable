@@ -108,7 +108,9 @@ a:hover {
   padding: 9px 14px;
   border: 0;
   white-space: nowrap;
-  transition: background 0.15s, box-shadow 0.15s;
+  transition:
+    background 0.15s,
+    box-shadow 0.15s;
 }
 .btn svg {
   width: 15px;

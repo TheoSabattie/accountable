@@ -28,6 +28,17 @@ export function Modal({ open, onCancel, className, labelledBy, children }: Props
     }
   }, [open]);
 
+  // A click on the backdrop lands on the <dialog> itself: it cancels, like Escape.
+  useEffect(() => {
+    const dialog = ref.current;
+    if (!dialog) return;
+    const cancelOnBackdrop = (event: MouseEvent) => {
+      if (event.target === dialog) onCancel();
+    };
+    dialog.addEventListener('mousedown', cancelOnBackdrop);
+    return () => dialog.removeEventListener('mousedown', cancelOnBackdrop);
+  }, [open, onCancel]);
+
   if (!open) return null;
   return (
     <dialog
@@ -37,9 +48,6 @@ export function Modal({ open, onCancel, className, labelledBy, children }: Props
       onCancel={(event) => {
         event.preventDefault();
         onCancel();
-      }}
-      onMouseDown={(event) => {
-        if (event.target === ref.current) onCancel();
       }}
     >
       {children}

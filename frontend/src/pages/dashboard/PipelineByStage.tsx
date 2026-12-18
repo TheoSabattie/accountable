@@ -1,18 +1,46 @@
 import { Link } from 'react-router';
-import { Bar, BarChart, CartesianGrid, LabelList, ResponsiveContainer, XAxis, YAxis } from 'recharts';
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  LabelList,
+  ResponsiveContainer,
+  XAxis,
+  YAxis,
+} from 'recharts';
 import { Panel } from '../../components/Panel';
 import { formatMoneyShort } from '../../lib/format';
 import type { Dashboard, Stage } from '../../lib/types';
 import { stageLabel, t, tn } from '../../i18n';
 
-const COLOR: Record<string, string> = { new: '#06D6A0', qualified: '#FFC145', proposal: '#F78C6B', negotiation: '#118AB2' };
-const TEXT: Record<string, string> = { new: '#037A5C', qualified: '#8A6100', proposal: '#A8442A', negotiation: '#FFFFFF' };
+const COLOR: Record<string, string> = {
+  new: '#06D6A0',
+  qualified: '#FFC145',
+  proposal: '#F78C6B',
+  negotiation: '#118AB2',
+};
+const TEXT: Record<string, string> = {
+  new: '#037A5C',
+  qualified: '#8A6100',
+  proposal: '#A8442A',
+  negotiation: '#FFFFFF',
+};
 const INK = '#073B4C';
 const MUTED = 'rgba(7,59,76,.62)';
 
 type Column = Dashboard['stages'][number];
 
-function StageTick({ x, y, payload, data }: { x?: number | string; y?: number | string; payload?: { value: Stage }; data: Column[] }) {
+function StageTick({
+  x,
+  y,
+  payload,
+  data,
+}: {
+  x?: number | string;
+  y?: number | string;
+  payload?: { value: Stage };
+  data: Column[];
+}) {
   const column = data.find((d) => d.stage === payload?.value);
   if (!column) return null;
   return (
@@ -28,7 +56,13 @@ function StageTick({ x, y, payload, data }: { x?: number | string; y?: number | 
 }
 
 /** One column: the total value in a light tint, the expected revenue solid at the bottom. */
-function StageBar(props: { x?: number; y?: number; width?: number; height?: number; payload?: Column }) {
+function StageBar(props: {
+  x?: number;
+  y?: number;
+  width?: number;
+  height?: number;
+  payload?: Column;
+}) {
   const { x = 0, y = 0, width = 0, height = 0, payload } = props;
   if (!payload || height <= 0) return null;
   const color = COLOR[payload.stage];
@@ -37,10 +71,7 @@ function StageBar(props: { x?: number; y?: number; width?: number; height?: numb
   return (
     <g>
       <rect x={x} y={y} width={width} height={height} rx={8} fill={color} fillOpacity={0.24} />
-      <path
-        d={`M${x},${y + height - solid} h${width} v${solid} h${-width} z`}
-        fill={color}
-      />
+      <path d={`M${x},${y + height - solid} h${width} v${solid} h${-width} z`} fill={color} />
       <text
         x={x + width / 2}
         y={inside ? y + height - solid + 15 : y + height - solid - 6}
@@ -48,7 +79,13 @@ function StageBar(props: { x?: number; y?: number; width?: number; height?: numb
         fontSize={10.5}
         fontWeight={600}
         fontFamily="var(--font-mono)"
-        fill={inside ? TEXT[payload.stage] : TEXT[payload.stage] === '#FFFFFF' ? '#0B6F90' : TEXT[payload.stage]}
+        fill={
+          inside
+            ? TEXT[payload.stage]
+            : TEXT[payload.stage] === '#FFFFFF'
+              ? '#0B6F90'
+              : TEXT[payload.stage]
+        }
       >
         {formatMoneyShort(payload.expected_cents)}
       </text>
@@ -73,7 +110,11 @@ export function PipelineByStage({ data }: { data: Column[] }) {
         <>
           <div className="stage-chart" role="img" aria-label={t('dashboard.stagesLabel')}>
             <ResponsiveContainer width="100%" height={250}>
-              <BarChart data={data} margin={{ top: 24, right: 10, bottom: 0, left: 10 }} barCategoryGap="25%">
+              <BarChart
+                data={data}
+                margin={{ top: 24, right: 10, bottom: 0, left: 10 }}
+                barCategoryGap="25%"
+              >
                 <CartesianGrid vertical={false} stroke="#CDD8DB" strokeDasharray="2 4" />
                 <XAxis
                   dataKey="stage"
@@ -84,12 +125,22 @@ export function PipelineByStage({ data }: { data: Column[] }) {
                   tick={(props) => <StageTick {...props} data={data} />}
                 />
                 <YAxis hide domain={[0, 'dataMax']} />
-                <Bar dataKey="value_cents" maxBarSize={72} isAnimationActive={false} shape={(props: object) => <StageBar {...props} />}>
+                <Bar
+                  dataKey="value_cents"
+                  maxBarSize={72}
+                  isAnimationActive={false}
+                  shape={(props: object) => <StageBar {...props} />}
+                >
                   <LabelList
                     dataKey="value_cents"
                     position="top"
                     formatter={(v) => formatMoneyShort(Number(v))}
-                    style={{ fill: INK, fontSize: 12, fontWeight: 600, fontFamily: 'var(--font-mono)' }}
+                    style={{
+                      fill: INK,
+                      fontSize: 12,
+                      fontWeight: 600,
+                      fontFamily: 'var(--font-mono)',
+                    }}
                   />
                 </Bar>
               </BarChart>

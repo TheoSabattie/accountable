@@ -1,11 +1,21 @@
 import { en } from './en';
-import { activityTypeLabel, stageLabel, statusLabel, t, tn } from '.';
+import {
+  activityTypeLabel,
+  errorText,
+  numberFormat,
+  stageLabel,
+  statusLabel,
+  t,
+  tn,
+  type MessageKey,
+} from '.';
 import { ACTIVITY_TYPES, STAGES, STATUSES } from '../lib/types';
 
-const sources = import.meta.glob('../**/*.{ts,tsx}', { query: '?raw', import: 'default', eager: true }) as Record<
-  string,
-  string
->;
+const sources = import.meta.glob('../**/*.{ts,tsx}', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+}) as Record<string, string>;
 const keys = new Set(Object.keys(en));
 
 test('every key passed to t() exists in en.ts', () => {
@@ -27,7 +37,8 @@ test('every key passed to t() exists in en.ts', () => {
 test('every stage, status and activity type has a label', () => {
   for (const code of STAGES) expect(stageLabel(code)).not.toBe(`stage.${code}`);
   for (const code of STATUSES) expect(statusLabel(code)).not.toBe(`status.${code}`);
-  for (const code of ACTIVITY_TYPES) expect(activityTypeLabel(code)).not.toBe(`activityType.${code}`);
+  for (const code of ACTIVITY_TYPES)
+    expect(activityTypeLabel(code)).not.toBe(`activityType.${code}`);
 });
 
 test('every key built at run time exists in en.ts', () => {
@@ -59,4 +70,19 @@ test('components hold no English sentences', () => {
     }
   }
   expect(offenders).toEqual([]);
+});
+
+test('a missing key or parameter shows as is', () => {
+  expect(t('no.such.key' as MessageKey)).toBe('no.such.key');
+  expect(t('common.deleted')).toBe('{name} deleted');
+  expect(t('common.deleted', { other: 'x' })).toBe('{name} deleted');
+});
+
+test('error codes read as sentences, unknown ones as invalid', () => {
+  expect(errorText('required')).toBe('Required');
+  expect(errorText('made_up')).toBe('This value is not valid.');
+});
+
+test('the number format follows the language', () => {
+  expect(numberFormat()).toMatchObject({ currencySymbol: '$', decimal: '.' });
 });

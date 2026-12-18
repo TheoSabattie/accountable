@@ -3,7 +3,13 @@
 from sqlalchemy import select
 
 from accountable import db
-from accountable.crm.tables import activities, contacts, deals, organizations, stage_changes
+from accountable.crm.tables import (
+    activities,
+    contacts,
+    deals,
+    organizations,
+    stage_changes,
+)
 
 
 def rows(table, *columns):
@@ -43,15 +49,27 @@ def world(make):
     make.activity("on acme other", deal_id=acme_other["id"])
     make.activity("on beta deal", deal_id=beta_deal["id"])  # also linked to Ann (R6)
     return {
-        "acme": acme, "beta": beta, "ann": ann, "abe": abe, "bea": bea,
-        "acme_deal": acme_deal, "acme_other": acme_other, "beta_deal": beta_deal,
+        "acme": acme,
+        "beta": beta,
+        "ann": ann,
+        "abe": abe,
+        "bea": bea,
+        "acme_deal": acme_deal,
+        "acme_other": acme_other,
+        "beta_deal": beta_deal,
     }
 
 
 def test_organization_with_nothing_linked(client, make):
     org = make.organization("Lonely")
     impact = client.get(f"/api/organizations/{org['id']}/delete-impact").json()
-    assert impact == {"name": "Lonely", "contacts": 0, "deals": 0, "activities": 0, "deals_kept_without_contact": []}
+    assert impact == {
+        "name": "Lonely",
+        "contacts": 0,
+        "deals": 0,
+        "activities": 0,
+        "deals_kept_without_contact": [],
+    }
     assert client.delete(f"/api/organizations/{org['id']}").status_code == 204
     assert names(organizations) == []
 
@@ -67,14 +85,18 @@ def test_organization_mode_all(client, make):
     w = world(make)
     impact = client.get(f"/api/organizations/{w['acme']['id']}/delete-impact").json()
     assert impact["contacts"] == 2 and impact["deals"] == 2
-    assert impact["deals_kept_without_contact"] == [{"id": w["beta_deal"]["id"], "name": "Beta deal"}]
+    assert impact["deals_kept_without_contact"] == [
+        {"id": w["beta_deal"]["id"], "name": "Beta deal"}
+    ]
 
     assert client.delete(f"/api/organizations/{w['acme']['id']}?mode=all").status_code == 204
 
     assert names(organizations) == ["Beta"]
     assert names(contacts) == ["Bea"]
     # Beta's deal is kept with no main contact (concern 9).
-    assert rows(deals, "name", "contact_id", "organization_id") == [("Beta deal", None, w["beta"]["id"])]
+    assert rows(deals, "name", "contact_id", "organization_id") == [
+        ("Beta deal", None, w["beta"]["id"])
+    ]
     # The Beta deal's activity stays, minus its link to Ann.
     assert activity_links() == {
         "bea only": (w["bea"]["id"], None),
@@ -92,7 +114,10 @@ def test_organization_mode_all_keeps_activities_on_kept_contacts(client, make):
     bea = make.contact("Bea", organization_id=beta["id"])
     acme_deal = make.deal("Acme deal", organization_id=acme["id"], contact_id=bea["id"])
     make.activity("on acme deal", deal_id=acme_deal["id"])  # also linked to Bea (R6)
-    make.activity("acme deal only", deal_id=make.deal("Acme bare", organization_id=acme["id"])["id"])
+    make.activity(
+        "acme deal only",
+        deal_id=make.deal("Acme bare", organization_id=acme["id"])["id"],
+    )
 
     impact = client.get(f"/api/organizations/{acme['id']}/delete-impact").json()
     assert impact["activities"] == 1
@@ -108,10 +133,14 @@ def test_organization_mode_keep(client, make):
     assert client.delete(f"/api/organizations/{w['acme']['id']}?mode=keep").status_code == 204
     assert names(organizations) == ["Beta"]
     assert rows(contacts, "name", "organization_id") == [
-        ("Abe", None), ("Ann", None), ("Bea", w["beta"]["id"])
+        ("Abe", None),
+        ("Ann", None),
+        ("Bea", w["beta"]["id"]),
     ]
     assert rows(deals, "name", "organization_id") == [
-        ("Acme deal", None), ("Acme other", None), ("Beta deal", w["beta"]["id"])
+        ("Acme deal", None),
+        ("Acme other", None),
+        ("Beta deal", w["beta"]["id"]),
     ]
     assert activity_links() == before
 
@@ -128,7 +157,12 @@ def test_contact_needs_a_choice_when_main_contact(client, make):
 def test_contact_deals_delete(client, make):
     w = world(make)
     impact = client.get(f"/api/contacts/{w['ann']['id']}/delete-impact").json()
-    assert impact == {"name": "Ann", "deals": 2, "activities": 1, "activities_with_deals": 3}
+    assert impact == {
+        "name": "Ann",
+        "deals": 2,
+        "activities": 1,
+        "activities_with_deals": 3,
+    }
 
     assert client.delete(f"/api/contacts/{w['ann']['id']}?deals=delete").status_code == 204
     assert names(contacts) == ["Abe", "Bea"]
@@ -146,7 +180,9 @@ def test_contact_deals_keep(client, make):
     w = world(make)
     assert client.delete(f"/api/contacts/{w['ann']['id']}?deals=keep").status_code == 204
     assert rows(deals, "name", "contact_id") == [
-        ("Acme deal", None), ("Acme other", None), ("Beta deal", None)
+        ("Acme deal", None),
+        ("Acme other", None),
+        ("Beta deal", None),
     ]
     links = activity_links()
     assert "ann only" not in links
@@ -173,12 +209,16 @@ def test_impact_counts_match_what_is_deleted(client, make):
 
     w = world(make)
     total = count()
-    expected = client.get(f"/api/organizations/{w['acme']['id']}/delete-impact").json()["activities"]
+    expected = client.get(f"/api/organizations/{w['acme']['id']}/delete-impact").json()[
+        "activities"
+    ]
     client.delete(f"/api/organizations/{w['acme']['id']}?mode=all")
     assert total - count() == expected
 
     w = world(make)
     total = count()
-    expected = client.get(f"/api/contacts/{w['ann']['id']}/delete-impact").json()["activities_with_deals"]
+    expected = client.get(f"/api/contacts/{w['ann']['id']}/delete-impact").json()[
+        "activities_with_deals"
+    ]
     client.delete(f"/api/contacts/{w['ann']['id']}?deals=delete")
     assert total - count() == expected

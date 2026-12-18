@@ -33,7 +33,10 @@ def stage_change_out(row) -> dict:
 def _merge(activity_rows, stage_rows) -> list[dict]:
     entries = [
         {"kind": "activity", "at": row.occurred_at, **activity_out(row)} for row in activity_rows
-    ] + [{"kind": "stage_change", "at": row.changed_at, **stage_change_out(row)} for row in stage_rows]
+    ] + [
+        {"kind": "stage_change", "at": row.changed_at, **stage_change_out(row)}
+        for row in stage_rows
+    ]
     # Newest first. An activity's time is to the minute, so on the same second
     # the stage change, timed to the second, is the later one.
     entries.sort(key=lambda e: (e["at"], e["kind"] == "stage_change", e["id"]), reverse=True)
@@ -52,7 +55,10 @@ def contact_timeline(conn: Connection, contact_id: int) -> list[dict]:
     main_deals = select(deals.c.id).where(deals.c.contact_id == contact_id)
     activity_rows = conn.execute(
         activity_select().where(
-            or_(activities.c.contact_id == contact_id, activities.c.deal_id.in_(main_deals))
+            or_(
+                activities.c.contact_id == contact_id,
+                activities.c.deal_id.in_(main_deals),
+            )
         )
     ).all()
     stage_rows = conn.execute(_stage_select().where(stage_changes.c.deal_id.in_(main_deals))).all()

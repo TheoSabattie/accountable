@@ -16,7 +16,9 @@ def test_local_host_names_are_accepted(client):
 
 def test_a_write_from_another_origin_is_refused(client):
     response = client.post(
-        "/api/organizations", json={"name": "Evil"}, headers={"Origin": "https://evil.example"}
+        "/api/organizations",
+        json={"name": "Evil"},
+        headers={"Origin": "https://evil.example"},
     )
     assert response.status_code == 403
     assert client.get("/api/organizations").json() == []
@@ -24,7 +26,9 @@ def test_a_write_from_another_origin_is_refused(client):
 
 def test_a_write_from_the_page_itself_is_accepted(client):
     response = client.post(
-        "/api/organizations", json={"name": "Acme"}, headers={"Origin": "http://127.0.0.1"}
+        "/api/organizations",
+        json={"name": "Acme"},
+        headers={"Origin": "http://127.0.0.1"},
     )
     assert response.status_code == 201
 
@@ -32,7 +36,8 @@ def test_a_write_from_the_page_itself_is_accepted(client):
 def test_a_delete_from_another_origin_is_refused(client, make):
     organization = make.organization()
     response = client.delete(
-        f"/api/organizations/{organization['id']}", headers={"Origin": "https://evil.example"}
+        f"/api/organizations/{organization['id']}",
+        headers={"Origin": "https://evil.example"},
     )
     assert response.status_code == 403
     assert len(client.get("/api/organizations").json()) == 1

@@ -14,7 +14,13 @@ export function DateField({ label, value, onChange, required, error }: Props) {
   const id = useId();
   return (
     <Field id={id} label={label} required={required} error={error}>
-      <DatePicker id={id} value={value} onChange={onChange} invalid={!!error} describedBy={describedBy(id, error)} />
+      <DatePicker
+        id={id}
+        value={value}
+        onChange={onChange}
+        invalid={!!error}
+        describedBy={describedBy(id, error)}
+      />
     </Field>
   );
 }

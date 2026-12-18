@@ -7,7 +7,15 @@ import type { Deal } from '../lib/types';
 import { t } from '../i18n';
 
 /** Edit and Delete buttons for a record page header. */
-export function RecordActions({ onEdit, onDelete, deleteLabel }: { onEdit: () => void; onDelete: () => void; deleteLabel: string }) {
+export function RecordActions({
+  onEdit,
+  onDelete,
+  deleteLabel,
+}: {
+  onEdit: () => void;
+  onDelete: () => void;
+  deleteLabel: string;
+}) {
   return (
     <>
       <button type="button" className="btn btn-secondary" onClick={onEdit}>
@@ -24,7 +32,9 @@ export function RecordActions({ onEdit, onDelete, deleteLabel }: { onEdit: () =>
 
 /** A list of labelled details; empty values are left out. */
 export function Details({ items }: { items: { label: string; value: ReactNode }[] }) {
-  const shown = items.filter((item) => item.value !== null && item.value !== undefined && item.value !== '');
+  const shown = items.filter(
+    (item) => item.value !== null && item.value !== undefined && item.value !== '',
+  );
   return (
     <dl className="details">
       {shown.map((item) => (
@@ -58,7 +68,11 @@ export function DealRows({ deals, empty }: { deals: Deal[]; empty: string }) {
             <StagePill stage={deal.stage} />
             <span className="mono record-row-value">{formatMoney(deal.value_cents)}</span>
             <span className={`mono record-row-date${deal.is_late ? ' late-text' : ''}`}>
-              {deal.close_date ? formatDate(deal.close_date) : <span className="muted">{t('common.noDate')}</span>}
+              {deal.close_date ? (
+                formatDate(deal.close_date)
+              ) : (
+                <span className="muted">{t('common.noDate')}</span>
+              )}
             </span>
             <span className="record-row-flag">{deal.is_late && <LatePill />}</span>
           </Link>

@@ -35,7 +35,9 @@ type Props = {
 };
 
 const matches = (deal: Deal, q: string) =>
-  `${deal.name} ${deal.organization_name ?? ''} ${deal.contact_name ?? ''}`.toLowerCase().includes(q);
+  `${deal.name} ${deal.organization_name ?? ''} ${deal.contact_name ?? ''}`
+    .toLowerCase()
+    .includes(q);
 
 export function Board({ deals, search, today, onMove, onAdd }: Props) {
   const [expanded, setExpanded] = useState<Partial<Record<Stage, boolean>>>({});
@@ -61,7 +63,10 @@ export function Board({ deals, search, today, onMove, onAdd }: Props) {
 
   // The cards shown in each column, and the ones a collapsed column hides.
   const view = useMemo(() => {
-    const result = {} as Record<Stage, { shown: Deal[]; hidden: { count: number; value: number } | null }>;
+    const result = {} as Record<
+      Stage,
+      { shown: Deal[]; hidden: { count: number; value: number } | null }
+    >;
     for (const stage of STAGES) {
       const found = q ? byStage[stage].filter((d) => matches(d, q)) : byStage[stage];
       if (isClosed(stage) && !expanded[stage] && found.length > COLLAPSED) {
@@ -83,9 +88,16 @@ export function Board({ deals, search, today, onMove, onAdd }: Props) {
   };
 
   const onDragStart = ({ active }: DragStartEvent) => {
-    const items = Object.fromEntries(STAGES.map((s) => [s, view[s].shown.map((d) => d.id)])) as Items;
+    const items = Object.fromEntries(
+      STAGES.map((s) => [s, view[s].shown.map((d) => d.id)]),
+    ) as Items;
     const origin = containerOf(active.id, items)!;
-    setDrag({ id: active.id as number, origin, originIndex: items[origin].indexOf(active.id as number), items });
+    setDrag({
+      id: active.id as number,
+      origin,
+      originIndex: items[origin].indexOf(active.id as number),
+      items,
+    });
   };
 
   const onDragOver = ({ active, over }: DragOverEvent) => {
@@ -105,7 +117,11 @@ export function Board({ deals, search, today, onMove, onAdd }: Props) {
     target.splice(index, 0, active.id as number);
     setDrag({
       ...current,
-      items: { ...current.items, [from]: current.items[from].filter((id) => id !== active.id), [to]: target },
+      items: {
+        ...current.items,
+        [from]: current.items[from].filter((id) => id !== active.id),
+        [to]: target,
+      },
     });
   };
 
@@ -121,8 +137,13 @@ export function Board({ deals, search, today, onMove, onAdd }: Props) {
     }
     const shownWithout = list.filter((id) => id !== active.id);
     const columnWithout = byStage[stage].map((d) => d.id).filter((id) => id !== active.id);
-    const index = visibleToRealIndex(columnWithout, shownWithout, list.indexOf(active.id as number));
-    const unchanged = stage === deal.stage && index === byStage[stage].findIndex((d) => d.id === deal.id);
+    const index = visibleToRealIndex(
+      columnWithout,
+      shownWithout,
+      list.indexOf(active.id as number),
+    );
+    const unchanged =
+      stage === deal.stage && index === byStage[stage].findIndex((d) => d.id === deal.id);
     if (unchanged) return;
     // A card dropped below the cards a collapsed Won or Lost shows would be
     // hidden: open the column so it stays in sight.
@@ -136,13 +157,17 @@ export function Board({ deals, search, today, onMove, onAdd }: Props) {
     const items = dragRef.current?.items;
     if (!items) return { stage: '', position: 0 };
     const stage = containerOf(id, items);
-    return stage ? { stage: stageLabel(stage), position: items[stage].indexOf(id as number) + 1 } : { stage: '', position: 0 };
+    return stage
+      ? { stage: stageLabel(stage), position: items[stage].indexOf(id as number) + 1 }
+      : { stage: '', position: 0 };
   };
   const nameOf = (id: UniqueIdentifier) => byId.get(id as number)?.name ?? '';
   const announcements: Announcements = {
     onDragStart: ({ active }) => t('pipeline.dragStart', { name: nameOf(active.id) }),
-    onDragOver: ({ active }) => t('pipeline.dragOver', { name: nameOf(active.id), ...position(active.id) }),
-    onDragEnd: ({ active }) => t('pipeline.dragEnd', { name: nameOf(active.id), ...position(active.id) }),
+    onDragOver: ({ active }) =>
+      t('pipeline.dragOver', { name: nameOf(active.id), ...position(active.id) }),
+    onDragEnd: ({ active }) =>
+      t('pipeline.dragEnd', { name: nameOf(active.id), ...position(active.id) }),
     onDragCancel: ({ active }) => t('pipeline.dragCancel', { name: nameOf(active.id) }),
   };
 
@@ -158,13 +183,20 @@ export function Board({ deals, search, today, onMove, onAdd }: Props) {
       onDragOver={onDragOver}
       onDragEnd={onDragEnd}
       onDragCancel={() => setDrag(null)}
-      accessibility={{ announcements, screenReaderInstructions: { draggable: t('pipeline.dragHelp') } }}
+      accessibility={{
+        announcements,
+        screenReaderInstructions: { draggable: t('pipeline.dragHelp') },
+      }}
     >
       <div className="board" aria-label={t('pipeline.boardLabel')} role="region">
         {STAGES.map((stage) => {
-          const shown = drag ? drag.items[stage].map((id) => byId.get(id)!).filter(Boolean) : view[stage].shown;
+          const shown = drag
+            ? drag.items[stage].map((id) => byId.get(id)!).filter(Boolean)
+            : view[stage].shown;
           const ghost =
-            drag && active && drag.origin === stage && activeStage !== stage ? { deal: active, index: drag.originIndex } : null;
+            drag && active && drag.origin === stage && activeStage !== stage
+              ? { deal: active, index: drag.originIndex }
+              : null;
           return (
             <Column
               key={stage}

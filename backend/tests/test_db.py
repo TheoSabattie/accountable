@@ -2,6 +2,7 @@
 
 import os
 
+from fastapi import Request
 from sqlalchemy import select
 
 from accountable import db
@@ -9,12 +10,7 @@ from accountable.crm.tables import organizations
 
 
 def _conn_for(method: str):
-    class FakeRequest:
-        pass
-
-    request = FakeRequest()
-    request.method = method
-    return db.get_conn(request)
+    return db.get_conn(Request({"type": "http", "method": method, "headers": []}))
 
 
 def test_reads_run_inside_the_transaction(db_path):

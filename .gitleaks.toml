@@ -1,0 +1,14 @@
+# Gitleaks' default rules, minus files that never reach git: the local .env
+# holds real secrets on purpose, and installed dependencies aren't ours.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Git-ignored local files"
+paths = [
+  '''(^|/)\.env$''',
+  '''(^|/)node_modules/''',
+  '''(^|/)\.venv/''',
+  '''(^|/)(dist|coverage|htmlcov|test-results|playwright-report|\.vitest|\.ruff_cache|\.pytest_cache|\.playwright-mcp)/''',
+  '''(^|/)data/.*\.db''',
+]

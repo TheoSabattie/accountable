@@ -7,10 +7,10 @@ from pydantic import BaseModel
 from sqlalchemy import Connection, and_, delete, insert, or_, select, update
 
 from accountable import clock
-from accountable.db import Conn
-from accountable.errors import Checker, RecordId, clean
 from accountable.crm.stages import ACTIVITY_TYPES
 from accountable.crm.tables import activities, contacts, deals
+from accountable.db import Conn
+from accountable.errors import Checker, RecordId, clean
 
 router = APIRouter()
 
@@ -108,10 +108,16 @@ def create_activity(body: ActivityIn, conn: Conn):
 
     stamp = clock.stamp()
     new_id = conn.execute(
-        insert(activities).values(
-            **values, contact_id=contact_id, deal_id=deal_id, created_at=stamp, updated_at=stamp
+        insert(activities)
+        .values(
+            **values,
+            contact_id=contact_id,
+            deal_id=deal_id,
+            created_at=stamp,
+            updated_at=stamp,
         )
-    ).inserted_primary_key[0]
+        .returning(activities.c.id)
+    ).scalar_one()
     return get_activity(conn, new_id)
 
 
@@ -124,8 +130,12 @@ def update_activity(activity_id: RecordId, body: ActivityIn, conn: Conn):
         type=body.type if "type" in sent else current["type"],
         description=body.description if "description" in sent else current["description"],
         occurred_at=body.occurred_at if "occurred_at" in sent else current["occurred_at"],
-        follow_up_date=body.follow_up_date if "follow_up_date" in sent else current["follow_up_date"],
-        follow_up_done=body.follow_up_done if "follow_up_done" in sent else current["follow_up_done"],
+        follow_up_date=body.follow_up_date
+        if "follow_up_date" in sent
+        else current["follow_up_date"],
+        follow_up_done=body.follow_up_done
+        if "follow_up_done" in sent
+        else current["follow_up_done"],
     )
     check = Checker()
     values = _check(merged, check)
@@ -151,7 +161,10 @@ def delete_activity(activity_id: RecordId, conn: Conn):
 
 
 def activities_removed_with(
-    conn: Connection, contact_ids: list[int], deal_ids: list[int], keep_on_contacts: bool = False
+    conn: Connection,
+    contact_ids: list[int],
+    deal_ids: list[int],
+    keep_on_contacts: bool = False,
 ) -> list[int]:
     """Ids of the activities deleted when these contacts and deals are deleted.
 
@@ -176,7 +189,10 @@ def activities_removed_with(
 
 
 def remove_activity_links(
-    conn: Connection, contact_ids: list[int], deal_ids: list[int], keep_on_contacts: bool = False
+    conn: Connection,
+    contact_ids: list[int],
+    deal_ids: list[int],
+    keep_on_contacts: bool = False,
 ) -> int:
     """Deletes the activities left with no link, and unlinks the rest.
 

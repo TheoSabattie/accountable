@@ -2,7 +2,14 @@
 
 from fastapi import APIRouter
 
-from accountable.crm import activities, contacts, dashboard, deals, organizations, stages
+from accountable.crm import (
+    activities,
+    contacts,
+    dashboard,
+    deals,
+    organizations,
+    stages,
+)
 
 router = APIRouter()
 for module in (stages, organizations, contacts, deals, activities, dashboard):

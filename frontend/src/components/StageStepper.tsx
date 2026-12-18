@@ -19,7 +19,9 @@ export function StageStepper({ deal }: { deal: Deal }) {
         onSuccess: (result) => {
           const moved = result.deals.find((d) => d.id === deal.id);
           if (moved && (stage === 'won' || stage === 'lost')) {
-            closedDealToasts({ ...moved, new_customer: result.new_customer }).forEach((m) => toast(m));
+            closedDealToasts({ ...moved, new_customer: result.new_customer }).forEach((m) =>
+              toast(m),
+            );
           }
         },
         onError: () => toast(t('pipeline.moveFailed', { name: deal.name }), 'error'),
@@ -36,7 +38,11 @@ export function StageStepper({ deal }: { deal: Deal }) {
         type="button"
         className={`${className} stage-${stage}${current ? ' current' : ''}${passed ? ' passed' : ''}`}
         aria-pressed={current}
-        aria-label={current ? t('deals.currentStage', { stage: stageLabel(stage) }) : t('deals.moveTo', { stage: stageLabel(stage) })}
+        aria-label={
+          current
+            ? t('deals.currentStage', { stage: stageLabel(stage) })
+            : t('deals.moveTo', { stage: stageLabel(stage) })
+        }
         onClick={() => moveTo(stage)}
       >
         {passed && <Check aria-hidden="true" />}

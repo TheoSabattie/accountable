@@ -44,18 +44,59 @@ export function DealForm(props: Props) {
   );
 }
 
-function DealFormFields({ record, defaults, onClose, onSaved, probabilities }: Props & { probabilities: Probabilities }) {
+/** An edited deal starts from its own values; a new one from the defaults it was opened with. */
+function initialValues(probabilities: Probabilities, record?: Deal, defaults?: Partial<DealInput>) {
+  if (record) {
+    return {
+      name: record.name,
+      organization_id: record.organization_id,
+      contact_id: record.contact_id,
+      stage: record.stage,
+      value: formatAmountInput(record.value_cents),
+      probability: String(record.probability),
+      close_date: formatDate(record.close_date),
+    };
+  }
+  const stage: Stage = defaults?.stage ?? 'new';
+  return {
+    name: '',
+    organization_id: defaults?.organization_id ?? null,
+    contact_id: defaults?.contact_id ?? null,
+    stage,
+    value: '',
+    probability: String(probabilities[stage]),
+    close_date: formatDate(defaults?.close_date ?? null),
+  };
+}
+
+type Values = ReturnType<typeof initialValues>;
+
+/** The field errors, and the amount, probability and close date as read. */
+function check(values: Values) {
+  const errors: Record<string, string> = {};
+  if (!values.name.trim()) errors.name = 'required';
+  const cents = parseAmount(values.value);
+  if (!values.value.trim()) errors.value = 'required';
+  else if (cents === undefined) errors.value = 'invalid_amount';
+  const probability = values.probability === '' ? null : Number(values.probability);
+  if (probability !== null && (probability < 0 || probability > 100))
+    errors.probability = 'out_of_range';
+  const closeDate = values.close_date.trim() ? parseDate(values.close_date) : null;
+  if (closeDate === undefined) errors.close_date = 'invalid_date';
+  return { errors, cents, probability, closeDate };
+}
+
+function DealFormFields({
+  record,
+  defaults,
+  onClose,
+  onSaved,
+  probabilities,
+}: Props & { probabilities: Probabilities }) {
   const stageId = useId();
-  const initialStage: Stage = record?.stage ?? defaults?.stage ?? 'new';
-  const { values, set, setValues, dirty, errors, setErrors } = useFormState({
-    name: record?.name ?? '',
-    organization_id: record ? record.organization_id : (defaults?.organization_id ?? null),
-    contact_id: record ? record.contact_id : (defaults?.contact_id ?? null),
-    stage: initialStage,
-    value: record ? formatAmountInput(record.value_cents) : '',
-    probability: String(record?.probability ?? probabilities[initialStage]),
-    close_date: formatDate(record?.close_date ?? defaults?.close_date ?? null),
-  });
+  const { values, set, setValues, dirty, errors, setErrors } = useFormState(
+    initialValues(probabilities, record, defaults),
+  );
   const save = useSaveDeal();
   const saveFailed = useSaveFailed(
     setErrors,
@@ -75,20 +116,32 @@ function DealFormFields({ record, defaults, onClose, onSaved, probabilities }: P
   const contactOptions: SelectOption[] = useMemo(() => {
     const all = contacts.data ?? [];
     const orgId = values.organization_id;
-    if (orgId === null) return all.map((c) => ({ id: c.id, label: c.name, sub: c.organization_name }));
+    if (orgId === null)
+      return all.map((c) => ({ id: c.id, label: c.name, sub: c.organization_name }));
     const orgName = organizations.data?.find((o) => o.id === orgId)?.name ?? '';
     const here = all.filter((c) => c.organization_id === orgId);
     const others = all.filter((c) => c.organization_id !== orgId);
     return [
-      ...here.map((c) => ({ id: c.id, label: c.name, sub: c.job_title, group: t('select.thisOrganization', { name: orgName }) })),
-      ...others.map((c) => ({ id: c.id, label: c.name, sub: c.organization_name, group: t('select.others') })),
+      ...here.map((c) => ({
+        id: c.id,
+        label: c.name,
+        sub: c.job_title,
+        group: t('select.thisOrganization', { name: orgName }),
+      })),
+      ...others.map((c) => ({
+        id: c.id,
+        label: c.name,
+        sub: c.organization_name,
+        group: t('select.others'),
+      })),
     ];
   }, [contacts.data, organizations.data, values.organization_id]);
 
   const pickStage = (stage: Stage) => {
     // Concern 12: picking a stage fills in its usual probability. Going back to
     // the deal's own stage is no stage change, so its probability comes back (R3).
-    const probability = record && stage === record.stage ? record.probability : probabilities[stage];
+    const probability =
+      record && stage === record.stage ? record.probability : probabilities[stage];
     setValues((v) => ({ ...v, stage, probability: String(probability) }));
   };
 
@@ -103,15 +156,7 @@ function DealFormFields({ record, defaults, onClose, onSaved, probabilities }: P
   };
 
   const submit = () => {
-    const found: Record<string, string> = {};
-    if (!values.name.trim()) found.name = 'required';
-    const cents = parseAmount(values.value);
-    if (!values.value.trim()) found.value = 'required';
-    else if (cents === undefined) found.value = 'invalid_amount';
-    const probability = values.probability === '' ? null : Number(values.probability);
-    if (probability !== null && (probability < 0 || probability > 100)) found.probability = 'out_of_range';
-    const closeDate = values.close_date.trim() ? parseDate(values.close_date) : null;
-    if (closeDate === undefined) found.close_date = 'invalid_date';
+    const { errors: found, cents, probability, closeDate } = check(values);
     if (Object.keys(found).length) return setErrors(found);
 
     save.mutate(
@@ -144,7 +189,13 @@ function DealFormFields({ record, defaults, onClose, onSaved, probabilities }: P
       onSubmit={submit}
       onClose={onClose}
     >
-      <TextField label={t('field.name')} value={values.name} onChange={(v) => set('name', v)} required error={errors.name} autoFocus />
+      <TextField
+        label={t('field.name')}
+        value={values.name}
+        onChange={(v) => set('name', v)}
+        required
+        error={errors.name}
+      />
       <SearchSelect
         label={t('field.organization')}
         value={values.organization_id}
@@ -162,7 +213,12 @@ function DealFormFields({ record, defaults, onClose, onSaved, probabilities }: P
         error={errors.contact_id}
       />
       <Field id={stageId} label={t('field.stage')} required>
-        <select id={stageId} className="input" value={values.stage} onChange={(e) => pickStage(e.target.value as Stage)}>
+        <select
+          id={stageId}
+          className="input"
+          value={values.stage}
+          onChange={(e) => pickStage(e.target.value as Stage)}
+        >
           {STAGES.map((s) => (
             <option key={s} value={s}>
               {stageLabel(s)}
@@ -171,7 +227,13 @@ function DealFormFields({ record, defaults, onClose, onSaved, probabilities }: P
         </select>
       </Field>
       <div className="form-row">
-        <MoneyField label={t('field.value')} value={values.value} onChange={(v) => set('value', v)} required error={errors.value} />
+        <MoneyField
+          label={t('field.value')}
+          value={values.value}
+          onChange={(v) => set('value', v)}
+          required
+          error={errors.value}
+        />
         <PercentField
           label={t('field.probability')}
           value={values.probability}
@@ -179,7 +241,12 @@ function DealFormFields({ record, defaults, onClose, onSaved, probabilities }: P
           error={errors.probability}
         />
       </div>
-      <DateField label={t('field.closeDate')} value={values.close_date} onChange={(v) => set('close_date', v)} error={errors.close_date} />
+      <DateField
+        label={t('field.closeDate')}
+        value={values.close_date}
+        onChange={(v) => set('close_date', v)}
+        error={errors.close_date}
+      />
     </Drawer>
   );
 }

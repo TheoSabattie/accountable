@@ -1,4 +1,5 @@
 import { parseAmount, parseDate } from './parse';
+import { numberFormats } from '../i18n/formats';
 
 describe('parseAmount', () => {
   test.each([
@@ -39,4 +40,27 @@ describe('parseDate', () => {
       expect(parseDate(text)).toBeUndefined();
     },
   );
+});
+
+describe('parseAmount in other number formats', () => {
+  test('a language with a decimal comma reads a final dot as decimals', () => {
+    const english = numberFormats.en;
+    numberFormats.en = {
+      currencySymbol: '€',
+      symbolPosition: 'after',
+      thousands: '.',
+      decimal: ',',
+    };
+    try {
+      expect(parseAmount('12.500,50 €')).toBe(1_250_050);
+      expect(parseAmount('12500.5')).toBe(1_250_050);
+      expect(parseAmount('1.2.3')).toBeUndefined();
+    } finally {
+      numberFormats.en = english;
+    }
+  });
+
+  test('an amount too large to count in cents is refused', () => {
+    expect(parseAmount('99999999999999999999')).toBeUndefined();
+  });
 });

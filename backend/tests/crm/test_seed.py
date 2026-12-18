@@ -2,6 +2,7 @@
 
 from collections import Counter
 from datetime import date, timedelta
+from itertools import pairwise
 
 import pytest
 from sqlalchemy import select
@@ -9,11 +10,23 @@ from sqlalchemy import select
 from accountable import clock, db
 from accountable.crm.dashboard import month_starts
 from accountable.crm.stages import STAGES, USUAL_PROBABILITY, is_late
-from accountable.crm.tables import activities, contacts, deals, organizations, stage_changes
+from accountable.crm.tables import (
+    activities,
+    contacts,
+    deals,
+    organizations,
+    stage_changes,
+)
 from accountable.seed import seed
 from tests.conftest import FakeClock
 
-RUN_DATES = [date(2026, 12, 15), date(2027, 3, 1), date(2027, 1, 1), date(2028, 2, 29), date(2026, 12, 31)]
+RUN_DATES = [
+    date(2026, 12, 15),
+    date(2027, 3, 1),
+    date(2027, 1, 1),
+    date(2028, 2, 29),
+    date(2026, 12, 31),
+]
 
 
 @pytest.fixture(params=RUN_DATES, ids=str)
@@ -31,7 +44,7 @@ def all_rows(conn, table):
 
 
 def test_counts_and_variety(seeded):
-    today, conn = seeded
+    _, conn = seeded
     orgs = all_rows(conn, organizations)
     people = all_rows(conn, contacts)
     deal_rows = all_rows(conn, deals)
@@ -43,7 +56,11 @@ def test_counts_and_variety(seeded):
     assert any(o.id not in deal_orgs for o in orgs)
 
     assert len(people) == 40
-    assert Counter(p.status for p in people) == {"lead": 15, "qualified": 10, "customer": 15}
+    assert Counter(p.status for p in people) == {
+        "lead": 15,
+        "qualified": 10,
+        "customer": 15,
+    }
     assert sum(1 for p in people if p.organization_id is None) == 3
 
     assert len(deal_rows) == 45
@@ -70,7 +87,11 @@ def test_dates_relative_to_today(seeded):
 
     late = [d for d in deal_rows if is_late(d.stage, d.close_date, today)]
     assert 3 <= len(late) <= 4
-    upcoming = [d for d in deal_rows if d.stage not in ("won", "lost") and d.close_date and d.close_date >= today]
+    upcoming = [
+        d
+        for d in deal_rows
+        if d.stage not in ("won", "lost") and d.close_date and d.close_date >= today
+    ]
     assert all(d.close_date <= today + timedelta(days=125) for d in upcoming)
 
     now = clock.stamp()
@@ -100,13 +121,15 @@ def test_won_main_contacts_are_customers(seeded):
 def test_stage_histories_are_consistent(seeded):
     _, conn = seeded
     history: dict[int, list] = {}
-    for row in conn.execute(select(stage_changes).order_by(stage_changes.c.changed_at, stage_changes.c.id)):
+    for row in conn.execute(
+        select(stage_changes).order_by(stage_changes.c.changed_at, stage_changes.c.id)
+    ):
         history.setdefault(row.deal_id, []).append(row)
     for d in all_rows(conn, deals):
         steps = history[d.id]
         assert steps[0].from_stage is None
         assert steps[-1].to_stage == d.stage
-        for a, b in zip(steps, steps[1:]):
+        for a, b in pairwise(steps):
             assert b.from_stage == a.to_stage
             assert a.changed_at < b.changed_at
         assert d.created_at == steps[0].changed_at
@@ -141,7 +164,9 @@ def test_app_seeds_a_new_database(tmp_path, monkeypatch):
     try:
         with TestClient(app, base_url="http://127.0.0.1") as client:
             assert len(client.get("/api/deals").json()) == 45
-            client.delete(f"/api/organizations/{client.get('/api/organizations').json()[0]['id']}?mode=all")
+            client.delete(
+                f"/api/organizations/{client.get('/api/organizations').json()[0]['id']}?mode=all"
+            )
         # A restart keeps the data as it is: it only seeds a new database.
         db.reset_engine()
         with TestClient(app, base_url="http://127.0.0.1") as client:

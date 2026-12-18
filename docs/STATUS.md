@@ -11,6 +11,7 @@ Install these once:
 - **Node.js 24 or later**, from [nodejs.org](https://nodejs.org)
 - **uv**, the Python tool, from [docs.astral.sh/uv](https://docs.astral.sh/uv/getting-started/installation/)
 - **Google Chrome**, for the end-to-end tests
+- **gitleaks**, for `npm run check`: `brew install gitleaks` on a Mac, or from [its releases page](https://github.com/gitleaks/gitleaks/releases)
 
 ### The first time
 
@@ -46,16 +47,26 @@ npm test
 
 This runs the backend tests, the frontend tests, then the end-to-end tests in Chrome, and says "All tests passed" or which ones failed. The tests use their own database, so they never touch your data, and they can run while `npm run dev` is running.
 
+### Checking the code
+
+```
+npm run check
+```
+
+This checks the formatting, the code rules, the types and that no secret is in the code, then runs every test, and says "All checks passed" or which ones failed. `npm run check:quick` does the same without the end-to-end tests, in under a minute. `npm run format` fixes the formatting.
+
+Each `git commit` also formats the staged files and checks the code rules, the types and the staged files for secrets, in about five seconds, without the tests (`lefthook.yml`, installed by `npm install`). `git commit --no-verify` skips it.
+
 ## Progress
 
 ### Before the build
 
-- `docs/intent.md` clarified after an interview (2026/12/15): delete behaviour, stage probabilities, close dates on Won/Lost, timelines, language and formats, required fields.
+- `docs/changes/mvp/intent.md` clarified after an interview (2026/12/15): delete behaviour, stage probabilities, close dates on Won/Lost, timelines, language and formats, required fields.
 - `docs/spec.md` written (2026/12/15), with 18 concerns and decisions reviewed with the owner the same day.
 - Mockups A, B and C, then D from the owner's feedback, in `docs/mockups/` (2026/12/15). Mockup D selected.
-- `docs/plan.md` written (2026/12/16): nine build phases, risks, and the tests that prove each success criterion.
+- `docs/changes/mvp/plan.md` written (2026/12/16): nine build phases, risks, and the tests that prove each success criterion.
 
-### The build (2026/12/16), following `docs/plan.md`
+### The build (2026/12/16), following `docs/changes/mvp/plan.md`
 
 - **Phase 0, scaffolding:** npm workspace, `pyproject.toml` and `uv.lock`, Vite + React + TypeScript app, `npm run dev`, `npm run seed`, `npm test` as Node scripts so they work on Mac, Linux and Windows. Checkpoint met.
 - **Phase 1, data model and API:** the five tables, rules R1 to R9 in the backend, CRUD for every record, the pipeline move, the timelines. Checkpoint met.
@@ -129,7 +140,7 @@ How they were fixed:
 - **Won and Lost** list their deals most recently closed first, whatever their board positions, so the 5 shown are the latest closes. A card dropped on Won or Lost goes to the top, and a reorder inside them changes nothing (R8 in the spec now says so).
 - **Won and Lost headers** count the deals of the last 12 months, like their total. "Show N more · $X" still gives the hidden cards and their value.
 - **The funnel** is a Recharts `FunnelChart`, coloured from the stage tokens.
-- **`docs/spec.md` and `docs/plan.md`** now describe the API guard, the deal `delete-impact` endpoint, a deal created straight in Won or Lost, the spacing from mockup D, and the drag placeholder inside a column.
+- **`docs/spec.md` and `docs/changes/mvp/plan.md`** now describe the API guard, the deal `delete-impact` endpoint, a deal created straight in Won or Lost, the spacing from mockup D, and the drag placeholder inside a column.
 - **The tests** drop `ACCOUNTABLE_DATABASE_URL` (pytest's `conftest.py`, `playwright.config.ts` and the e2e servers), so they only ever use their own database.
 - **The deal form** gives back the deal's own probability when its own stage is picked again.
 - **The pipeline** applies a move's answer only when no later move was made since; otherwise the refetch once all moves are saved settles the board.
@@ -166,6 +177,32 @@ How they were fixed:
 - **Tests:** a SQLite file in a new folder; search select (Enter without typing, form submit, arrows), the activity form's time error, Won keeping a dropped card after a reload, huge amounts and ids, the frontend's today being capped, the empty status filter, and both delete failures. `npm test` passes: 137 backend tests, 90 frontend tests, 33 end-to-end tests.
 
 The second, third and fourth reviews' changes are in the working tree and not yet committed.
+
+### Docs reorganized for future changes (2026/12/17)
+
+- `docs/spec.md` now describes the whole product as it stands today, with the problem it solves, and is the first thing to read. It no longer defers to an intent. Its sections and numbers are unchanged, the "concerns" became "design decisions", the traceability table became its own acceptance criteria, and it now also covers what the four reviews added (API guard, limits on amounts and ids, `.example` sample domains, delete and form failures, search select keys).
+- The MVP's `intent.md` and `plan.md` moved to `docs/changes/mvp/`. Each later change gets its own `docs/changes/<branch name>/` folder with its `intent.md` and `plan.md` (see `AGENTS.md`).
+- `docs/REVIEW.md` also flags code that `docs/spec.md` doesn't describe.
+- No code changed.
+
+### CI (2026/12/17)
+
+- **GitHub Actions** (`.github/workflows/ci.yml`): one job, `check`, on every push to any branch. It installs gitleaks and scans the history and the working tree first, so a leaked secret fails the run before anything else is installed. Then it installs Node 24 and uv (`astral-sh/setup-uv@v10.4.2`, latest uv) and runs `npm run check`, the end-to-end tests using the Google Chrome already on the runner. No secrets.
+- When the run fails, it uploads the Playwright report (`playwright-report/`, plus the traces and screenshots in `test-results/`). Playwright writes that HTML report only in CI (when `CI` is set); locally it keeps the `list` reporter.
+
+### Hooks (2026/12/17)
+
+- **Pre-commit hook (lefthook):** formats the staged files (Prettier in `frontend/`, `ruff format` in `backend/`) and stages the result, then runs ESLint, `tsc`, `ruff check`, `ty` and gitleaks on the staged changes. No tests, so it stays at about five seconds. A partly staged file only has its staged part formatted and committed. `npm install` installs it through the root `prepare` script, as npm doesn't run lefthook's own install script.
+- **Claude Code hooks** (`.claude/settings.json`, scripts in `scripts/hooks/`): when the agent finishes a turn, `npm run check:quick` runs and any failure goes back to the agent with the output of the failed steps. It blocks once: the next stop is let through, so it can't loop. Another hook blocks the agent from reading or editing `.env` and `.env.*` (but not `.env.example`), through its file tools and through shell commands that name the file. A shell command that merely mentions `.env`, even inside a text, is blocked too.
+
+### Code checks: `npm run check` (2026/12/17)
+
+- `npm run check` runs Prettier, ESLint (recommended JavaScript, TypeScript, React Hooks and accessibility rules, no warning allowed), `tsc`, `ruff format`, `ruff check`, `ty`, gitleaks on the history and the working tree (the git-ignored `.env` is allowed), then `npm test`. `npm run check:quick` skips the end-to-end tests; `npm run format` fixes the formatting. No function may go above a cyclomatic complexity of 15.
+- Unit test coverage must be at least 80%. The frontend's is measured with istanbul: v8 left out the files no test imported, which made 39% look like 78%. It went from 39% to 99% statements and 96% branches (379 tests), with tests that render the whole app against a fake backend (`frontend/src/test/`). The backend's is 97%.
+- What the checks found, fixed: the code formatted, imports sorted, `seed()` split into steps (same sample data), inserts return their id with `RETURNING`, typed dashboard figures, four form functions split up, keyboard handlers on interactive elements only, options in the search select focusable by script.
+- Decided with the owner: a drawer puts focus on its first text field when it opens, instead of `autoFocus` on each form; the date picker's calendar focuses its chosen day. TanStack Table's call keeps one `eslint-disable-next-line` for `react-hooks/incompatible-library`, as the project doesn't use the React Compiler.
+- A flaky end-to-end test (`formats.spec.ts` read the deals table before it loaded) now waits for it.
+- Found and not fixed: on the pipeline, the screen reader message after a keyboard drop leaves out the column ("… dropped in , position 0."); `Modal` has a close branch that never runs.
 
 ### Decisions taken during the build
 

@@ -33,7 +33,7 @@ export const en = {
   'activityTypeInText.note': 'note',
   'activityTypeInText.call': 'call',
   'activityTypeInText.email': 'email',
-  'late': 'Late',
+  late: 'Late',
 
   // Months
   'month.1': 'Jan',
@@ -90,7 +90,8 @@ export const en = {
   'common.none': 'None',
   'common.noDate': 'No date',
   'common.loading': 'Loading…',
-  'common.loadFailed': 'This page could not be loaded. Check that Accountable is still running, then reload.',
+  'common.loadFailed':
+    'This page could not be loaded. Check that Accountable is still running, then reload.',
   'common.notFound': 'This record no longer exists.',
   'common.backTo': 'Back to {section}',
   'common.actions': 'Actions',
@@ -248,7 +249,8 @@ export const en = {
   'delete.organization.intro': '{name} has linked records. Choose what happens to them.',
   'delete.organization.all': 'Delete {name} and everything linked to it',
   'delete.organization.allDetail': 'Its {contacts}, its {deals} and their {activities}.',
-  'delete.organization.allElsewhere': 'Kept with no main contact, as their contact is deleted: {deals}.',
+  'delete.organization.allElsewhere':
+    'Kept with no main contact, as their contact is deleted: {deals}.',
   'delete.organization.keep': 'Delete only {name}',
   'delete.organization.keepDetail': 'Its contacts and deals are kept, with no organization.',
   'delete.contact.title': 'Delete {name}?',
@@ -302,7 +304,8 @@ export const en = {
   'dashboard.legendSolid': 'Solid: expected revenue',
   'dashboard.legendLight': 'Light: total value',
   'dashboard.noOpenDeals': 'No open deals. Add a deal to see the pipeline here.',
-  'dashboard.stagesLabel': 'Bar chart of the total value and expected revenue of the open deals in each stage',
+  'dashboard.stagesLabel':
+    'Bar chart of the total value and expected revenue of the open deals in each stage',
   'dashboard.funnel': 'Sales funnel',
   'dashboard.funnelSub': 'Value reaching each stage, deals created in the last 12 months',
   'dashboard.funnelWon': 'of the value that entered New was won',

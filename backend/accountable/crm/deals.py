@@ -8,12 +8,12 @@ from pydantic import BaseModel
 from sqlalchemy import Connection, delete, insert, select, update
 
 from accountable import clock
-from accountable.db import Conn
-from accountable.errors import MAX_AMOUNT_CENTS, Checker, RecordId, clean
 from accountable.crm import stages
 from accountable.crm.activities import activities_removed_with, remove_activity_links
 from accountable.crm.tables import contacts, deals, organizations, stage_changes
 from accountable.crm.timeline import deal_timeline
+from accountable.db import Conn
+from accountable.errors import MAX_AMOUNT_CENTS, Checker, RecordId, clean
 
 router = APIRouter()
 
@@ -119,7 +119,10 @@ def apply_stage_change(
     column (step 5) is left to the caller."""
     conn.execute(
         insert(stage_changes).values(
-            deal_id=deal_id, from_stage=from_stage, to_stage=to_stage, changed_at=clock.stamp()
+            deal_id=deal_id,
+            from_stage=from_stage,
+            to_stage=to_stage,
+            changed_at=clock.stamp(),
         )
     )
     values: dict = {
@@ -177,9 +180,10 @@ def _check(conn: Connection, body: DealIn) -> dict:
         check.add("probability", "out_of_range")
     for field, table in (("organization_id", organizations), ("contact_id", contacts)):
         record_id = values[field]
-        if record_id is not None and conn.execute(
-            select(table.c.id).where(table.c.id == record_id)
-        ).first() is None:
+        if (
+            record_id is not None
+            and conn.execute(select(table.c.id).where(table.c.id == record_id)).first() is None
+        ):
             check.add(field, "not_found")
     check.raise_if_any()
     return values
@@ -234,8 +238,10 @@ def create_deal(body: DealIn, conn: Conn):
     # A new deal goes to the top of its column.
     conn.execute(update(deals).where(deals.c.stage == stage).values(position=deals.c.position + 1))
     deal_id = conn.execute(
-        insert(deals).values(**values, position=0, created_at=stamp, updated_at=stamp)
-    ).inserted_primary_key[0]
+        insert(deals)
+        .values(**values, position=0, created_at=stamp, updated_at=stamp)
+        .returning(deals.c.id)
+    ).scalar_one()
     conn.execute(
         insert(stage_changes).values(
             deal_id=deal_id, from_stage=None, to_stage=stage, changed_at=stamp
@@ -308,7 +314,12 @@ def move_deal(deal_id: RecordId, body: MoveIn, conn: Conn):
     customer = None
     if to_stage != from_stage:
         changed, customer = apply_stage_change(
-            conn, deal_id, from_stage, to_stage, current["contact_id"], _today(body.today)
+            conn,
+            deal_id,
+            from_stage,
+            to_stage,
+            current["contact_id"],
+            _today(body.today),
         )
         conn.execute(
             update(deals).where(deals.c.id == deal_id).values(**changed, updated_at=clock.stamp())
@@ -340,9 +351,7 @@ def delete_deals(conn: Connection, deal_ids: list[int]) -> None:
     gaps they leave in their columns."""
     if not deal_ids:
         return
-    columns = set(
-        conn.execute(select(deals.c.stage).where(deals.c.id.in_(deal_ids))).scalars()
-    )
+    columns = set(conn.execute(select(deals.c.stage).where(deals.c.id.in_(deal_ids))).scalars())
     remove_activity_links(conn, [], deal_ids)
     conn.execute(delete(stage_changes).where(stage_changes.c.deal_id.in_(deal_ids)))
     conn.execute(delete(deals).where(deals.c.id.in_(deal_ids)))

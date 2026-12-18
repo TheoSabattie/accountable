@@ -50,7 +50,9 @@ function FollowUpRow({ activity, overdue }: { activity: Activity; overdue: boole
           </>
         )}
       </span>
-      <span className={`follow-up-date mono${overdue ? ' late-text' : ''}`}>{formatDate(activity.follow_up_date)}</span>
+      <span className={`follow-up-date mono${overdue ? ' late-text' : ''}`}>
+        {formatDate(activity.follow_up_date)}
+      </span>
     </li>
   );
 }
@@ -61,7 +63,10 @@ function Group({ title, items, overdue }: { title: string; items: Activity[]; ov
   return (
     <div role="group" aria-labelledby={id} className="follow-up-group">
       <h3 id={id} className="group-title">
-        {title} <span className={`badge mono${overdue && items.length > 0 ? ' red' : ''}`}>{items.length}</span>
+        {title}{' '}
+        <span className={`badge mono${overdue && items.length > 0 ? ' red' : ''}`}>
+          {items.length}
+        </span>
       </h3>
       {items.length > 0 && (
         <ul>
@@ -77,7 +82,8 @@ function Group({ title, items, overdue }: { title: string; items: Activity[]; ov
 /** Follow-ups not done, grouped by when they are due (R7, concern 14). */
 export function FollowUps({ data }: { data: Dashboard['follow_ups'] }) {
   const [showLater, setShowLater] = useState(false);
-  const toDo = data.overdue.length + data.today.length + data.next_14_days.length + data.later.length;
+  const toDo =
+    data.overdue.length + data.today.length + data.next_14_days.length + data.later.length;
   return (
     <Panel
       title={t('dashboard.followUps')}
@@ -94,7 +100,9 @@ export function FollowUps({ data }: { data: Dashboard['follow_ups'] }) {
         <Group title={t('dashboard.overdue')} items={data.overdue} overdue />
         <Group title={t('dashboard.today')} items={data.today} />
         <Group title={t('dashboard.next14')} items={data.next_14_days} />
-        {showLater && data.later.length > 0 && <Group title={t('dashboard.later')} items={data.later} />}
+        {showLater && data.later.length > 0 && (
+          <Group title={t('dashboard.later')} items={data.later} />
+        )}
       </div>
       {toDo === 0 && <p className="muted">{t('dashboard.noFollowUps')}</p>}
     </Panel>

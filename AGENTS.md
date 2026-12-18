@@ -4,15 +4,33 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 
 ## Where to find things
 
-- `docs/intent.md`: what we're building
+Read `docs/spec.md` first. It describes the whole product as it stands today, and it is the authority on what Accountable does.
+
+- `docs/spec.md`: the product as it stands today
 - `docs/TECH_STACK.md`: the stack
 - `docs/STATUS.md`: what's done so far
+- `docs/STANDARDS.md`: the coding standards; follow them in every change
+- `docs/changes/<branch name>/`: one folder per change, named after its git branch, holding that change's `intent.md` (what the change is for) and `plan.md` (how it gets built)
+
+## Changes
+
+Each change has its own folder, `docs/changes/<branch name>/`, with its `intent.md` and `plan.md`. The current change is the one whose folder matches the current git branch (`git branch --show-current`). Read only the current change's folder; the other folders are past changes and aren't read.
+
+When a change is built, update `docs/spec.md` so it describes the product with that change in it.
 
 Update `docs/STATUS.md` when you finish a piece of work
 
+At Deploy, after the review fixes and before the merge, follow `docs/IMPROVE.md`.
+
+## Checks
+
+Run `npm run check` before you call any piece of work done, and fix every failure until it passes, without weakening any rule; if a rule doesn't suit the project, ask the owner first. It runs Prettier, ESLint and `tsc` on the frontend, `ruff format`, `ruff check` and `ty` on the backend, gitleaks on the repo, then `npm test` with unit test coverage of at least 80%. `npm run check:quick` skips the end-to-end tests, for quick feedback while you work. `npm run format` fixes the formatting.
+
+Hooks back this up: a lefthook pre-commit hook formats the staged files and runs the lint, type and secret checks; in Claude Code, `npm run check:quick` runs when you finish a turn and sends any failure back to you once, and reading or editing `.env` is blocked.
+
 ## Testing
 
-Run `npm test` before you call any piece of work done, and fix every failure until it passes. It runs, in order:
+`npm test` runs, in order:
 
 1. the backend unit tests (pytest, `backend/tests/`)
 2. the frontend unit tests (Vitest, `frontend/src/**/*.test.ts(x)`)

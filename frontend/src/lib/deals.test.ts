@@ -30,13 +30,22 @@ const META = {
 const PROBABILITIES = usualProbabilities(META);
 
 test('usual probabilities come from the backend meta', () => {
-  expect(PROBABILITIES).toEqual({ new: 5, qualified: 20, proposal: 40, negotiation: 70, won: 100, lost: 0 });
+  expect(PROBABILITIES).toEqual({
+    new: 5,
+    qualified: 20,
+    proposal: 40,
+    negotiation: 70,
+    won: 100,
+    lost: 0,
+  });
 });
 let nextId = 1;
 
 function deal(stage: Stage, position: number, extra: Partial<Deal> = {}): Deal {
   const value = extra.value_cents ?? 100_000;
-  const probability = extra.probability ?? { new: 5, qualified: 20, proposal: 40, negotiation: 70, won: 100, lost: 0 }[stage];
+  const probability =
+    extra.probability ??
+    { new: 5, qualified: 20, proposal: 40, negotiation: 70, won: 100, lost: 0 }[stage];
   return {
     id: nextId++,
     name: `Deal ${nextId}`,
@@ -80,7 +89,10 @@ describe('totals', () => {
   });
 
   test('column totals', () => {
-    const list = [deal('new', 0, { value_cents: 100_00 }), deal('new', 1, { value_cents: 300_00, probability: 50 })];
+    const list = [
+      deal('new', 0, { value_cents: 100_00 }),
+      deal('new', 1, { value_cents: 300_00, probability: 50 }),
+    ];
     expect(totals(list)).toEqual({ count: 2, value: 400_00, expected: 5_00 + 150_00 });
   });
 
@@ -108,15 +120,21 @@ describe('totals', () => {
       deal('won', 1, { close_date: '2026-01-01' }),
       deal('won', 2, { close_date: '2026-12-15' }),
     ];
-    expect(closedInWindow(list, TODAY).map((d) => d.close_date)).toEqual(['2026-01-01', '2026-12-15']);
+    expect(closedInWindow(list, TODAY).map((d) => d.close_date)).toEqual([
+      '2026-01-01',
+      '2026-12-15',
+    ]);
   });
 });
 
 describe('optimistic move', () => {
   function board() {
     const list = [
-      deal('new', 0), deal('new', 1), deal('new', 2),
-      deal('proposal', 0, { close_date: '2026-12-01' }), deal('proposal', 1),
+      deal('new', 0),
+      deal('new', 1),
+      deal('new', 2),
+      deal('proposal', 0, { close_date: '2026-12-01' }),
+      deal('proposal', 1),
       ...[0, 1, 2, 3, 4, 5, 6].map((p) => deal('won', p, { close_date: '2026-11-01' })),
     ];
     return list;
@@ -144,7 +162,9 @@ describe('optimistic move', () => {
     expect(moved.probability).toBe(40);
     expect(moved.expected_revenue_cents).toBe(40_000);
     for (const stage of ['new', 'proposal'] as const) {
-      expect(columns(after)[stage].map((d) => d.position)).toEqual(columns(after)[stage].map((_, i) => i));
+      expect(columns(after)[stage].map((d) => d.position)).toEqual(
+        columns(after)[stage].map((_, i) => i),
+      );
     }
   });
 
@@ -154,7 +174,12 @@ describe('optimistic move', () => {
     expect(boardSummary(list, TODAY).late).toBe(1);
     const after = applyMove(list, late.id, 'won', 0, TODAY, PROBABILITIES);
     const moved = after.find((d) => d.id === late.id)!;
-    expect(moved).toMatchObject({ stage: 'won', probability: 100, close_date: TODAY, is_late: false });
+    expect(moved).toMatchObject({
+      stage: 'won',
+      probability: 100,
+      close_date: TODAY,
+      is_late: false,
+    });
     expect(boardSummary(after, TODAY).late).toBe(0);
     expect(boardSummary(after, TODAY).count).toBe(boardSummary(list, TODAY).count - 1);
   });

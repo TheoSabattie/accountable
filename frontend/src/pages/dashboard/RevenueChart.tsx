@@ -1,5 +1,14 @@
 import { useId } from 'react';
-import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis, type TooltipContentProps } from 'recharts';
+import {
+  Area,
+  AreaChart,
+  CartesianGrid,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+  type TooltipContentProps,
+} from 'recharts';
 import { formatMoney, formatMoneyShort, formatMonth, monthShort } from '../../lib/format';
 import type { Dashboard } from '../../lib/types';
 import { t, tn } from '../../i18n';
@@ -12,13 +21,31 @@ const MUTED = 'rgba(7,59,76,.62)';
 const GRID = '#CDD8DB';
 
 /** Month names on the axis, with the year under the first month and under January. */
-function MonthTick({ x, y, payload, index, points }: { x?: number | string; y?: number | string; payload?: { value: string }; index?: number; points: Point[] }) {
+function MonthTick({
+  x,
+  y,
+  payload,
+  index,
+  points,
+}: {
+  x?: number | string;
+  y?: number | string;
+  payload?: { value: string };
+  index?: number;
+  points: Point[];
+}) {
   const point = points.find((p) => p.month === payload?.value);
   if (!point) return null;
   const showYear = index === 0 || point.month.endsWith('-01');
   return (
     <g transform={`translate(${x},${y})`}>
-      <text dy={14} textAnchor="middle" className="tick-month" fill={point.current ? INK : MUTED} fontWeight={point.current ? 600 : 400}>
+      <text
+        dy={14}
+        textAnchor="middle"
+        className="tick-month"
+        fill={point.current ? INK : MUTED}
+        fontWeight={point.current ? 600 : 400}
+      >
         {point.label}
       </text>
       {showYear && (
@@ -60,9 +87,21 @@ function Dot({ cx, cy, payload }: { cx?: number; cy?: number; payload?: Point })
   return <circle cx={cx} cy={cy} r={4} fill="#fff" stroke={SEA_GREEN} strokeWidth={2.5} />;
 }
 
-export function RevenueChart({ months, total, count }: { months: Dashboard['months']; total: number; count: number }) {
+export function RevenueChart({
+  months,
+  total,
+  count,
+}: {
+  months: Dashboard['months'];
+  total: number;
+  count: number;
+}) {
   const gradientId = useId().replace(/:/g, '');
-  const points: Point[] = months.map((m, i) => ({ ...m, label: monthShort(m.month), current: i === months.length - 1 }));
+  const points: Point[] = months.map((m, i) => ({
+    ...m,
+    label: monthShort(m.month),
+    current: i === months.length - 1,
+  }));
   const empty = count === 0;
 
   return (
@@ -70,7 +109,10 @@ export function RevenueChart({ months, total, count }: { months: Dashboard['mont
       <div className="panel-head">
         <h2>{t('dashboard.revenueWon')}</h2>
         <span className="sub">
-          {t('dashboard.revenueWonSub', { from: formatMonth(months[0].month), to: formatMonth(months[months.length - 1].month) })}
+          {t('dashboard.revenueWonSub', {
+            from: formatMonth(months[0].month),
+            to: formatMonth(months[months.length - 1].month),
+          })}
         </span>
         <div className="grow" />
         <span className="chart-total">
@@ -108,7 +150,14 @@ export function RevenueChart({ months, total, count }: { months: Dashboard['mont
                 tickCount={7}
                 tick={{ fill: MUTED, fontSize: 11, fontFamily: 'var(--font-mono)' }}
               />
-              <Tooltip defaultIndex={points.length - 1} position={{ y: 0 }} reverseDirection={{ x: true }} offset={12} content={<ChartTooltip />} cursor={{ stroke: INK, strokeOpacity: 0.3, strokeDasharray: '3 3' }} />
+              <Tooltip
+                defaultIndex={points.length - 1}
+                position={{ y: 0 }}
+                reverseDirection={{ x: true }}
+                offset={12}
+                content={<ChartTooltip />}
+                cursor={{ stroke: INK, strokeOpacity: 0.3, strokeDasharray: '3 3' }}
+              />
               <Area
                 type="linear"
                 dataKey="won_cents"

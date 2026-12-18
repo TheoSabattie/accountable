@@ -26,7 +26,14 @@ type LabelProps = {
  * The stage name at the left edge, the value in the band, the share at the
  * right edge. The band is centred, so its centre gives the chart's width.
  */
-function StepLabel({ x = 0, y = 0, width = 0, height = 0, index = 0, data }: LabelProps & { data: Step[] }) {
+function StepLabel({
+  x = 0,
+  y = 0,
+  width = 0,
+  height = 0,
+  index = 0,
+  data,
+}: LabelProps & { data: Step[] }) {
   const step = data[index];
   if (!step) return null;
   const [left, top, w, h] = [Number(x), Number(y), Number(width), Number(height)];
@@ -40,7 +47,13 @@ function StepLabel({ x = 0, y = 0, width = 0, height = 0, index = 0, data }: Lab
       <text x={0} y={middle} className="funnel-stage">
         {stageLabel(step.stage)}
       </text>
-      <text x={centre} y={middle} textAnchor="middle" className="funnel-value" fill={light ? 'var(--panel)' : 'var(--ink)'}>
+      <text
+        x={centre}
+        y={middle}
+        textAnchor="middle"
+        className="funnel-value"
+        fill={light ? 'var(--panel)' : 'var(--ink)'}
+      >
         {formatMoney(step.value_cents)}
       </text>
       <text x={right} y={middle} textAnchor="end" className={`funnel-share${last ? ' won' : ''}`}>
@@ -64,13 +77,30 @@ export function Funnel({ data }: { data: Dashboard['funnel'] }) {
       ) : (
         <>
           <div className="funnel" role="img" aria-label={t('dashboard.funnelLabel')}>
-            <ResponsiveContainer width="100%" height={data.length * BAND + MARGIN.top + MARGIN.bottom}>
+            <ResponsiveContainer
+              width="100%"
+              height={data.length * BAND + MARGIN.top + MARGIN.bottom}
+            >
               <FunnelChart margin={MARGIN}>
-                <FunnelShape data={data} dataKey="value_cents" nameKey="stage" lastShapeType="rectangle" isAnimationActive={false}>
+                <FunnelShape
+                  data={data}
+                  dataKey="value_cents"
+                  nameKey="stage"
+                  lastShapeType="rectangle"
+                  isAnimationActive={false}
+                >
                   {data.map((step) => (
-                    <Cell key={step.stage} fill={`var(--stage-${step.stage})`} stroke="var(--panel)" strokeWidth={2} />
+                    <Cell
+                      key={step.stage}
+                      fill={`var(--stage-${step.stage})`}
+                      stroke="var(--panel)"
+                      strokeWidth={2}
+                    />
                   ))}
-                  <LabelList dataKey="value_cents" content={(props) => <StepLabel {...(props as LabelProps)} data={data} />} />
+                  <LabelList
+                    dataKey="value_cents"
+                    content={(props) => <StepLabel {...(props as LabelProps)} data={data} />}
+                  />
                 </FunnelShape>
               </FunnelChart>
             </ResponsiveContainer>

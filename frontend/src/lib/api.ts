@@ -1,5 +1,11 @@
 /** Typed client for the backend's JSON API, with TanStack Query hooks. */
-import { QueryClient, useMutation, useQuery, useQueryClient, type QueryKey } from '@tanstack/react-query';
+import {
+  QueryClient,
+  useMutation,
+  useQuery,
+  useQueryClient,
+  type QueryKey,
+} from '@tanstack/react-query';
 import { todayIso } from './format';
 import type {
   Activity,
@@ -77,16 +83,30 @@ export const keys = {
 export const useMeta = () =>
   useQuery({ queryKey: keys.meta, queryFn: () => api.get<Meta>('/meta'), staleTime: Infinity });
 export const useDashboard = () =>
-  useQuery({ queryKey: keys.dashboard, queryFn: () => api.get<Dashboard>('/dashboard'), staleTime: 0 });
+  useQuery({
+    queryKey: keys.dashboard,
+    queryFn: () => api.get<Dashboard>('/dashboard'),
+    staleTime: 0,
+  });
 export const useOrganizations = () =>
-  useQuery({ queryKey: keys.organizations, queryFn: () => api.get<Organization[]>('/organizations') });
+  useQuery({
+    queryKey: keys.organizations,
+    queryFn: () => api.get<Organization[]>('/organizations'),
+  });
 export const useOrganization = (id: number) =>
-  useQuery({ queryKey: keys.organization(id), queryFn: () => api.get<OrganizationDetail>(`/organizations/${id}`) });
+  useQuery({
+    queryKey: keys.organization(id),
+    queryFn: () => api.get<OrganizationDetail>(`/organizations/${id}`),
+  });
 export const useContacts = () =>
   useQuery({ queryKey: keys.contacts, queryFn: () => api.get<Contact[]>('/contacts') });
 export const useContact = (id: number) =>
-  useQuery({ queryKey: keys.contact(id), queryFn: () => api.get<ContactDetail>(`/contacts/${id}`) });
-export const useDeals = () => useQuery({ queryKey: keys.deals, queryFn: () => api.get<Deal[]>('/deals') });
+  useQuery({
+    queryKey: keys.contact(id),
+    queryFn: () => api.get<ContactDetail>(`/contacts/${id}`),
+  });
+export const useDeals = () =>
+  useQuery({ queryKey: keys.deals, queryFn: () => api.get<Deal[]>('/deals') });
 export const useDeal = (id: number) =>
   useQuery({ queryKey: keys.deal(id), queryFn: () => api.get<DealDetail>(`/deals/${id}`) });
 
@@ -131,7 +151,8 @@ function useWrite<TArgs, TResult>(
       const dropped = forgotten.map((key) => JSON.stringify(key));
       // Once the page showing the deleted record has gone, drop its data.
       window.setTimeout(() => {
-        for (const key of forgotten) client.removeQueries({ queryKey: key, exact: true, type: 'inactive' });
+        for (const key of forgotten)
+          client.removeQueries({ queryKey: key, exact: true, type: 'inactive' });
       }, 1000);
       return client.invalidateQueries({
         predicate: (query) => !dropped.includes(JSON.stringify(query.queryKey)),
@@ -140,7 +161,12 @@ function useWrite<TArgs, TResult>(
   });
 }
 
-export type OrganizationInput = { name: string; website: string | null; industry: string | null; notes: string | null };
+export type OrganizationInput = {
+  name: string;
+  website: string | null;
+  industry: string | null;
+  notes: string | null;
+};
 export type ContactInput = {
   name: string;
   email: string | null;
@@ -170,11 +196,14 @@ export type ActivityInput = {
 
 export const useSaveOrganization = () =>
   useWrite(({ id, input }: { id?: number; input: OrganizationInput }) =>
-    id ? api.put<Organization>(`/organizations/${id}`, input) : api.post<Organization>('/organizations', input),
+    id
+      ? api.put<Organization>(`/organizations/${id}`, input)
+      : api.post<Organization>('/organizations', input),
   );
 export const useDeleteOrganization = () =>
   useWrite(
-    ({ id, mode }: { id: number; mode?: 'all' | 'keep' }) => api.delete(`/organizations/${id}${mode ? `?mode=${mode}` : ''}`),
+    ({ id, mode }: { id: number; mode?: 'all' | 'keep' }) =>
+      api.delete(`/organizations/${id}${mode ? `?mode=${mode}` : ''}`),
     ({ id }) => [keys.organization(id), keys.impact('organization', id)],
   );
 
@@ -184,7 +213,8 @@ export const useSaveContact = () =>
   );
 export const useDeleteContact = () =>
   useWrite(
-    ({ id, deals }: { id: number; deals?: 'delete' | 'keep' }) => api.delete(`/contacts/${id}${deals ? `?deals=${deals}` : ''}`),
+    ({ id, deals }: { id: number; deals?: 'delete' | 'keep' }) =>
+      api.delete(`/contacts/${id}${deals ? `?deals=${deals}` : ''}`),
     ({ id }) => [keys.contact(id), keys.impact('contact', id)],
   );
 
@@ -202,10 +232,13 @@ export const useDeleteDeal = () =>
 export const moveDeal = (id: number, stage: Stage, index: number) =>
   api.post<MoveResult>(`/deals/${id}/move`, { stage, index, today: todayIso() });
 export const useMoveDeal = () =>
-  useWrite(({ id, stage, index }: { id: number; stage: Stage; index: number }) => moveDeal(id, stage, index));
+  useWrite(({ id, stage, index }: { id: number; stage: Stage; index: number }) =>
+    moveDeal(id, stage, index),
+  );
 
 export const useSaveActivity = () =>
   useWrite(({ id, input }: { id?: number; input: Partial<ActivityInput> }) =>
     id ? api.put<Activity>(`/activities/${id}`, input) : api.post<Activity>('/activities', input),
   );
-export const useDeleteActivity = () => useWrite(({ id }: { id: number }) => api.delete(`/activities/${id}`));
+export const useDeleteActivity = () =>
+  useWrite(({ id }: { id: number }) => api.delete(`/activities/${id}`));

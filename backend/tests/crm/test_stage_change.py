@@ -33,7 +33,9 @@ def form_change(client, deal, stage, **extra):
 
 
 def drag_change(client, deal, stage, **extra):
-    response = client.post(f"/api/deals/{deal['id']}/move", json={"stage": stage, "index": 0, **extra})
+    response = client.post(
+        f"/api/deals/{deal['id']}/move", json={"stage": stage, "index": 0, **extra}
+    )
     assert response.status_code == 200, response.json()
     return next(d for d in response.json()["deals"] if d["id"] == deal["id"])
 
@@ -74,10 +76,14 @@ def test_won_sets_close_date_today_and_main_contact_customer(client, make, chang
 def test_move_reports_the_new_customer_once(client, make):
     jane = make.contact("Jane")
     deal = make.deal(stage="negotiation", contact_id=jane["id"])
-    response = client.post(f"/api/deals/{deal['id']}/move", json={"stage": "won", "index": 0}).json()
+    response = client.post(
+        f"/api/deals/{deal['id']}/move", json={"stage": "won", "index": 0}
+    ).json()
     assert response["new_customer"] == {"id": jane["id"], "name": "Jane"}
     other = make.deal("Second", stage="negotiation", contact_id=jane["id"])
-    response = client.post(f"/api/deals/{other['id']}/move", json={"stage": "won", "index": 0}).json()
+    response = client.post(
+        f"/api/deals/{other['id']}/move", json={"stage": "won", "index": 0}
+    ).json()
     assert response["new_customer"] is None
 
 

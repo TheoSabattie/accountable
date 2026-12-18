@@ -1,32 +1,50 @@
 """Dashboard figures against hand-computed values on a small fixed data set."""
 
 from datetime import date
+from itertools import pairwise
 
-from sqlalchemy import insert, update
+from sqlalchemy import insert
 
 from accountable import db
 from accountable.crm.dashboard import month_starts
-from accountable.crm.tables import activities, deals, stage_changes
+from accountable.crm.tables import deals, stage_changes
 
 
-def put_deal(name, stage, value, close_date=None, probability=None, created="2026-06-01", history=()):
+def put_deal(
+    name,
+    stage,
+    value,
+    close_date=None,
+    probability=None,
+    created="2026-06-01",
+    history=(),
+):
     """Inserts a deal straight into the database with a chosen history."""
     from accountable.crm.stages import USUAL_PROBABILITY
 
     with db.get_engine().begin() as conn:
         deal_id = conn.execute(
-            insert(deals).values(
-                name=name, stage=stage, value_cents=value * 100,
+            insert(deals)
+            .values(
+                name=name,
+                stage=stage,
+                value_cents=value * 100,
                 probability=USUAL_PROBABILITY[stage] if probability is None else probability,
-                close_date=date.fromisoformat(close_date) if close_date else None, position=0,
-                created_at=f"{created}T10:00:00Z", updated_at=f"{created}T10:00:00Z",
+                close_date=date.fromisoformat(close_date) if close_date else None,
+                position=0,
+                created_at=f"{created}T10:00:00Z",
+                updated_at=f"{created}T10:00:00Z",
             )
-        ).inserted_primary_key[0]
+            .returning(deals.c.id)
+        ).scalar_one()
         steps = [None, *(history or [stage])]
-        for i, (a, b) in enumerate(zip(steps, steps[1:])):
+        for i, (a, b) in enumerate(pairwise(steps)):
             conn.execute(
                 insert(stage_changes).values(
-                    deal_id=deal_id, from_stage=a, to_stage=b, changed_at=f"{created}T10:00:0{i}Z"
+                    deal_id=deal_id,
+                    from_stage=a,
+                    to_stage=b,
+                    changed_at=f"{created}T10:00:0{i}Z",
                 )
             )
     return deal_id
@@ -34,13 +52,25 @@ def put_deal(name, stage, value, close_date=None, probability=None, created="202
 
 def fixed_data():
     # Won: 2 this month, 1 last month, 1 in January 2026, 1 too old (2025-12).
-    put_deal("W1", "won", 10_000, "2026-12-03", history=["new", "qualified", "proposal", "negotiation", "won"])
+    put_deal(
+        "W1",
+        "won",
+        10_000,
+        "2026-12-03",
+        history=["new", "qualified", "proposal", "negotiation", "won"],
+    )
     put_deal("W2", "won", 5_000, "2026-12-10", history=["proposal", "won"])
     put_deal("W3", "won", 8_000, "2026-11-20", history=["new", "won"])
     put_deal("W4", "won", 2_000, "2026-01-01", created="2025-11-01", history=["new", "won"])
     put_deal("W5", "won", 99_000, "2025-12-31", created="2025-10-01")
     # Lost: 1 inside the window, after reaching negotiation.
-    put_deal("L1", "lost", 4_000, "2026-10-05", history=["new", "qualified", "proposal", "negotiation", "lost"])
+    put_deal(
+        "L1",
+        "lost",
+        4_000,
+        "2026-10-05",
+        history=["new", "qualified", "proposal", "negotiation", "lost"],
+    )
     # Open deals.
     put_deal("N1", "new", 1_000, history=["new"])
     put_deal("Q1", "qualified", 2_000, "2026-12-01", history=["new", "qualified"])
@@ -79,9 +109,24 @@ def test_dashboard_figures(client):
 
     assert data["stages"] == [
         {"stage": "new", "count": 1, "value_cents": 1_000_00, "expected_cents": 50_00},
-        {"stage": "qualified", "count": 1, "value_cents": 2_000_00, "expected_cents": 400_00},
-        {"stage": "proposal", "count": 1, "value_cents": 3_000_00, "expected_cents": 1_500_00},
-        {"stage": "negotiation", "count": 1, "value_cents": 6_000_00, "expected_cents": 4_200_00},
+        {
+            "stage": "qualified",
+            "count": 1,
+            "value_cents": 2_000_00,
+            "expected_cents": 400_00,
+        },
+        {
+            "stage": "proposal",
+            "count": 1,
+            "value_cents": 3_000_00,
+            "expected_cents": 1_500_00,
+        },
+        {
+            "stage": "negotiation",
+            "count": 1,
+            "value_cents": 6_000_00,
+            "expected_cents": 4_200_00,
+        },
     ]
 
     # Funnel over deals created since 2026-01-01: W1 W2 W3 L1 N1 Q1 P1 G1.
@@ -108,7 +153,10 @@ def test_follow_up_groups_and_recent(client, make):
         make.activity(desc, contact_id=jane["id"], follow_up_date=due, follow_up_done=done)
     groups = client.get("/api/dashboard").json()["follow_ups"]
     assert {k: [a["description"] for a in v] for k, v in groups.items()} == {
-        "overdue": ["overdue"], "today": ["today"], "next_14_days": ["soon"], "later": ["later"]
+        "overdue": ["overdue"],
+        "today": ["today"],
+        "next_14_days": ["soon"],
+        "later": ["later"],
     }
 
 
@@ -131,7 +179,9 @@ def test_dashboard_reflects_a_win_and_a_new_follow_up(client, make):
     client.post(f"/api/deals/{deal['id']}/move", json={"stage": "won", "index": 0})
     make.activity("call back", deal_id=deal["id"], follow_up_date="2026-12-20")
     after = client.get("/api/dashboard").json()
-    assert after["hero"]["won_this_month_cents"] == before["hero"]["won_this_month_cents"] + 7_000_00
+    assert (
+        after["hero"]["won_this_month_cents"] == before["hero"]["won_this_month_cents"] + 7_000_00
+    )
     assert after["hero"]["open_deals"] == before["hero"]["open_deals"] - 1
     assert after["months"][-1]["won_count"] == 1
     assert [a["description"] for a in after["follow_ups"]["next_14_days"]] == ["call back"]
@@ -163,8 +213,13 @@ def test_funnel_window_starts_at_local_midnight(client, monkeypatch):
             ):
                 conn.execute(
                     insert(deals).values(
-                        name=name, stage="new", value_cents=100, probability=5, position=0,
-                        created_at=created, updated_at=created,
+                        name=name,
+                        stage="new",
+                        value_cents=100,
+                        probability=5,
+                        position=0,
+                        created_at=created,
+                        updated_at=created,
                     )
                 )
             assert funnel(conn, date(2026, 1, 1))[0]["count"] == 1

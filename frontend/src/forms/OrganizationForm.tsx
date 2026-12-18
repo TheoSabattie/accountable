@@ -24,7 +24,10 @@ export function OrganizationForm({ record, onClose, onSaved }: Props) {
   const saveFailed = useSaveFailed(setErrors, ['name']);
   const organizations = useOrganizations();
   const industries = useMemo(
-    () => [...new Set((organizations.data ?? []).map((o) => o.industry).filter(Boolean) as string[])].sort(),
+    () =>
+      [
+        ...new Set((organizations.data ?? []).map((o) => o.industry).filter(Boolean) as string[]),
+      ].sort(),
     [organizations.data],
   );
 
@@ -57,15 +60,31 @@ export function OrganizationForm({ record, onClose, onSaved }: Props) {
       onSubmit={submit}
       onClose={onClose}
     >
-      <TextField label={t('field.name')} value={values.name} onChange={(v) => set('name', v)} required error={errors.name} autoFocus />
-      <TextField label={t('field.website')} value={values.website} onChange={(v) => set('website', v)} placeholder={t('website.placeholder')} />
+      <TextField
+        label={t('field.name')}
+        value={values.name}
+        onChange={(v) => set('name', v)}
+        required
+        error={errors.name}
+      />
+      <TextField
+        label={t('field.website')}
+        value={values.website}
+        onChange={(v) => set('website', v)}
+        placeholder={t('website.placeholder')}
+      />
       <TextField
         label={t('field.industry')}
         value={values.industry}
         onChange={(v) => set('industry', v)}
         suggestions={industries}
       />
-      <TextArea label={t('field.notes')} value={values.notes} onChange={(v) => set('notes', v)} rows={5} />
+      <TextArea
+        label={t('field.notes')}
+        value={values.notes}
+        onChange={(v) => set('notes', v)}
+        rows={5}
+      />
     </Drawer>
   );
 }

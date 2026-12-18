@@ -28,7 +28,9 @@ export function CloseDate({ deal }: { deal: Pick<Deal, 'close_date' | 'is_late'>
   if (!deal.close_date) return <span className="muted">{t('common.noDate')}</span>;
   return (
     <span className="date-cell">
-      <span className={`mono${deal.is_late ? ' late-text' : ''}`}>{formatDate(deal.close_date)}</span>
+      <span className={`mono${deal.is_late ? ' late-text' : ''}`}>
+        {formatDate(deal.close_date)}
+      </span>
       {deal.is_late && <LatePill />}
     </span>
   );
@@ -57,7 +59,9 @@ export function Deals() {
         accessorFn: (d) => d.organization_name ?? undefined,
         cell: ({ row }) =>
           row.original.organization_id ? (
-            <Link to={`/organizations/${row.original.organization_id}`}>{row.original.organization_name}</Link>
+            <Link to={`/organizations/${row.original.organization_id}`}>
+              {row.original.organization_name}
+            </Link>
           ) : null,
       },
       {
@@ -65,7 +69,9 @@ export function Deals() {
         header: t('field.mainContact'),
         accessorFn: (d) => d.contact_name ?? undefined,
         cell: ({ row }) =>
-          row.original.contact_id ? <Link to={`/contacts/${row.original.contact_id}`}>{row.original.contact_name}</Link> : null,
+          row.original.contact_id ? (
+            <Link to={`/contacts/${row.original.contact_id}`}>{row.original.contact_name}</Link>
+          ) : null,
       },
       {
         id: 'stage',

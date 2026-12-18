@@ -28,7 +28,13 @@ class FakeClock:
         return self.today_value
 
     def now(self) -> datetime:
-        base = datetime(self.today_value.year, self.today_value.month, self.today_value.day, 9, tzinfo=UTC)
+        base = datetime(
+            self.today_value.year,
+            self.today_value.month,
+            self.today_value.day,
+            9,
+            tzinfo=UTC,
+        )
         return base + timedelta(seconds=next(self._ticks))
 
 

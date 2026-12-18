@@ -33,7 +33,15 @@ export function SearchSelect({ label, value, options, onChange, noneLabel, error
     const matching = q
       ? options.filter((o) => `${o.label} ${o.sub ?? ''}`.toLowerCase().includes(q))
       : options;
-    return [{ id: null, label: noneLabel } as { id: number | null; label: string; sub?: string | null; group?: string }, ...matching];
+    return [
+      { id: null, label: noneLabel } as {
+        id: number | null;
+        label: string;
+        sub?: string | null;
+        group?: string;
+      },
+      ...matching,
+    ];
   }, [options, query, noneLabel]);
 
   const pick = (choice: { id: number | null }) => {
@@ -111,7 +119,9 @@ export function SearchSelect({ label, value, options, onChange, noneLabel, error
         <ChevronDown className="combo-chevron" aria-hidden="true" />
         {open && (
           <ul className="combo-list" id={listId} role="listbox" ref={listRef} aria-label={label}>
-            {choices.length === 1 && query && <li className="combo-empty">{t('select.noMatch')}</li>}
+            {choices.length === 1 && query && (
+              <li className="combo-empty">{t('select.noMatch')}</li>
+            )}
             {choices.map((choice, index) => {
               const header = choice.group && choice.group !== lastGroup ? choice.group : null;
               lastGroup = choice.group;
@@ -122,6 +132,7 @@ export function SearchSelect({ label, value, options, onChange, noneLabel, error
                     id={`${id}-opt-${index}`}
                     data-index={index}
                     role="option"
+                    tabIndex={-1}
                     aria-selected={choice.id === value}
                     className={`combo-option${index === active ? ' active' : ''}${choice.id === null ? ' none' : ''}`}
                     onMouseDown={(e) => {

@@ -10,7 +10,8 @@ import type { Organization } from '../lib/types';
 import { t, tn } from '../i18n';
 import { PageState } from './PageState';
 
-export const websiteUrl = (website: string) => (/^https?:\/\//i.test(website) ? website : `https://${website}`);
+export const websiteUrl = (website: string) =>
+  /^https?:\/\//i.test(website) ? website : `https://${website}`;
 
 export function Organizations() {
   const organizations = useOrganizations();
@@ -67,7 +68,11 @@ export function Organizations() {
   );
 
   const newButton = (
-    <button type="button" className="btn btn-primary" onClick={() => openForm({ kind: 'organization' })}>
+    <button
+      type="button"
+      className="btn btn-primary"
+      onClick={() => openForm({ kind: 'organization' })}
+    >
       <Plus aria-hidden="true" />
       {t('organizations.new')}
     </button>

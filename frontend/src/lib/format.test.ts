@@ -1,4 +1,5 @@
 import {
+  formatAmountInput,
   formatDate,
   formatDateTime,
   formatMoney,
@@ -7,9 +8,13 @@ import {
   formatPercent,
   formatRelative,
   formatMonth,
+  isoDate,
+  monthLong,
   monthShort,
+  todayIso,
   weekday,
 } from './format';
+import { numberFormats } from '../i18n/formats';
 
 describe('dates', () => {
   test('ISO date to YYYY/MM/DD', () => {
@@ -73,5 +78,49 @@ describe('money', () => {
   test('percentages', () => {
     expect(formatPercent(40)).toBe('40%');
     expect(formatPercent(73.6)).toBe('74%');
+  });
+});
+
+describe('more formats', () => {
+  test('long month names and today', () => {
+    expect(monthLong('2026-11')).toBe('November');
+    expect(todayIso()).toBe(isoDate(new Date()));
+    expect(isoDate(new Date(2027, 0, 5))).toBe('2027-01-05');
+  });
+
+  test('relative times in the plural', () => {
+    const now = new Date('2026-12-15T12:00:00Z');
+    expect(formatRelative('2026-12-15T11:55:00Z', now)).toBe('5 minutes ago');
+    expect(formatRelative('2026-12-15T11:00:00Z', now)).toBe('1 hour ago');
+    expect(formatRelative('2026-12-12T12:00:00Z', now)).toBe('3 days ago');
+  });
+
+  test('negative amounts', () => {
+    expect(formatMoney(-1_250_050)).toBe('-$12,500.50');
+    expect(formatMoneyShort(-420_000)).toBe('-$4.2k');
+    expect(formatMoneyShort(-5_000)).toBe('-$50');
+  });
+
+  test('amounts as typed in a form', () => {
+    expect(formatAmountInput(1_250_000)).toBe('12,500');
+    expect(formatAmountInput(1_250_005)).toBe('12,500.05');
+  });
+
+  test('a language with the symbol after and a decimal comma', () => {
+    const english = numberFormats.en;
+    numberFormats.en = {
+      currencySymbol: '€',
+      symbolPosition: 'after',
+      thousands: ' ',
+      decimal: ',',
+    };
+    try {
+      expect(formatMoney(1_250_050)).toBe('12 500,50 €');
+      expect(formatMoney(-100)).toBe('-1 €');
+      expect(formatMoneyShort(420_000)).toBe('4,2k €');
+      expect(formatAmountInput(1_250_050)).toBe('12 500,50');
+    } finally {
+      numberFormats.en = english;
+    }
   });
 });

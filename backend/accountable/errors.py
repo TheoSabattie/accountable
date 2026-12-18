@@ -12,7 +12,6 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
-
 # SQLite stores an integer in 8 bytes: a larger id would crash the query
 # instead of finding nothing.
 RecordId = Annotated[int, Interval(ge=-(2**63), le=2**63 - 1)]
@@ -45,7 +44,7 @@ class Checker:
 def _code_for(error_type: str) -> str:
     if error_type == "missing":
         return "required"
-    if error_type.startswith("date") or error_type.startswith("datetime"):
+    if error_type.startswith(("date", "datetime")):
         return "invalid_date"
     if error_type.startswith(("int", "float", "decimal")):
         return "invalid_number"

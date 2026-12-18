@@ -43,7 +43,9 @@ export function DealPage() {
       >
         <RecordActions
           onEdit={() => openForm({ kind: 'deal', record: d })}
-          onDelete={() => confirmDelete({ kind: 'deal', id: d.id, name: d.name }, { thenGoTo: '/deals' })}
+          onDelete={() =>
+            confirmDelete({ kind: 'deal', id: d.id, name: d.name }, { thenGoTo: '/deals' })
+          }
           deleteLabel={t('common.delete')}
         />
       </PageHeader>
@@ -64,7 +66,11 @@ export function DealPage() {
         <div className="figure">
           <span className="figure-label">{t('field.closeDate')}</span>
           <span className={`figure-value mono${d.is_late ? ' late-text' : ''}`}>
-            {d.close_date ? formatDate(d.close_date) : <span className="muted">{t('common.noDate')}</span>}
+            {d.close_date ? (
+              formatDate(d.close_date)
+            ) : (
+              <span className="muted">{t('common.noDate')}</span>
+            )}
             {d.is_late && <LatePill />}
           </span>
         </div>
@@ -109,7 +115,9 @@ export function DealPage() {
                     kind: 'activity',
                     link: {
                       deal: { id: d.id, name: d.name },
-                      contact: d.contact_id ? { id: d.contact_id, name: d.contact_name ?? '' } : null,
+                      contact: d.contact_id
+                        ? { id: d.contact_id, name: d.contact_name ?? '' }
+                        : null,
                     },
                   })
                 }

@@ -13,9 +13,16 @@ type CardProps = HTMLAttributes<HTMLDivElement> & {
 };
 
 /** A compact deal card: name, organization, value, close date and contact. */
-export const CardBody = forwardRef<HTMLDivElement, CardProps>(function CardBody({ deal, variant, className, ...rest }, ref) {
+export const CardBody = forwardRef<HTMLDivElement, CardProps>(function CardBody(
+  { deal, variant, className, ...rest },
+  ref,
+) {
   return (
-    <div ref={ref} className={`card${variant ? ` card-${variant}` : ''}${className ? ` ${className}` : ''}`} {...rest}>
+    <div
+      ref={ref}
+      className={`card${variant ? ` card-${variant}` : ''}${className ? ` ${className}` : ''}`}
+      {...rest}
+    >
       <div className="card-line">
         <span className={`card-dot bg-${deal.stage}`} aria-hidden="true" />
         <span className="card-name">{deal.name}</span>
@@ -45,7 +52,12 @@ export function DealCard({ deal, column }: { deal: Deal; column: Stage }) {
   if (isDragging) {
     // Where the card will land.
     return (
-      <div ref={setNodeRef} style={style} className={`drop-slot slot-${column}`} data-testid="drop-slot">
+      <div
+        ref={setNodeRef}
+        style={style}
+        className={`drop-slot slot-${column}`}
+        data-testid="drop-slot"
+      >
         {t('pipeline.dropHere')}
       </div>
     );
@@ -58,7 +70,10 @@ export function DealCard({ deal, column }: { deal: Deal; column: Stage }) {
       data-deal-id={deal.id}
       {...attributes}
       {...listeners}
-      aria-label={t('pipeline.cardLabel', { name: deal.name, value: formatMoney(deal.value_cents) })}
+      aria-label={t('pipeline.cardLabel', {
+        name: deal.name,
+        value: formatMoney(deal.value_cents),
+      })}
       onClick={() => navigate(`/deals/${deal.id}`)}
       onKeyDown={(event) => {
         listeners?.onKeyDown?.(event);

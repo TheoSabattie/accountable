@@ -26,7 +26,10 @@ export function RecentActivity({ entries }: { entries: TimelineEntry[] }) {
             {entries.map((entry) => {
               const isStage = entry.kind === 'stage_change';
               const text = isStage
-                ? t('activities.moved', { from: stageLabel(entry.from_stage), to: stageLabel(entry.to_stage) })
+                ? t('activities.moved', {
+                    from: stageLabel(entry.from_stage),
+                    to: stageLabel(entry.to_stage),
+                  })
                 : entry.description;
               const record =
                 entry.deal_id !== null && entry.deal_id !== undefined
@@ -39,11 +42,15 @@ export function RecentActivity({ entries }: { entries: TimelineEntry[] }) {
                   <td>
                     <span className="what">
                       <ActivityIcon type={isStage ? 'stage_change' : entry.type} />
-                      {!isStage && <span className="visually-hidden">{activityTypeLabel(entry.type)}: </span>}
+                      {!isStage && (
+                        <span className="visually-hidden">{activityTypeLabel(entry.type)}: </span>
+                      )}
                       <span className="what-text">{text}</span>
                     </span>
                   </td>
-                  <td className="recent-record">{record && <Link to={record.to}>{record.name}</Link>}</td>
+                  <td className="recent-record">
+                    {record && <Link to={record.to}>{record.name}</Link>}
+                  </td>
                   <td className="right muted">
                     <time dateTime={entry.at}>{formatRelative(entry.at)}</time>
                   </td>
