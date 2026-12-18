@@ -18,7 +18,13 @@ Each change has its own folder, `docs/changes/<branch name>/`, with its `intent.
 
 When a change is built, update `docs/spec.md` so it describes the product with that change in it.
 
-Update `docs/STATUS.md` when you finish a piece of work
+- Update `docs/spec.md` as soon as the build departs from it, not at the end: every new value, color or rule the code adds is written there, and a later choice replaces the earlier one in the text.
+- Never rewrite `docs/spec.md` to match the code when that goes against the change's `intent.md`: ask the owner.
+
+Update `docs/STATUS.md` when you finish a piece of work. It says what is true now:
+
+- When a later decision replaces an earlier one, rewrite the line instead of keeping both.
+- Don't call work committed, done or identical when it isn't, and give test counts only from the last run.
 
 At Deploy, after the review fixes and before the merge, follow `docs/IMPROVE.md`.
 
@@ -37,3 +43,10 @@ Hooks back this up: a lefthook pre-commit hook formats the staged files and runs
 3. the end-to-end tests (Playwright with the installed Google Chrome, `e2e/`), which start the app themselves
 
 It runs every suite even if an earlier one fails, then exits non-zero if any test failed. The tests use their own database and ports, so they never touch your data and can run while `npm run dev` is running. Run one suite with `npm run test:backend`, `npm run test:frontend` or `npm run test:e2e`.
+
+Tests check behavior, not how it is built. Patterns that reviews have flagged:
+
+- No dev-server file paths (such as `/src/main.tsx`): the tests may one day run on a build.
+- No exact values copied from a token or a style when the point is that something changed: compare before and after.
+- No arbitrary caps on loops (such as "at most 10 Tabs"); let the test's timeout end it.
+- Wait for what a test reads to be on screen, and don't rely on two events landing in different seconds.
