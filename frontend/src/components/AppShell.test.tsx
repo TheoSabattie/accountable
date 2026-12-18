@@ -95,7 +95,7 @@ describe('the mode toggle', () => {
     vi.stubGlobal('scrollTo', vi.fn());
     const { user } = renderApp('/deals', sections);
     const toggle = screen.getByRole('button', { name: 'Switch to dark mode' });
-    for (let i = 0; i < 10 && document.activeElement !== toggle; i++) await user.tab();
+    while (document.activeElement !== toggle) await user.tab();
     expect(toggle).toHaveFocus();
 
     await user.keyboard('{Enter}');

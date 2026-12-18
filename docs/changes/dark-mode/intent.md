@@ -11,7 +11,7 @@ A dark mode with a toggle on every page, across every section. The toggle is a s
 ## Constraints
 
 - Light mode stays the default, and the app remembers the choice in the browser (`localStorage`), since there are no accounts.
-- Light mode looks exactly as it does today, apart from the toggle.
+- Light mode looks exactly as it does today, apart from the toggle. Accepted at review: two hover tints moved by a hair as they now share a token (record rows 0.8 → 0.7, the delete icon 0.10 → 0.12), which no one can see.
 - Colors stay in one place, as tokens, with no scattered overrides.
 - Text in dark mode meets the same contrast rules as spec.md. Those rules are WCAG AA: 4.5:1 for normal text, 3:1 for large text and interface elements. spec.md gains this rule, for both modes.
 - Dark mode follows the `brand` skill: page background `#04232E`, Midnight panels and cards (the color of the navigation rail, chosen by the owner over the brand's black), Sea Mist ink, bright colors lightened when used as text.

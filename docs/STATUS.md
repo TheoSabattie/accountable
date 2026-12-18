@@ -212,6 +212,7 @@ The second, third and fourth reviews' changes are in the working tree and not ye
 - **The mode:** `frontend/src/lib/mode.ts` (key `accountable.mode` in `localStorage`, light if storage is blocked), an inline script in `index.html` that applies it before the first paint, and a sun/moon toggle at the bottom of the rail.
 - **Contrast exceptions**, decided with the owner: white text on Cerulean and Raspberry (brand rule, both modes), and the light mode's muted text, axis labels, Sea Mist field edges and Lost color, and light bar labels, kept as in mockup D. Each is checked against a floor in `tokens.test.ts` and listed in spec §8.
 - **Tests:** `mode.test.ts`, `tokens.test.ts` (contrast in both modes, light and dark token sets matching, no color outside `tokens.css`), toggle tests in `AppShell.test.tsx`, and `e2e/dark-mode.spec.ts`. Screenshots in `docs/changes/dark-mode/`.
+- **Review fixes:** the spec now says the timeline's stage-change icon takes the ink color (Sea Mist in dark mode) and lists `--on-stage-lost`; `intent.md` records the two accepted light hover tints; Won reads `var(--midnight)`; the color scan in `tokens.test.ts` ignores anchors and selectors (with a test of its own); the end-to-end tests no longer rely on Vite's file paths or exact chart colors (the first paint is checked when `<body>` appears); the keyboard tests no longer cap the number of Tabs.
 
 ### Decisions taken during the build
 

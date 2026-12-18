@@ -71,8 +71,8 @@
   --stage-negotiation-label: var(--on-color);
   --stage-negotiation-tint: var(--cerulean-tint);
   --stage-negotiation-slot: rgba(17, 138, 178, 0.16);
-  --stage-won: #073b4c;
-  --stage-won-text: #073b4c;
+  --stage-won: var(--midnight);
+  --stage-won-text: var(--midnight);
   --stage-won-tint: rgba(7, 59, 76, 0.1);
   --stage-won-slot: rgba(7, 59, 76, 0.12);
   --on-stage-won: #ffffff;

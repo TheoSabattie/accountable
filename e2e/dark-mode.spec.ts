@@ -49,13 +49,19 @@ test('dark mode is remembered after a reload, from the first paint', async ({ pa
   await expectDark(page);
   await expect(toLight(page)).toBeVisible();
 
-  // Without the app's own code, only the script in index.html can set the mode:
-  // so the page is dark before React ever runs.
-  await page.route('**/src/main.tsx', (route) =>
-    route.fulfill({ contentType: 'text/javascript', body: '' }),
+  // Record the mode the moment <body> appears: before any module script, React
+  // included, has run. Only the script in index.html can have set it by then.
+  await page.addInitScript(() => {
+    new MutationObserver((_, observer) => {
+      if (!document.body) return;
+      Object.assign(window, { themeAtBody: document.documentElement.dataset.theme ?? null });
+      observer.disconnect();
+    }).observe(document, { childList: true, subtree: true });
+  });
+  await page.reload();
+  expect(await page.evaluate(() => (window as unknown as { themeAtBody: unknown }).themeAtBody)).toBe(
+    'dark',
   );
-  await page.reload({ waitUntil: 'domcontentloaded' });
-  expect(await theme(page)).toBe('dark');
 });
 
 test('dark mode follows across sections, charts included', async ({ page }) => {
@@ -75,10 +81,19 @@ test('dark mode follows across sections, charts included', async ({ page }) => {
   await expectDark(page);
   const chart = page.locator('.revenue-chart');
   const gridLine = chart.locator('.recharts-cartesian-grid-horizontal line').first();
-  await expect(gridLine).toBeAttached();
-  expect(await gridLine.evaluate((el) => getComputedStyle(el).stroke)).toBe('rgba(205, 216, 219, 0.15)');
   const firstMonth = chart.locator('.tick-month').first();
-  expect(await firstMonth.evaluate((el) => getComputedStyle(el).fill)).toBe('rgba(205, 216, 219, 0.7)');
+  await expect(gridLine).toBeAttached();
+  const chartColors = async () => [
+    await gridLine.evaluate((el) => getComputedStyle(el).stroke),
+    await firstMonth.evaluate((el) => getComputedStyle(el).fill),
+  ];
+  const [darkGrid, darkMonth] = await chartColors();
+
+  // The charts follow the mode: back in light, the grid and the axis change color.
+  await toLight(page).click();
+  const [lightGrid, lightMonth] = await chartColors();
+  expect(lightGrid).not.toBe(darkGrid);
+  expect(lightMonth).not.toBe(darkMonth);
 });
 
 test('toggling again goes back to light, and a reload stays light', async ({ page }) => {
@@ -100,7 +115,7 @@ test('the toggle works from the keyboard', async ({ page }) => {
   await page.goto('/deals');
   await expect(page.getByRole('heading', { name: 'Deals', level: 1 })).toBeVisible();
   const toggle = toDark(page);
-  for (let i = 0; i < 12 && !(await toggle.evaluate((el) => el === document.activeElement)); i++) {
+  while (!(await toggle.evaluate((el) => el === document.activeElement))) {
     await page.keyboard.press('Tab');
   }
   await expect(toggle).toBeFocused();

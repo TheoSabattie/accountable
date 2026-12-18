@@ -170,6 +170,27 @@ function sources(): [string, string][] {
     .map((path) => [path, readFileSync(join(SRC, path), 'utf8')]);
 }
 
+const HEX = '#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})\\b';
+/** In CSS, a hex color in a declaration's value, not in a selector. */
+const CSS_HEX = new RegExp(`:[^;{}]*${HEX}[^;{}]*[;}]`, 'i');
+/** In code, a string that is a hex color, not a link to an anchor such as `to="#add"`. */
+const CODE_HEX = new RegExp(`(?<!(?:href|to)=)['"\`]${HEX}['"\`]`, 'i');
+const RGB = /rgba?\(/i;
+
+function holdsColor(path: string, text: string): boolean {
+  return RGB.test(text) || (path.endsWith('.css') ? CSS_HEX : CODE_HEX).test(text);
+}
+
+test('the color scan finds colors, and not anchors or selectors', () => {
+  expect(holdsColor('a.css', '.x { color: #fff; }')).toBe(true);
+  expect(holdsColor('a.css', '.x { box-shadow: 0 1px #073b4c }')).toBe(true);
+  expect(holdsColor('a.css', '#add .x { color: var(--ink); }')).toBe(false);
+  expect(holdsColor('a.tsx', "const INK = '#073B4C';")).toBe(true);
+  expect(holdsColor('a.tsx', '<a href="#add">')).toBe(false);
+  expect(holdsColor('a.tsx', '<Link to="#add">')).toBe(false);
+  expect(holdsColor('a.tsx', "fill='rgba(0,0,0,.5)'")).toBe(true);
+});
+
 test('no file but tokens.css holds a color of its own', () => {
   const files = sources();
   expect(files.map(([path]) => path)).toEqual(
@@ -179,7 +200,7 @@ test('no file but tokens.css holds a color of its own', () => {
     ]),
   );
   const withColors = files
-    .filter(([, text]) => /#[0-9a-f]{3,8}\b|rgba?\(/i.test(text))
+    .filter(([path, text]) => holdsColor(path, text))
     .map(([path]) => relative(SRC, join(SRC, path)));
   expect(withColors).toEqual([]);
 });

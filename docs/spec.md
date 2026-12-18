@@ -308,7 +308,7 @@ Two-column layout: a details panel on the left (1/3), linked records and timelin
 - **Contact** (`/contacts/:id`): details (email as a `mailto:` link, phone, job title, organization as a link, status); a Deals panel for deals they are the main contact for; the timeline (R9) with a "Log activity" button.
 - **Deal** (`/deals/:id`): a summary strip with value, probability, expected revenue and close date (with the Late pill when late); details (organization and main contact as links); a stage stepper showing New → Negotiation with the current stage highlighted, plus Won and Lost as end states, clickable to change the stage (same rules as R2); the timeline with "Log activity".
 
-**Timeline:** a vertical list. Each entry has a round icon in its own color (note: Marigold, call: Sea Green, email: Cerulean, stage change: the Won color, so Midnight in light mode and white in dark mode, with an arrow icon), the text, the date and time, and for follow-ups a chip "Follow-up 2026/12/20", Raspberry when overdue, struck through when done, with a "Mark done" action that says when it fails. Activities have edit and delete in a small menu; stage changes have none.
+**Timeline:** a vertical list. Each entry has a round icon in its own color (note: Marigold, call: Sea Green, email: Cerulean, stage change: the ink color, so Midnight in light mode and Sea Mist in dark mode, with an arrow icon in the panel color), the text, the date and time, and for follow-ups a chip "Follow-up 2026/12/20", Raspberry when overdue, struck through when done, with a "Mark done" action that says when it fails. Activities have edit and delete in a small menu; stage changes have none.
 
 ### 6.6 Pipeline (`/pipeline`)
 
@@ -378,6 +378,7 @@ Defined once, as CSS custom properties in `frontend/src/styles/tokens.css`: the 
 | `--stage-lost` | Sea Mist | `#7D9095` | Lost stage |
 | `--midnight` | Midnight | Midnight | the rail, toasts and chart tooltips (Midnight in both modes), text on Sea Green, Marigold and Coral |
 | `--on-color` | white | white | text on Cerulean and Raspberry |
+| `--on-stage-lost` | Midnight | `#000000` black | text on the Lost color (stage stepper, funnel band) |
 | `--field-edge` | Sea Mist | `#7D9095` | form field edges, secondary button edges |
 | `--grid` | Sea Mist | Sea Mist at 15% | chart grid lines and axis lines |
 | `--axis-text` | Midnight at 62% | Sea Mist at 70% | chart axis labels |
